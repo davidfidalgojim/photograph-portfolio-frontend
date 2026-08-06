@@ -1,0 +1,173 @@
+.portfolio-event-calendar {
+    width: 100%;
+    max-width: 48rem;
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    background:
+            radial-gradient(circle at top right, rgba(124, 58, 237, 0.14), transparent 18rem),
+            var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-md);
+}
+
+.portfolio-event-calendar__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+}
+
+.portfolio-event-calendar__eyebrow {
+    display: inline-flex;
+    width: fit-content;
+    margin-bottom: var(--space-2);
+    color: var(--color-brand-hover);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.portfolio-event-calendar__title {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    text-transform: uppercase;
+    letter-spacing: -0.04em;
+}
+
+.portfolio-event-calendar__month {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.portfolio-event-calendar__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+.portfolio-event-calendar__week-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2rem;
+    color: var(--color-text-subtle);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+}
+
+.portfolio-event-calendar__day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: 4.5rem;
+    padding: var(--space-2);
+    border: 1px solid var(--color-border-soft);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-muted);
+    color: var(--color-text);
+    font: inherit;
+    cursor: default;
+    transition:
+            background var(--transition-base),
+            border-color var(--transition-base),
+            box-shadow var(--transition-base),
+            transform var(--transition-base),
+            opacity var(--transition-base);
+}
+
+.portfolio-event-calendar__day:disabled {
+    opacity: 0.55;
+}
+
+.portfolio-event-calendar__day--muted {
+    color: var(--color-text-subtle);
+    background: transparent;
+}
+
+.portfolio-event-calendar__day--today {
+    border-color: var(--color-border-strong);
+}
+
+.portfolio-event-calendar__day--has-events {
+    cursor: pointer;
+    opacity: 1;
+    border-color: var(--color-brand);
+    background: var(--color-brand-muted);
+}
+
+.portfolio-event-calendar__day--has-events:hover {
+    background: var(--color-surface-hover);
+    border-color: var(--color-brand-hover);
+    box-shadow: var(--shadow-glow);
+    transform: translateY(-2px);
+}
+
+.portfolio-event-calendar__day-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+}
+
+.portfolio-event-calendar__day--has-events .portfolio-event-calendar__day-number {
+    border: 1px solid var(--color-brand-hover);
+    background: rgba(124, 58, 237, 0.18);
+}
+
+.portfolio-event-calendar__event-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: 0.5rem;
+}
+
+.portfolio-event-calendar__dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: var(--radius-full);
+    background: var(--color-brand-hover);
+}
+
+.portfolio-event-calendar__more {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+}
+
+@media (max-width: 640px) {
+    .portfolio-event-calendar {
+        padding: var(--space-4);
+    }
+
+    .portfolio-event-calendar__header {
+        flex-direction: column;
+    }
+
+    .portfolio-event-calendar__day {
+        min-height: 3.75rem;
+        padding: var(--space-1);
+    }
+
+    .portfolio-event-calendar__title {
+        font-size: var(--font-size-xl);
+    }
+}

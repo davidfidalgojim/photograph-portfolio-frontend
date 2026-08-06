@@ -1,0 +1,90 @@
+.language-selector {
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 12rem;
+}
+
+.language-selector__label {
+    color: var(--color-text-subtle);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.language-selector__control {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: var(--button-height-lg);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    transition:
+            border-color var(--transition-base),
+            background var(--transition-base),
+            color var(--transition-base),
+            box-shadow var(--transition-base);
+}
+
+.language-selector__control:hover {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+}
+
+.language-selector__control:focus-within {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px var(--color-brand-muted);
+    color: var(--color-text);
+}
+
+.language-selector__select {
+    width: 100%;
+    min-height: var(--button-height-lg);
+    padding:
+            0
+            calc(var(--space-8) + var(--space-2))
+            0
+            calc(var(--space-8) + var(--space-2));
+    border: 0;
+    outline: 0;
+    appearance: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+}
+
+.language-selector__select option {
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+.language-selector__icon,
+.language-selector__chevron {
+    position: absolute;
+    z-index: 1;
+    width: 1.1rem;
+    height: 1.1rem;
+    pointer-events: none;
+}
+
+.language-selector__icon {
+    left: var(--space-4);
+}
+
+.language-selector__chevron {
+    right: var(--space-4);
+}
+
+@media (max-width: 640px) {
+    .language-selector {
+        width: 100%;
+    }
+}

@@ -1,11 +1,8 @@
 import "./App.css";
+import {LandingView} from "./pages/landing/LandingView.tsx";
 
 function App() {
-    return (
-        <main>
-            <h1>Photograph Portfolio</h1>
-        </main>
-    );
+    return <LandingView />;
 }
 
 export default App;

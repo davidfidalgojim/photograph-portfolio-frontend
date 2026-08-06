@@ -1,0 +1,48 @@
+.portfolio-card {
+    width: 100%;
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    color: var(--color-text);
+    transition:
+            background var(--transition-base),
+            border-color var(--transition-base),
+            box-shadow var(--transition-base),
+            transform var(--transition-base);
+}
+
+.portfolio-card--default {
+    border: 1px solid var(--color-border-soft);
+}
+
+.portfolio-card--outlined {
+    background: transparent;
+    border: 1px solid var(--color-border);
+}
+
+.portfolio-card--elevated {
+    border: 1px solid var(--color-border-soft);
+    background: var(--color-bg-elevated);
+    box-shadow: var(--shadow-md);
+}
+
+.portfolio-card--padding-sm {
+    padding: var(--space-4);
+}
+
+.portfolio-card--padding-md {
+    padding: var(--space-6);
+}
+
+.portfolio-card--padding-lg {
+    padding: var(--space-8);
+}
+
+.portfolio-card:hover {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface-hover);
+}
+
+.portfolio-card--elevated:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+}
