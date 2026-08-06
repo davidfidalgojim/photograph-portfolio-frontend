@@ -1,19 +1,31 @@
 import {
+    useEffect,
+    useMemo,
     useState,
     type FormEvent,
 } from "react";
+
+import {
+    useLocation,
+    useNavigate,
+} from "react-router-dom";
+
+import { useTranslation } from "react-i18next";
+
 import {
     LogIn,
     ShieldCheck,
 } from "lucide-react";
 
-import { Card } from "../../components/Card/Card";
-import { H1 } from "../../components/Heading/Heading";
-import { Input } from "../../components/Input/Input";
+import { Card } from "../Card/Card";
+import { H1 } from "../Heading/Heading";
+import { Input } from "../Input/Input";
+
+import { useAuth } from "../../hooks/useAuth";
 
 import "./login.css";
 
-export interface LoginValues {
+interface LoginValues {
     username: string;
     password: string;
 }
@@ -22,15 +34,26 @@ type LoginErrors = Partial<
     Record<keyof LoginValues, string>
 >;
 
+interface LoginLocationState {
+    redirectTo?: unknown;
+}
+
 interface LoginProps {
-    title?: string;
-    subtitle?: string;
-    submitLabel?: string;
-    loadingLabel?: string;
     className?: string;
-    onSubmit?: (
-        values: LoginValues,
-    ) => void | Promise<void>;
+}
+
+interface HttpErrorLike {
+    message?: string;
+
+    response?: {
+        status?: number;
+
+        data?: {
+            message?: string | string[];
+            error?: string;
+            code?: string;
+        };
+    };
 }
 
 const INITIAL_VALUES: LoginValues = {
@@ -38,35 +61,101 @@ const INITIAL_VALUES: LoginValues = {
     password: "",
 };
 
-function validateLogin(
-    values: LoginValues,
-): LoginErrors {
-    const errors: LoginErrors = {};
-
-    if (!values.username.trim()) {
-        errors.username = "El usuario es obligatorio.";
+function getSafeRedirectTo(
+    redirectTo: unknown,
+): string {
+    if (
+        typeof redirectTo !== "string" ||
+        !redirectTo.startsWith("/") ||
+        redirectTo.startsWith("//")
+    ) {
+        return "/admin";
     }
 
-    if (!values.password) {
-        errors.password = "La contraseña es obligatoria.";
-    } else if (values.password.length < 6) {
-        errors.password =
-            "La contraseña debe tener al menos 6 caracteres.";
+    if (
+        redirectTo === "/login" ||
+        redirectTo.startsWith("/login?")
+    ) {
+        return "/admin";
     }
 
-    return errors;
+    return redirectTo;
+}
+
+function getApiErrorMessage(
+    error: unknown,
+    fallbackMessage: string,
+): string {
+    const httpError = error as HttpErrorLike;
+
+    const status =
+        httpError.response?.status;
+
+    const responseMessage =
+        httpError.response?.data?.message;
+
+    if (status === 401) {
+        return "El usuario o la contraseña no son correctos.";
+    }
+
+    if (status === 403) {
+        return "No tienes permisos para acceder al panel.";
+    }
+
+    if (status === 429) {
+        return "Demasiados intentos. Espera unos minutos antes de volver a intentarlo.";
+    }
+
+    if (
+        Array.isArray(responseMessage) &&
+        responseMessage.length > 0
+    ) {
+        return responseMessage.join(" ");
+    }
+
+    if (
+        typeof responseMessage === "string" &&
+        responseMessage.trim()
+    ) {
+        return responseMessage;
+    }
+
+    if (
+        typeof httpError.response?.data?.error ===
+        "string" &&
+        httpError.response.data.error.trim()
+    ) {
+        return httpError.response.data.error;
+    }
+
+    if (
+        error instanceof Error &&
+        error.message
+    ) {
+        return error.message;
+    }
+
+    return fallbackMessage;
 }
 
 export function Login({
-                          title = "Panel de administración",
-                          subtitle = "Introduce tus credenciales para continuar.",
-                          submitLabel = "Entrar",
-                          loadingLabel = "Accediendo...",
                           className = "",
-                          onSubmit,
                       }: LoginProps) {
+    const { t } = useTranslation();
+
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const {
+        user,
+        loading: authLoading,
+        login,
+    } = useAuth();
+
     const [values, setValues] =
-        useState<LoginValues>(INITIAL_VALUES);
+        useState<LoginValues>(
+            INITIAL_VALUES,
+        );
 
     const [errors, setErrors] =
         useState<LoginErrors>({});
@@ -77,21 +166,87 @@ export function Login({
     const [isSubmitting, setIsSubmitting] =
         useState(false);
 
+    const locationState =
+        location.state as
+            | LoginLocationState
+            | null;
+
+    const redirectTo = useMemo(
+        () =>
+            getSafeRedirectTo(
+                locationState?.redirectTo,
+            ),
+        [locationState?.redirectTo],
+    );
+
+    /*
+     * Si AuthProvider restaura una sesión existente,
+     * no es necesario mostrar el formulario otra vez.
+     */
+    useEffect(() => {
+        if (
+            authLoading ||
+            !user
+        ) {
+            return;
+        }
+
+        navigate(
+            redirectTo,
+            {
+                replace: true,
+            },
+        );
+    }, [
+        authLoading,
+        user,
+        navigate,
+        redirectTo,
+    ]);
+
     function updateField(
         field: keyof LoginValues,
         value: string,
     ) {
-        setValues((currentValues) => ({
-            ...currentValues,
-            [field]: value,
-        }));
+        setValues(
+            (currentValues) => ({
+                ...currentValues,
+                [field]: value,
+            }),
+        );
 
-        setErrors((currentErrors) => ({
-            ...currentErrors,
-            [field]: undefined,
-        }));
+        setErrors(
+            (currentErrors) => ({
+                ...currentErrors,
+                [field]: undefined,
+            }),
+        );
 
         setFormError(null);
+    }
+
+    function validateLogin():
+        LoginErrors {
+        const validationErrors:
+            LoginErrors = {};
+
+        if (!values.username.trim()) {
+            validationErrors.username =
+                t(
+                    "login.errors.usernameRequired",
+                    "El usuario es obligatorio.",
+                );
+        }
+
+        if (!values.password) {
+            validationErrors.password =
+                t(
+                    "login.errors.passwordRequired",
+                    "La contraseña es obligatoria.",
+                );
+        }
+
+        return validationErrors;
     }
 
     async function handleSubmit(
@@ -99,14 +254,23 @@ export function Login({
     ) {
         event.preventDefault();
 
+        if (
+            authLoading ||
+            isSubmitting
+        ) {
+            return;
+        }
+
         const validationErrors =
-            validateLogin(values);
+            validateLogin();
 
         setErrors(validationErrors);
         setFormError(null);
 
         if (
-            Object.keys(validationErrors).length > 0
+            Object.keys(
+                validationErrors,
+            ).length > 0
         ) {
             return;
         }
@@ -114,20 +278,43 @@ export function Login({
         try {
             setIsSubmitting(true);
 
-            await onSubmit?.({
-                username: values.username.trim(),
-                password: values.password,
+            await login({
+                username:
+                    values.username.trim(),
+
+                password:
+                values.password,
+
+                /*
+                 * Mantén esta propiedad si tu interfaz
+                 * LoginCredentials tiene rememberMe.
+                 */
+                rememberMe: false,
             });
-        } catch (error) {
+
+            navigate(
+                redirectTo,
+                {
+                    replace: true,
+                },
+            );
+        } catch (error: unknown) {
             setFormError(
-                error instanceof Error
-                    ? error.message
-                    : "No se ha podido iniciar sesión.",
+                getApiErrorMessage(
+                    error,
+                    t(
+                        "login.errors.generic",
+                        "No se ha podido iniciar sesión.",
+                    ),
+                ),
             );
         } finally {
             setIsSubmitting(false);
         }
     }
+
+    const isLoading =
+        authLoading || isSubmitting;
 
     return (
         <main
@@ -144,7 +331,6 @@ export function Login({
             />
 
             <div className="admin-login__container">
-
                 <Card
                     variant="elevated"
                     padding="lg"
@@ -154,7 +340,7 @@ export function Login({
                         className="admin-login__form"
                         onSubmit={handleSubmit}
                         noValidate
-                        aria-busy={isSubmitting}
+                        aria-busy={isLoading}
                     >
                         <header className="admin-login__header">
                             <div className="admin-login__security-icon">
@@ -166,29 +352,41 @@ export function Login({
                             </div>
 
                             <div className="admin-login__heading">
-                                <H1>{title}</H1>
+                                <H1>
+                                    {t(
+                                        "login.title",
+                                        "Panel de administración",
+                                    )}
+                                </H1>
 
-                                {subtitle && (
-                                    <p className="admin-login__subtitle">
-                                        {subtitle}
-                                    </p>
-                                )}
+                                <p className="admin-login__subtitle">
+                                    {t(
+                                        "login.subtitle",
+                                        "Introduce tus credenciales para continuar.",
+                                    )}
+                                </p>
                             </div>
                         </header>
 
                         <div className="admin-login__fields">
                             <Input
-                                label="Usuario"
+                                label={t(
+                                    "login.username.label",
+                                    "Usuario",
+                                )}
                                 name="username"
                                 type="text"
-                                placeholder="Introduce tu usuario"
+                                placeholder={t(
+                                    "login.username.placeholder",
+                                    "Introduce tu usuario",
+                                )}
                                 value={values.username}
                                 error={errors.username}
                                 autoComplete="username"
                                 autoCapitalize="none"
                                 spellCheck={false}
                                 autoFocus
-                                disabled={isSubmitting}
+                                disabled={isLoading}
                                 onChange={(event) =>
                                     updateField(
                                         "username",
@@ -198,14 +396,20 @@ export function Login({
                             />
 
                             <Input
-                                label="Contraseña"
+                                label={t(
+                                    "login.password.label",
+                                    "Contraseña",
+                                )}
                                 name="password"
                                 type="password"
-                                placeholder="Introduce tu contraseña"
+                                placeholder={t(
+                                    "login.password.placeholder",
+                                    "Introduce tu contraseña",
+                                )}
                                 value={values.password}
                                 error={errors.password}
                                 autoComplete="current-password"
-                                disabled={isSubmitting}
+                                disabled={isLoading}
                                 onChange={(event) =>
                                     updateField(
                                         "password",
@@ -219,7 +423,7 @@ export function Login({
                             <p
                                 className="admin-login__error"
                                 role="alert"
-                                aria-live="polite"
+                                aria-live="assertive"
                             >
                                 {formError}
                             </p>
@@ -228,7 +432,7 @@ export function Login({
                         <button
                             className="admin-login__submit"
                             type="submit"
-                            disabled={isSubmitting}
+                            disabled={isLoading}
                         >
                             {isSubmitting ? (
                                 <>
@@ -237,7 +441,12 @@ export function Login({
                                         aria-hidden="true"
                                     />
 
-                                    <span>{loadingLabel}</span>
+                                    <span>
+                                        {t(
+                                            "login.loading",
+                                            "Accediendo...",
+                                        )}
+                                    </span>
                                 </>
                             ) : (
                                 <>
@@ -247,7 +456,12 @@ export function Login({
                                         aria-hidden="true"
                                     />
 
-                                    <span>{submitLabel}</span>
+                                    <span>
+                                        {t(
+                                            "login.submit",
+                                            "Entrar",
+                                        )}
+                                    </span>
                                 </>
                             )}
                         </button>
@@ -255,7 +469,10 @@ export function Login({
                 </Card>
 
                 <p className="admin-login__legal">
-                    Acceso restringido a personal autorizado.
+                    {t(
+                        "login.restrictedAccess",
+                        "Acceso restringido a personal autorizado.",
+                    )}
                 </p>
             </div>
         </main>

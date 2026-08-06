@@ -67,22 +67,15 @@ export function ThemeToggle({
         }
     }, [theme]);
 
-    const groupLabel = t("preferences.theme", {
-        defaultValue: "Apariencia",
-    });
 
     return (
         <div
             className={`theme-toggle ${className}`.trim()}
         >
-            <span className="theme-toggle__label">
-                {groupLabel}
-            </span>
 
             <div
                 className="theme-toggle__options"
                 role="group"
-                aria-label={groupLabel}
             >
                 <button
                     type="button"

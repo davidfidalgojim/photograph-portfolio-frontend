@@ -46,7 +46,7 @@ export function LanguageSelector({
                                      languages = DEFAULT_LANGUAGES,
                                      className = "",
                                  }: LanguageSelectorProps) {
-    const { i18n, t } = useTranslation();
+    const { i18n } = useTranslation();
 
     const currentLanguage = normalizeLanguage(
         i18n.resolvedLanguage ?? i18n.language,
@@ -87,17 +87,10 @@ export function LanguageSelector({
         }
     }
 
-    const label = t("preferences.language", {
-        defaultValue: "Idioma",
-    });
-
     return (
         <label
             className={`language-selector ${className}`.trim()}
         >
-            <span className="language-selector__label">
-                {label}
-            </span>
 
             <span className="language-selector__control">
                 <svg
@@ -120,7 +113,6 @@ export function LanguageSelector({
                     onChange={(event) => {
                         void handleLanguageChange(event);
                     }}
-                    aria-label={label}
                 >
                     {languages.map((language) => (
                         <option
