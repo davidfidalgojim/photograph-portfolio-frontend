@@ -1,0 +1,346 @@
+.adminAlert__overlay {
+    position: fixed;
+    inset: 0;
+
+    z-index: var(--z-modal);
+
+    padding: var(--space-4);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--color-backdrop);
+
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+
+    animation:
+            adminAlertOverlayIn
+            var(--transition-base)
+            ease;
+}
+
+.adminAlert {
+    width: 100%;
+    max-width: 440px;
+
+    position: relative;
+
+    padding:
+            var(--space-6)
+            var(--space-6)
+            var(--space-5);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    background: var(--color-surface-elevated);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+
+    box-shadow: var(--shadow-xl);
+
+    text-align: center;
+
+    animation:
+            adminAlertIn
+            var(--transition-base)
+            ease;
+}
+
+/* =========================
+   Close
+   ========================= */
+
+.adminAlert__close {
+    width: 34px;
+    height: 34px;
+
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+
+    padding: 0;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--color-text-muted);
+
+    background: transparent;
+
+    border: none;
+    border-radius: var(--radius-md);
+
+    transition:
+            color var(--transition-fast),
+            background-color var(--transition-fast);
+}
+
+.adminAlert__close:hover:not(:disabled) {
+    color: var(--color-text);
+
+    background: var(--color-surface-hover);
+}
+
+.adminAlert__close:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* =========================
+   Icon
+   ========================= */
+
+.adminAlert__icon {
+    width: 58px;
+    height: 58px;
+
+    margin-bottom: var(--space-4);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: var(--radius-xl);
+
+    border: 1px solid transparent;
+}
+
+/* Info */
+
+.adminAlert--info
+.adminAlert__icon {
+    color: var(--color-info);
+
+    background: var(--color-info-muted);
+
+    border-color:
+            color-mix(
+                    in srgb,
+                    var(--color-info) 20%,
+                    transparent
+            );
+}
+
+/* Success */
+
+.adminAlert--success
+.adminAlert__icon {
+    color: var(--color-success);
+
+    background: var(--color-success-muted);
+
+    border-color:
+            color-mix(
+                    in srgb,
+                    var(--color-success) 20%,
+                    transparent
+            );
+}
+
+/* Warning */
+
+.adminAlert--warning
+.adminAlert__icon {
+    color: var(--color-warning);
+
+    background: var(--color-warning-muted);
+
+    border-color:
+            color-mix(
+                    in srgb,
+                    var(--color-warning) 20%,
+                    transparent
+            );
+}
+
+/* Danger */
+
+.adminAlert--danger
+.adminAlert__icon {
+    color: var(--color-error);
+
+    background: var(--color-error-muted);
+
+    border-color:
+            color-mix(
+                    in srgb,
+                    var(--color-error) 20%,
+                    transparent
+            );
+}
+
+/* =========================
+   Content
+   ========================= */
+
+.adminAlert__content {
+    width: 100%;
+}
+
+.adminAlert__title {
+    margin: 0;
+
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.25;
+
+    letter-spacing: -0.02em;
+
+    color: var(--color-text);
+}
+
+.adminAlert__description {
+    max-width: 360px;
+
+    margin:
+            var(--space-2)
+            auto
+            0;
+
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-regular);
+    line-height: 1.6;
+
+    color: var(--color-text-muted);
+}
+
+.adminAlert__body {
+    width: 100%;
+
+    margin-top: var(--space-4);
+
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+
+    color: var(--color-text-muted);
+}
+
+/* =========================
+   Actions
+   ========================= */
+
+.adminAlert__actions {
+    width: 100%;
+
+    margin-top: var(--space-6);
+
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+}
+
+.adminAlert__actions--two {
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+}
+
+.adminAlert__actions
+.adminButton {
+    width: 100%;
+}
+
+.categoriesAdmin__deleteAlertError {
+    width: 100%;
+
+    padding:
+            var(--space-3)
+            var(--space-4);
+
+    color: var(--color-error);
+
+    background: var(--color-error-muted);
+
+    border: 1px solid
+    color-mix(
+            in srgb,
+            var(--color-error) 22%,
+            var(--color-border)
+    );
+
+    border-radius: var(--radius-md);
+
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+}
+
+/* =========================
+   Animations
+   ========================= */
+
+@keyframes adminAlertOverlayIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes adminAlertIn {
+    from {
+        opacity: 0;
+        transform:
+                translateY(8px)
+                scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform:
+                translateY(0)
+                scale(1);
+    }
+}
+
+/* =========================
+   Responsive
+   ========================= */
+
+@media (max-width: 520px) {
+    .adminAlert__overlay {
+        padding: var(--space-3);
+    }
+
+    .adminAlert {
+        max-width: 100%;
+
+        padding:
+                var(--space-5)
+                var(--space-4)
+                var(--space-4);
+
+        border-radius: var(--radius-lg);
+    }
+
+    .adminAlert__icon {
+        width: 52px;
+        height: 52px;
+
+        margin-bottom: var(--space-3);
+    }
+
+    .adminAlert__title {
+        font-size: var(--font-size-lg);
+    }
+
+    .adminAlert__actions--two {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .adminAlert,
+    .adminAlert__overlay {
+        animation: none;
+    }
+}
