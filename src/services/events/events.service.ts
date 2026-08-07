@@ -80,3 +80,11 @@ export function deleteEventRequest(
         },
     );
 }
+
+export function getNearestEventsRequest(
+    limit = 3,
+) {
+    return apiFetch<IEvent[]>(
+        `/events/nearest?limit=${limit}`,
+    );
+}

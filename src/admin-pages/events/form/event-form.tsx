@@ -1,10 +1,14 @@
 import {
     ArrowLeft,
     CalendarPlus,
+    CheckCircle2,
+    ImagePlus,
     Save,
+    X,
 } from "lucide-react";
 
 import {
+    type ChangeEvent,
     type FormEvent,
     useState,
 } from "react";
@@ -48,6 +52,7 @@ interface EventFormProps {
 
     onSubmit: (
         values: EventFormValues,
+        images: File[],
     ) => void | Promise<void>;
 
     onCancel: () => void;
@@ -80,6 +85,48 @@ const EMPTY_VALUES: EventFormValues = {
 };
 
 
+const ALLOWED_IMAGE_TYPES = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+];
+
+
+const MAX_IMAGE_SIZE =
+    20 * 1024 * 1024;
+
+
+function formatFileSize(
+    bytes: number,
+): string {
+    if (
+        bytes <
+        1024 * 1024
+    ) {
+        return `${Math.round(
+            bytes / 1024,
+        )} KB`;
+    }
+
+
+    return `${(
+        bytes /
+        (1024 * 1024)
+    ).toFixed(1)} MB`;
+}
+
+
+function getFileKey(
+    file: File,
+): string {
+    return [
+        file.name,
+        file.size,
+        file.lastModified,
+    ].join("-");
+}
+
+
 export function EventForm({
                               mode,
                               initialValues = EMPTY_VALUES,
@@ -95,25 +142,199 @@ export function EventForm({
         initialValues,
     );
 
+
     const [
         errors,
         setErrors,
-    ] = useState<EventFormErrors>({});
+    ] = useState<EventFormErrors>(
+        {},
+    );
+
+
+    const [
+        selectedImages,
+        setSelectedImages,
+    ] = useState<File[]>(
+        [],
+    );
+
+
+    const [
+        imagesError,
+        setImagesError,
+    ] = useState<string | null>(
+        null,
+    );
 
 
     const handleChange = (
         field: keyof EventFormValues,
         value: string,
     ) => {
-        setValues((current) => ({
-            ...current,
-            [field]: value,
-        }));
+        setValues(
+            (
+                current,
+            ) => ({
+                ...current,
 
-        setErrors((current) => ({
-            ...current,
-            [field]: undefined,
-        }));
+                [field]:
+                value,
+            }),
+        );
+
+
+        setErrors(
+            (
+                current,
+            ) => ({
+                ...current,
+
+                [field]:
+                undefined,
+            }),
+        );
+    };
+
+
+    const handleImagesChange = (
+        event:
+        ChangeEvent<HTMLInputElement>,
+    ) => {
+        const files =
+            Array.from(
+                event.target.files ??
+                [],
+            );
+
+
+        /*
+         * Dejamos vacío el input después
+         * de leerlo.
+         *
+         * Así el usuario puede volver a
+         * seleccionar el mismo fichero
+         * después de haberlo eliminado.
+         */
+        event.target.value =
+            "";
+
+
+        if (
+            files.length ===
+            0
+        ) {
+            return;
+        }
+
+
+        const invalidType =
+            files.find(
+                (
+                    file,
+                ) =>
+                    !ALLOWED_IMAGE_TYPES.includes(
+                        file.type,
+                    ),
+            );
+
+
+        if (invalidType) {
+            setImagesError(
+                `El archivo "${invalidType.name}" no tiene un formato permitido.`,
+            );
+
+            return;
+        }
+
+
+        const tooLarge =
+            files.find(
+                (
+                    file,
+                ) =>
+                    file.size >
+                    MAX_IMAGE_SIZE,
+            );
+
+
+        if (tooLarge) {
+            setImagesError(
+                `La fotografía "${tooLarge.name}" supera los 20 MB.`,
+            );
+
+            return;
+        }
+
+
+        setImagesError(
+            null,
+        );
+
+
+        setSelectedImages(
+            (
+                current,
+            ) => {
+                const existingKeys =
+                    new Set(
+                        current.map(
+                            getFileKey,
+                        ),
+                    );
+
+
+                const newFiles =
+                    files.filter(
+                        (
+                            file,
+                        ) =>
+                            !existingKeys.has(
+                                getFileKey(
+                                    file,
+                                ),
+                            ),
+                    );
+
+
+                return [
+                    ...current,
+                    ...newFiles,
+                ];
+            },
+        );
+    };
+
+
+    const handleRemoveImage = (
+        fileToRemove: File,
+    ) => {
+        setSelectedImages(
+            (
+                current,
+            ) =>
+                current.filter(
+                    (
+                        file,
+                    ) =>
+                        getFileKey(
+                            file,
+                        ) !==
+                        getFileKey(
+                            fileToRemove,
+                        ),
+                ),
+        );
+    };
+
+
+    const handleClearImages = () => {
+        setSelectedImages(
+            [],
+        );
+
+        setImagesError(
+            null,
+        );
     };
 
 
@@ -122,15 +343,21 @@ export function EventForm({
             EventFormErrors = {};
 
 
-        if (!values.title_esp.trim()) {
+        if (
+            !values.title_esp.trim()
+        ) {
             nextErrors.title_esp =
                 "El título en español es obligatorio.";
         }
 
-        if (!values.title_eng.trim()) {
+
+        if (
+            !values.title_eng.trim()
+        ) {
             nextErrors.title_eng =
                 "El título en inglés es obligatorio.";
         }
+
 
         if (
             !values.description_esp.trim()
@@ -139,6 +366,7 @@ export function EventForm({
                 "La descripción en español es obligatoria.";
         }
 
+
         if (
             !values.description_eng.trim()
         ) {
@@ -146,12 +374,18 @@ export function EventForm({
                 "La descripción en inglés es obligatoria.";
         }
 
-        if (!values.event_date) {
+
+        if (
+            !values.event_date
+        ) {
             nextErrors.event_date =
                 "Debes seleccionar la fecha del evento.";
         }
 
-        if (!values.location.trim()) {
+
+        if (
+            !values.location.trim()
+        ) {
             nextErrors.location =
                 "La ubicación es obligatoria.";
         }
@@ -165,7 +399,8 @@ export function EventForm({
         return (
             Object.keys(
                 nextErrors,
-            ).length === 0
+            ).length ===
+            0
         );
     };
 
@@ -176,6 +411,7 @@ export function EventForm({
     ) => {
         event.preventDefault();
 
+
         if (
             !validate() ||
             loading
@@ -184,42 +420,70 @@ export function EventForm({
         }
 
 
-        await onSubmit({
-            title_esp:
-                values.title_esp.trim(),
+        /*
+         * IMPORTANTE:
+         *
+         * Aquí todavía NO subimos nada
+         * a Cloudinary.
+         *
+         * Simplemente entregamos al padre
+         * los datos del evento y los File.
+         */
+        await onSubmit(
+            {
+                title_esp:
+                    values.title_esp.trim(),
 
-            title_eng:
-                values.title_eng.trim(),
+                title_eng:
+                    values.title_eng.trim(),
 
-            description_esp:
-                values.description_esp.trim(),
+                description_esp:
+                    values.description_esp.trim(),
 
-            description_eng:
-                values.description_eng.trim(),
+                description_eng:
+                    values.description_eng.trim(),
 
-            event_date:
-            values.event_date,
+                event_date:
+                values.event_date,
 
-            location:
-                values.location.trim(),
-        });
+                location:
+                    values.location.trim(),
+            },
+
+            selectedImages,
+        );
     };
 
 
     const isEdit =
-        mode === "edit";
+        mode ===
+        "edit";
+
+
+    const hasSelectedImages =
+        selectedImages.length >
+        0;
 
 
     return (
         <form
             className="eventForm"
-            onSubmit={handleSubmit}
+            onSubmit={
+                handleSubmit
+            }
             noValidate
         >
+
             <div className="eventForm__fields">
 
+                {/* =========================
+                    Información principal
+                ========================= */}
+
                 <section className="eventForm__section">
+
                     <div className="eventForm__sectionHeading">
+
                         <h2>
                             Información principal
                         </h2>
@@ -229,9 +493,12 @@ export function EventForm({
                             se mostrará el evento en ambos
                             idiomas.
                         </p>
+
                     </div>
 
+
                     <div className="eventForm__twoColumns">
+
                         <Input
                             id="title_esp"
                             name="title_esp"
@@ -240,19 +507,28 @@ export function EventForm({
                             value={
                                 values.title_esp
                             }
-                            onChange={(event) =>
-                                handleChange(
-                                    "title_esp",
-                                    event.target.value,
-                                )
+                            onChange={
+                                (
+                                    event,
+                                ) =>
+                                    handleChange(
+                                        "title_esp",
+
+                                        event.target.value,
+                                    )
                             }
                             error={
                                 errors.title_esp
                             }
-                            disabled={loading}
+                            disabled={
+                                loading
+                            }
                             autoComplete="off"
-                            maxLength={255}
+                            maxLength={
+                                255
+                            }
                         />
+
 
                         <Input
                             id="title_eng"
@@ -262,25 +538,41 @@ export function EventForm({
                             value={
                                 values.title_eng
                             }
-                            onChange={(event) =>
-                                handleChange(
-                                    "title_eng",
-                                    event.target.value,
-                                )
+                            onChange={
+                                (
+                                    event,
+                                ) =>
+                                    handleChange(
+                                        "title_eng",
+
+                                        event.target.value,
+                                    )
                             }
                             error={
                                 errors.title_eng
                             }
-                            disabled={loading}
+                            disabled={
+                                loading
+                            }
                             autoComplete="off"
-                            maxLength={255}
+                            maxLength={
+                                255
+                            }
                         />
+
                     </div>
+
                 </section>
 
 
+                {/* =========================
+                    Descripción
+                ========================= */}
+
                 <section className="eventForm__section">
+
                     <div className="eventForm__sectionHeading">
+
                         <h2>
                             Descripción
                         </h2>
@@ -289,15 +581,20 @@ export function EventForm({
                             Añade una descripción del
                             reportaje en español e inglés.
                         </p>
+
                     </div>
 
+
                     <div className="eventForm__twoColumns">
+
                         <div className="eventForm__textareaField">
+
                             <label
                                 htmlFor="description_esp"
                             >
                                 Descripción en español
                             </label>
+
 
                             <textarea
                                 id="description_esp"
@@ -306,19 +603,26 @@ export function EventForm({
                                 value={
                                     values.description_esp
                                 }
-                                disabled={loading}
+                                disabled={
+                                    loading
+                                }
                                 aria-invalid={
                                     errors.description_esp
                                         ? "true"
                                         : undefined
                                 }
-                                onChange={(event) =>
-                                    handleChange(
-                                        "description_esp",
-                                        event.target.value,
-                                    )
+                                onChange={
+                                    (
+                                        event,
+                                    ) =>
+                                        handleChange(
+                                            "description_esp",
+
+                                            event.target.value,
+                                        )
                                 }
                             />
+
 
                             {errors.description_esp && (
                                 <span
@@ -330,15 +634,18 @@ export function EventForm({
                                     }
                                 </span>
                             )}
+
                         </div>
 
 
                         <div className="eventForm__textareaField">
+
                             <label
                                 htmlFor="description_eng"
                             >
                                 Descripción en inglés
                             </label>
+
 
                             <textarea
                                 id="description_eng"
@@ -347,19 +654,26 @@ export function EventForm({
                                 value={
                                     values.description_eng
                                 }
-                                disabled={loading}
+                                disabled={
+                                    loading
+                                }
                                 aria-invalid={
                                     errors.description_eng
                                         ? "true"
                                         : undefined
                                 }
-                                onChange={(event) =>
-                                    handleChange(
-                                        "description_eng",
-                                        event.target.value,
-                                    )
+                                onChange={
+                                    (
+                                        event,
+                                    ) =>
+                                        handleChange(
+                                            "description_eng",
+
+                                            event.target.value,
+                                        )
                                 }
                             />
+
 
                             {errors.description_eng && (
                                 <span
@@ -371,13 +685,22 @@ export function EventForm({
                                     }
                                 </span>
                             )}
+
                         </div>
+
                     </div>
+
                 </section>
 
 
+                {/* =========================
+                    Fecha y ubicación
+                ========================= */}
+
                 <section className="eventForm__section">
+
                     <div className="eventForm__sectionHeading">
+
                         <h2>
                             Fecha y ubicación
                         </h2>
@@ -386,9 +709,12 @@ export function EventForm({
                             Indica cuándo y dónde se realizó
                             el reportaje fotográfico.
                         </p>
+
                     </div>
 
+
                     <div className="eventForm__twoColumns">
+
                         <DateSelector
                             id="event_date"
                             name="event_date"
@@ -396,18 +722,25 @@ export function EventForm({
                             value={
                                 values.event_date
                             }
-                            onChange={(value) =>
-                                handleChange(
-                                    "event_date",
+                            onChange={
+                                (
                                     value,
-                                )
+                                ) =>
+                                    handleChange(
+                                        "event_date",
+
+                                        value,
+                                    )
                             }
                             error={
                                 errors.event_date
                             }
-                            disabled={loading}
+                            disabled={
+                                loading
+                            }
                             required
                         />
+
 
                         <Input
                             id="location"
@@ -417,23 +750,289 @@ export function EventForm({
                             value={
                                 values.location
                             }
-                            onChange={(event) =>
-                                handleChange(
-                                    "location",
-                                    event.target.value,
-                                )
+                            onChange={
+                                (
+                                    event,
+                                ) =>
+                                    handleChange(
+                                        "location",
+
+                                        event.target.value,
+                                    )
                             }
                             error={
                                 errors.location
                             }
-                            disabled={loading}
+                            disabled={
+                                loading
+                            }
                             autoComplete="off"
-                            maxLength={255}
+                            maxLength={
+                                255
+                            }
                         />
+
                     </div>
+
                 </section>
+
+
+                {/* =========================
+                    Fotografías
+                ========================= */}
+
+                <section className="eventForm__section">
+
+                    <div className="eventForm__sectionHeading">
+
+                        <h2>
+                            Fotografías
+                        </h2>
+
+                        <p>
+                            Selecciona las fotografías del
+                            reportaje. No se subirán hasta
+                            que guardes el evento.
+                        </p>
+
+                    </div>
+
+
+                    <div className="eventForm__images">
+
+                        <label
+                            className={[
+                                "eventForm__imageSelector",
+
+                                loading
+                                    ? "eventForm__imageSelector--disabled"
+                                    : "",
+                            ]
+                                .filter(
+                                    Boolean,
+                                )
+                                .join(
+                                    " ",
+                                )}
+                        >
+
+                            <span className="eventForm__imageSelectorIcon">
+
+                                <ImagePlus
+                                    size={
+                                        26
+                                    }
+                                    strokeWidth={
+                                        1.7
+                                    }
+                                    aria-hidden="true"
+                                />
+
+                            </span>
+
+
+                            <span className="eventForm__imageSelectorContent">
+
+                                <strong>
+                                    Seleccionar fotografías
+                                </strong>
+
+                                <span>
+                                    JPG, PNG o WEBP.
+                                    Máximo 20 MB por imagen.
+                                </span>
+
+                            </span>
+
+
+                            <span className="eventForm__imageSelectorButton">
+                                Examinar
+                            </span>
+
+
+                            <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                multiple
+                                disabled={
+                                    loading
+                                }
+                                onChange={
+                                    handleImagesChange
+                                }
+                            />
+
+                        </label>
+
+
+                        {imagesError && (
+                            <span
+                                className="eventForm__fieldError"
+                                role="alert"
+                            >
+                                {
+                                    imagesError
+                                }
+                            </span>
+                        )}
+
+
+                        {hasSelectedImages && (
+                            <div className="eventForm__selectedImages">
+
+                                <div className="eventForm__selectedImagesHeader">
+
+                                    <div>
+
+                                        <strong>
+                                            {
+                                                selectedImages.length
+                                            }
+                                            {" "}
+                                            {
+                                                selectedImages.length ===
+                                                1
+                                                    ? "fotografía seleccionada"
+                                                    : "fotografías seleccionadas"
+                                            }
+                                        </strong>
+
+                                        <span>
+                                            Pendientes de subir
+                                        </span>
+
+                                    </div>
+
+
+                                    <button
+                                        type="button"
+                                        className="eventForm__clearImages"
+                                        disabled={
+                                            loading
+                                        }
+                                        onClick={
+                                            handleClearImages
+                                        }
+                                    >
+                                        Quitar todas
+                                    </button>
+
+                                </div>
+
+
+                                <div className="eventForm__imageList">
+
+                                    {selectedImages.map(
+                                        (
+                                            file,
+                                        ) => (
+                                            <div
+                                                key={
+                                                    getFileKey(
+                                                        file,
+                                                    )
+                                                }
+                                                className="eventForm__imageItem"
+                                            >
+
+                                                <div className="eventForm__imageStatus">
+
+                                                    <CheckCircle2
+                                                        size={
+                                                            20
+                                                        }
+                                                        strokeWidth={
+                                                            2
+                                                        }
+                                                        aria-hidden="true"
+                                                    />
+
+                                                </div>
+
+
+                                                <div className="eventForm__imageInfo">
+
+                                                    <strong>
+                                                        {
+                                                            file.name
+                                                        }
+                                                    </strong>
+
+                                                    <span>
+                                                        {formatFileSize(
+                                                            file.size,
+                                                        )}
+                                                        {" · "}
+                                                        Lista para subir
+                                                    </span>
+
+                                                </div>
+
+
+                                                <button
+                                                    type="button"
+                                                    className="eventForm__removeImage"
+                                                    aria-label={
+                                                        `Quitar ${file.name}`
+                                                    }
+                                                    title="Quitar fotografía"
+                                                    disabled={
+                                                        loading
+                                                    }
+                                                    onClick={() =>
+                                                        handleRemoveImage(
+                                                            file,
+                                                        )
+                                                    }
+                                                >
+                                                    <X
+                                                        size={
+                                                            18
+                                                        }
+                                                        aria-hidden="true"
+                                                    />
+                                                </button>
+
+                                            </div>
+                                        ),
+                                    )}
+
+                                </div>
+
+
+                                <div className="eventForm__imagesNotice">
+
+                                    <CheckCircle2
+                                        size={
+                                            16
+                                        }
+                                        strokeWidth={
+                                            2
+                                        }
+                                        aria-hidden="true"
+                                    />
+
+                                    <span>
+                                        Las fotografías están
+                                        seleccionadas, pero todavía
+                                        no se han subido a Cloudinary.
+                                    </span>
+
+                                </div>
+
+                            </div>
+                        )}
+
+                    </div>
+
+                </section>
+
             </div>
 
+
+            {/* =========================
+                Server error
+            ========================= */}
 
             {serverError && (
                 <div
@@ -445,22 +1044,36 @@ export function EventForm({
                     </strong>
 
                     <span>
-                        {serverError}
+                        {
+                            serverError
+                        }
                     </span>
                 </div>
             )}
 
 
+            {/* =========================
+                Actions
+            ========================= */}
+
             <div className="eventForm__actions">
+
                 <AdminButton
                     type="button"
                     variant="secondary"
-                    icon={ArrowLeft}
-                    onClick={onCancel}
-                    disabled={loading}
+                    icon={
+                        ArrowLeft
+                    }
+                    onClick={
+                        onCancel
+                    }
+                    disabled={
+                        loading
+                    }
                 >
                     Cancelar
                 </AdminButton>
+
 
                 <AdminButton
                     type="submit"
@@ -470,13 +1083,21 @@ export function EventForm({
                             ? Save
                             : CalendarPlus
                     }
-                    loading={loading}
+                    loading={
+                        loading
+                    }
                 >
                     {isEdit
-                        ? "Guardar cambios"
-                        : "Crear evento"}
+                        ? hasSelectedImages
+                            ? "Guardar y subir fotografías"
+                            : "Guardar cambios"
+                        : hasSelectedImages
+                            ? "Crear evento y subir fotografías"
+                            : "Crear evento"}
                 </AdminButton>
+
             </div>
+
         </form>
     );
 }

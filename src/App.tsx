@@ -24,6 +24,7 @@ import {EditCategory} from "./admin-pages/categories/edit-category.tsx";
 import {EditEvent} from "./admin-pages/events/EditEvent.tsx";
 import {EventsAdmin} from "./admin-pages/events/events-admin.tsx";
 import {CreateEvent} from "./admin-pages/events/CreateEvent.tsx";
+import {EventView} from "./pages/EventView/EventView.tsx";
 
 export default function App() {
     return (
@@ -32,6 +33,13 @@ export default function App() {
             <Route
                 path="/"
                 element={<LandingView />}
+            />
+
+            <Route
+                path="/event/:id"
+                element={
+                    <EventView />
+                }
             />
 
             {/* Inicio de sesión */}

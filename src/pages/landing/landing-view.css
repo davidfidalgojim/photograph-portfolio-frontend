@@ -1,8 +1,11 @@
 .portfolio-landing {
     position: relative;
+
     width: 100%;
     min-height: 100vh;
+
     overflow-x: hidden;
+
     background:
             radial-gradient(
                     circle at top right,
@@ -15,11 +18,14 @@
                     transparent 30rem
             ),
             var(--color-bg);
+
     color: var(--color-text);
+
     transition:
             background-color var(--transition-base),
             color var(--transition-base);
 }
+
 
 /* =========================================================
    Preferences
@@ -29,21 +35,31 @@
     position: absolute;
     top: var(--space-6);
     left: 50%;
+
     z-index: var(--z-sticky);
+
     display: flex;
     align-items: flex-end;
     justify-content: flex-end;
     gap: var(--space-4);
+
     width: 100%;
     max-width: var(--container-lg);
-    padding: 0 var(--section-padding-x);
+
+    padding:
+            0
+            var(--section-padding-x);
+
     pointer-events: none;
+
     transform: translateX(-50%);
 }
+
 
 .portfolio-landing__preferences > * {
     pointer-events: auto;
 }
+
 
 /* =========================================================
    Hero
@@ -51,64 +67,103 @@
 
 .portfolio-landing__hero {
     display: grid;
+
     grid-template-columns:
         minmax(0, 0.95fr)
         minmax(22rem, 1.05fr);
+
     align-items: center;
+
     gap: var(--space-16);
+
     width: 100%;
     max-width: var(--container-lg);
     min-height: 100vh;
-    margin: 0 auto;
+
+    margin:
+            0
+            auto;
+
     padding:
-            calc(var(--space-20) + var(--button-height-lg))
+            calc(
+                    var(--space-20) +
+                    var(--button-height-lg)
+            )
             var(--section-padding-x)
             var(--space-20);
 }
 
+
 .portfolio-landing__hero-content {
     display: flex;
     flex-direction: column;
+
     gap: var(--space-6);
 }
 
+
 .portfolio-landing__eyebrow {
     display: inline-flex;
+
     width: fit-content;
-    padding: var(--space-2) var(--space-3);
+
+    padding:
+            var(--space-2)
+            var(--space-3);
+
     border: 1px solid var(--color-border);
     border-radius: var(--radius-full);
+
     background: var(--color-brand-muted);
+
     color: var(--color-brand-hover);
+
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-semibold);
+
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
+
 .portfolio-landing__description {
     max-width: 38rem;
+
     margin: 0;
+
     color: var(--color-text-muted);
+
     font-size: var(--font-size-md);
     line-height: var(--line-height-relaxed);
 }
 
+
 .portfolio-landing__actions {
     display: flex;
     flex-wrap: wrap;
+
     gap: var(--space-3);
 }
+
 
 .portfolio-landing__button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+
     min-height: var(--button-height-lg);
-    padding: 0 var(--space-6);
+
+    padding:
+            0
+            var(--space-6);
+
     border-radius: var(--radius-full);
+
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
+
+    text-decoration: none;
+
     transition:
             background-color var(--transition-base),
             border-color var(--transition-base),
@@ -117,68 +172,100 @@
             transform var(--transition-base);
 }
 
+
 .portfolio-landing__button:focus-visible {
     outline: 2px solid var(--color-border-focus);
     outline-offset: 3px;
 }
 
+
 .portfolio-landing__button--primary {
     border: 1px solid transparent;
+
     background: var(--color-brand);
+
     color: var(--color-brand-contrast);
 }
 
+
 .portfolio-landing__button--primary:hover {
     background: var(--color-brand-hover);
+
     box-shadow: var(--shadow-glow);
+
     transform: translateY(-1px);
 }
+
 
 .portfolio-landing__button--primary:active {
     background: var(--color-brand-active);
+
     transform: translateY(0);
 }
+
 
 .portfolio-landing__button--secondary {
     border: 1px solid var(--color-border);
+
     background: transparent;
+
     color: var(--color-text-muted);
 }
 
+
 .portfolio-landing__button--secondary:hover {
     border-color: var(--color-border-strong);
+
     background: var(--color-surface-hover);
+
     color: var(--color-text);
+
     transform: translateY(-1px);
 }
 
+
 .portfolio-landing__button--secondary:active {
     background: var(--color-surface-active);
+
     transform: translateY(0);
 }
 
+
 .portfolio-landing__hero-image-wrapper {
     position: relative;
+
     min-height: 36rem;
+
     overflow: hidden;
+
     border: 1px solid var(--color-border);
     border-radius: var(--radius-2xl);
+
     background: var(--color-surface);
+
     box-shadow: var(--shadow-lg);
 }
+
 
 .portfolio-landing__hero-image {
     width: 100%;
     height: 100%;
     min-height: 36rem;
+
     object-fit: cover;
-    filter: grayscale(20%) contrast(108%);
+
+    filter:
+            grayscale(20%)
+            contrast(108%);
 }
+
 
 .portfolio-landing__hero-image-wrapper::after {
     content: "";
+
     position: absolute;
     inset: 0;
+
     background:
             linear-gradient(
                     to top,
@@ -190,37 +277,54 @@
                     var(--color-overlay-soft),
                     transparent
             );
+
     pointer-events: none;
 }
 
+
 .portfolio-landing__hero-badge {
     position: absolute;
+
     right: var(--space-5);
     bottom: var(--space-5);
+
     z-index: var(--z-base);
+
     display: flex;
     flex-direction: column;
+
     gap: var(--space-1);
+
     padding: var(--space-4);
+
     border: 1px solid var(--color-border);
     border-radius: var(--radius-xl);
+
     background: var(--color-surface-transparent);
+
     box-shadow: var(--shadow-sm);
+
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
 }
 
+
 .portfolio-landing__hero-badge span {
     color: var(--color-text-subtle);
+
     font-size: var(--font-size-xs);
+
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
+
 .portfolio-landing__hero-badge strong {
     color: var(--color-text);
+
     font-size: var(--font-size-sm);
 }
+
 
 /* =========================================================
    Shared sections
@@ -229,24 +333,38 @@
 .portfolio-landing__section {
     width: 100%;
     max-width: var(--container-lg);
-    margin: 0 auto;
-    padding: var(--space-20) var(--section-padding-x);
+
+    margin:
+            0
+            auto;
+
+    padding:
+            var(--space-20)
+            var(--section-padding-x);
 }
+
 
 .portfolio-landing__section-header {
     display: flex;
     flex-direction: column;
+
     gap: var(--space-4);
+
     max-width: 44rem;
+
     margin-bottom: var(--space-10);
 }
 
+
 .portfolio-landing__section-header p {
     margin: 0;
+
     color: var(--color-text-muted);
+
     font-size: var(--font-size-md);
     line-height: var(--line-height-relaxed);
 }
+
 
 /* =========================================================
    Calendar
@@ -256,44 +374,43 @@
     padding-top: var(--space-10);
 }
 
-.portfolio-landing__calendar-layout {
-    display: grid;
-    grid-template-columns:
-        minmax(0, 1.1fr)
-        minmax(18rem, 0.9fr);
-    align-items: start;
-    gap: var(--space-6);
+
+/*
+ * El calendario ya no comparte espacio
+ * con una columna lateral.
+ *
+ * Ocupa todo el ancho disponible.
+ */
+.portfolio-landing__calendar-full {
+    width: 100%;
+    min-width: 0;
 }
 
-.portfolio-landing__event-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
+
+/*
+ * EventCalendar tenía un max-width propio.
+ * Aquí lo anulamos para que pueda ocupar
+ * todo el ancho del container de la landing.
+ */
+.portfolio-landing__calendar-full
+.portfolio-event-calendar {
+    width: 100%;
+    max-width: none;
 }
 
-.portfolio-landing__event-card {
-    scroll-margin-top: var(--space-10);
+
+/*
+ * Como ahora el calendario es mucho más ancho,
+ * podemos reducir un poco la altura de las celdas.
+ *
+ * De esta forma queda más horizontal
+ * y ocupa menos verticalmente.
+ */
+.portfolio-landing__calendar-full
+.portfolio-event-calendar__day {
+    min-height: 5rem;
 }
 
-.portfolio-landing__event-date {
-    display: inline-flex;
-    width: fit-content;
-    margin-bottom: var(--space-3);
-    padding: var(--space-1) var(--space-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
-    background: var(--color-brand-muted);
-    color: var(--color-brand-hover);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-semibold);
-}
-
-.portfolio-landing__event-card p {
-    margin: var(--space-3) 0 0;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
-    line-height: var(--line-height-relaxed);
-}
 
 /* =========================================================
    Gallery
@@ -301,70 +418,101 @@
 
 .portfolio-landing__gallery {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    grid-template-columns:
+            repeat(
+                    3,
+                    minmax(0, 1fr)
+            );
+
     gap: var(--space-5);
 }
 
+
 .portfolio-landing__photo-card {
     position: relative;
+
     min-height: 30rem;
+
     overflow: hidden;
+
     border: 1px solid var(--color-border-soft);
     border-radius: var(--radius-2xl);
+
     background: var(--color-surface);
+
     box-shadow: var(--shadow-sm);
 }
+
 
 .portfolio-landing__photo-card img {
     width: 100%;
     height: 100%;
     min-height: 30rem;
+
     object-fit: cover;
+
     transition:
             transform var(--transition-slow),
             filter var(--transition-slow);
 }
 
+
 .portfolio-landing__photo-card:hover img {
     filter: brightness(0.85);
+
     transform: scale(1.04);
 }
 
+
 .portfolio-landing__photo-card::after {
     content: "";
+
     position: absolute;
     inset: 0;
+
     background:
             linear-gradient(
                     to top,
                     var(--color-overlay-strong),
                     transparent 58%
             );
+
     pointer-events: none;
 }
 
+
 .portfolio-landing__photo-content {
     position: absolute;
+
     right: var(--space-5);
     bottom: var(--space-5);
     left: var(--space-5);
+
     z-index: var(--z-base);
+
     display: flex;
     flex-direction: column;
+
     gap: var(--space-2);
 }
 
+
 .portfolio-landing__photo-content span {
     color: var(--color-brand-hover);
+
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-semibold);
+
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
+
 .portfolio-landing__photo-content h3 {
     color: #ffffff;
 }
+
 
 /* =========================================================
    Services
@@ -372,22 +520,34 @@
 
 .portfolio-landing__services {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    grid-template-columns:
+            repeat(
+                    3,
+                    minmax(0, 1fr)
+            );
+
     gap: var(--space-5);
 }
+
 
 .portfolio-landing__service {
     display: flex;
     flex-direction: column;
+
     gap: var(--space-3);
 }
 
+
 .portfolio-landing__service p {
     margin: 0;
+
     color: var(--color-text-muted);
+
     font-size: var(--font-size-sm);
     line-height: var(--line-height-relaxed);
 }
+
 
 /* =========================================================
    Call to action
@@ -397,15 +557,32 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+
     gap: var(--space-5);
-    width: calc(
-            100% - (var(--section-padding-x) * 2)
-    );
+
+    width:
+            calc(
+                    100% -
+                    (
+                    var(--section-padding-x) *
+                    2
+                    )
+            );
+
     max-width: var(--container-md);
-    margin: 0 auto var(--space-20);
-    padding: var(--space-16) var(--space-8);
+
+    margin:
+            0
+            auto
+            var(--space-20);
+
+    padding:
+            var(--space-16)
+            var(--space-8);
+
     border: 1px solid var(--color-border);
     border-radius: var(--radius-2xl);
+
     background:
             radial-gradient(
                     circle at top,
@@ -413,52 +590,73 @@
                     transparent 26rem
             ),
             var(--color-surface);
+
     box-shadow: var(--shadow-md);
+
     text-align: center;
 }
 
+
 .portfolio-landing__cta p {
     max-width: 36rem;
+
     margin: 0;
+
     color: var(--color-text-muted);
+
     font-size: var(--font-size-md);
     line-height: var(--line-height-relaxed);
 }
+
 
 /* =========================================================
    Tablet
    ========================================================= */
 
 @media (max-width: 960px) {
+
     .portfolio-landing__preferences {
         gap: var(--space-3);
     }
 
+
     .portfolio-landing__hero {
         grid-template-columns: 1fr;
+
         min-height: auto;
+
         padding-top:
                 calc(
                         var(--space-20) +
                         var(--button-height-lg) +
                         var(--space-8)
                 );
+
         padding-bottom: var(--space-16);
     }
+
 
     .portfolio-landing__hero-image-wrapper,
     .portfolio-landing__hero-image {
         min-height: 30rem;
     }
 
-    .portfolio-landing__calendar-layout {
-        grid-template-columns: 1fr;
+
+    /*
+     * El calendario sigue ocupando
+     * todo el ancho en tablet.
+     */
+    .portfolio-landing__calendar-full
+    .portfolio-event-calendar__day {
+        min-height: 4.75rem;
     }
+
 
     .portfolio-landing__gallery,
     .portfolio-landing__services {
         grid-template-columns: 1fr;
     }
+
 
     .portfolio-landing__photo-card,
     .portfolio-landing__photo-card img {
@@ -466,68 +664,102 @@
     }
 }
 
+
 /* =========================================================
    Mobile
    ========================================================= */
 
 @media (max-width: 640px) {
+
     .portfolio-landing__preferences {
         position: relative;
+
         top: auto;
         left: auto;
+
         display: grid;
+
         grid-template-columns: 1fr;
+
         align-items: stretch;
+
         gap: var(--space-3);
+
         max-width: none;
+
         padding:
                 var(--space-4)
                 var(--section-padding-x)
                 0;
+
         transform: none;
     }
+
 
     .portfolio-landing__preferences > * {
         width: 100%;
         min-width: 0;
     }
 
+
     .portfolio-landing__hero {
         gap: var(--space-10);
+
         padding-top: var(--space-12);
     }
+
 
     .portfolio-landing__actions {
         flex-direction: column;
     }
 
+
     .portfolio-landing__button {
         width: 100%;
     }
+
 
     .portfolio-landing__hero-image-wrapper,
     .portfolio-landing__hero-image {
         min-height: 24rem;
     }
 
+
     .portfolio-landing__hero-badge {
         right: var(--space-4);
         bottom: var(--space-4);
     }
+
 
     .portfolio-landing__section {
         padding-top: var(--space-14);
         padding-bottom: var(--space-14);
     }
 
+
+    /*
+     * En móvil dejamos algo más de altura
+     * porque las columnas son muy estrechas.
+     */
+    .portfolio-landing__calendar-full
+    .portfolio-event-calendar__day {
+        min-height: 4.25rem;
+    }
+
+
     .portfolio-landing__photo-card,
     .portfolio-landing__photo-card img {
         min-height: 22rem;
     }
 
+
     .portfolio-landing__cta {
         align-items: stretch;
-        padding: var(--space-10) var(--space-5);
+
+        padding:
+                var(--space-10)
+                var(--space-5);
+
         text-align: left;
     }
 }
