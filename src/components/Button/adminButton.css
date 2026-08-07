@@ -1,0 +1,306 @@
+.adminButton {
+    min-width: 0;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+
+    position: relative;
+
+    font-family: var(--font-family-base);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+
+    cursor: pointer;
+
+    user-select: none;
+    white-space: nowrap;
+
+    transition:
+            color var(--transition-fast),
+            background-color var(--transition-fast),
+            border-color var(--transition-fast),
+            box-shadow var(--transition-fast),
+            transform var(--transition-fast);
+}
+
+/* =========================
+   Sizes
+   ========================= */
+
+.adminButton--sm {
+    min-height: var(--button-height-sm);
+
+    padding:
+            0
+            var(--space-3);
+
+    font-size: var(--font-size-xs);
+}
+
+.adminButton--md {
+    min-height: var(--button-height-md);
+
+    padding:
+            0
+            var(--space-4);
+
+    font-size: var(--font-size-sm);
+}
+
+.adminButton--lg {
+    min-height: var(--button-height-lg);
+
+    padding:
+            0
+            var(--space-5);
+
+    font-size: var(--font-size-md);
+
+    border-radius: var(--radius-lg);
+}
+
+/* =========================
+   Primary
+   ========================= */
+
+.adminButton--primary {
+    color: var(--color-brand-contrast);
+
+    background: var(--color-brand);
+
+    border-color: var(--color-brand);
+}
+
+.adminButton--primary:hover:not(:disabled) {
+    background: var(--color-brand-hover);
+
+    border-color: var(--color-brand-hover);
+
+    box-shadow:
+            0 5px 16px
+            color-mix(
+                    in srgb,
+                    var(--color-brand) 22%,
+                    transparent
+            );
+
+    transform: translateY(-1px);
+}
+
+.adminButton--primary:active:not(:disabled) {
+    background: var(--color-brand-active);
+
+    border-color: var(--color-brand-active);
+
+    transform: translateY(0);
+
+    box-shadow: none;
+}
+
+/* =========================
+   Secondary
+   ========================= */
+
+.adminButton--secondary {
+    color: var(--color-text);
+
+    background: var(--color-surface);
+
+    border-color: var(--color-border);
+}
+
+.adminButton--secondary:hover:not(:disabled) {
+    color: var(--color-brand);
+
+    background: var(--color-surface-hover);
+
+    border-color:
+            color-mix(
+                    in srgb,
+                    var(--color-brand) 35%,
+                    var(--color-border)
+            );
+
+    transform: translateY(-1px);
+}
+
+.adminButton--secondary:active:not(:disabled) {
+    background: var(--color-surface-active);
+
+    transform: translateY(0);
+}
+
+/* =========================
+   Danger
+   ========================= */
+
+.adminButton--danger {
+    color: var(--color-error);
+
+    background: var(--color-error-muted);
+
+    border-color:
+            color-mix(
+                    in srgb,
+                    var(--color-error) 25%,
+                    var(--color-border)
+            );
+}
+
+.adminButton--danger:hover:not(:disabled) {
+    color: #ffffff;
+
+    background: var(--color-error);
+
+    border-color: var(--color-error);
+
+    box-shadow:
+            0 5px 16px
+            color-mix(
+                    in srgb,
+                    var(--color-error) 20%,
+                    transparent
+            );
+
+    transform: translateY(-1px);
+}
+
+.adminButton--danger:active:not(:disabled) {
+    background: var(--color-error-hover);
+
+    border-color: var(--color-error-hover);
+
+    transform: translateY(0);
+
+    box-shadow: none;
+}
+
+/* =========================
+   Ghost
+   ========================= */
+
+.adminButton--ghost {
+    color: var(--color-text-muted);
+
+    background: transparent;
+
+    border-color: transparent;
+}
+
+.adminButton--ghost:hover:not(:disabled) {
+    color: var(--color-text);
+
+    background: var(--color-surface-hover);
+}
+
+.adminButton--ghost:active:not(:disabled) {
+    background: var(--color-surface-active);
+}
+
+/* =========================
+   Icon
+   ========================= */
+
+.adminButton__icon,
+.adminButton__spinner {
+    flex: 0 0 auto;
+}
+
+.adminButton__label {
+    min-width: 0;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.adminButton__spinner {
+    animation:
+            adminButtonSpin
+            0.75s
+            linear
+            infinite;
+}
+
+@keyframes adminButtonSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================
+   Icon only
+   ========================= */
+
+.adminButton--iconOnly.adminButton--sm {
+    width: var(--button-height-sm);
+
+    padding: 0;
+}
+
+.adminButton--iconOnly.adminButton--md {
+    width: var(--button-height-md);
+
+    padding: 0;
+}
+
+.adminButton--iconOnly.adminButton--lg {
+    width: var(--button-height-lg);
+
+    padding: 0;
+}
+
+/* =========================
+   Full width
+   ========================= */
+
+.adminButton--fullWidth {
+    width: 100%;
+}
+
+/* =========================
+   Focus
+   ========================= */
+
+.adminButton:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 3px;
+}
+
+/* =========================
+   Disabled
+   ========================= */
+
+.adminButton:disabled {
+    cursor: not-allowed;
+
+    opacity: 0.52;
+
+    transform: none;
+    box-shadow: none;
+}
+
+/* =========================
+   Responsive
+   ========================= */
+
+@media (max-width: 640px) {
+    .adminButton--lg {
+        min-height: var(--button-height-md);
+
+        padding:
+                0
+                var(--space-4);
+
+        font-size: var(--font-size-sm);
+    }
+
+    .adminButton--iconOnly.adminButton--lg {
+        width: var(--button-height-md);
+    }
+}
