@@ -2,7 +2,9 @@ import {
     ArrowLeft,
     CalendarPlus,
     CheckCircle2,
+    CircleAlert,
     ImagePlus,
+    LoaderCircle,
     Save,
     X,
 } from "lucide-react";
@@ -25,14 +27,20 @@ import {
     DateSelector,
 } from "../../../components/DateSelector/DateSelector.tsx";
 
+import type {
+    IEventImage,
+} from "../../../services/event-image/IEventImage.interfaces.ts";
+
 import "./event-form.css";
 
 
 export interface EventFormValues {
     title_esp: string;
+
     title_eng: string;
 
     description_esp: string;
+
     description_eng: string;
 
     event_date: string;
@@ -42,46 +50,94 @@ export interface EventFormValues {
 
 
 interface EventFormProps {
-    mode: "create" | "edit";
+    mode:
+        | "create"
+        | "edit";
 
-    initialValues?: EventFormValues;
+    initialValues?:
+        EventFormValues;
 
-    loading?: boolean;
+    /*
+     * Fotografías que ya existen
+     * en Cloudinary / event_images.
+     *
+     * Solo se utilizan al editar.
+     */
+    existingImages?:
+        IEventImage[];
 
-    serverError?: string | null;
+    existingImagesLoading?:
+        boolean;
 
+    existingImagesError?:
+        boolean;
+
+    loading?:
+        boolean;
+
+    serverError?:
+        string | null;
+
+    /*
+     * Las imágenes de aquí son
+     * únicamente las nuevas que
+     * acaba de seleccionar el usuario.
+     */
     onSubmit: (
-        values: EventFormValues,
-        images: File[],
-    ) => void | Promise<void>;
+        values:
+        EventFormValues,
 
-    onCancel: () => void;
+        images:
+        File[],
+    ) =>
+        void |
+        Promise<void>;
+
+    onCancel:
+        () => void;
 }
 
 
 interface EventFormErrors {
-    title_esp?: string;
-    title_eng?: string;
+    title_esp?:
+        string;
 
-    description_esp?: string;
-    description_eng?: string;
+    title_eng?:
+        string;
 
-    event_date?: string;
+    description_esp?:
+        string;
 
-    location?: string;
+    description_eng?:
+        string;
+
+    event_date?:
+        string;
+
+    location?:
+        string;
 }
 
 
-const EMPTY_VALUES: EventFormValues = {
-    title_esp: "",
-    title_eng: "",
+const EMPTY_VALUES:
+    EventFormValues = {
+    title_esp:
+        "",
 
-    description_esp: "",
-    description_eng: "",
+    title_eng:
+        "",
 
-    event_date: "",
+    description_esp:
+        "",
 
-    location: "",
+    description_eng:
+        "",
+
+    event_date:
+        "",
+
+    location:
+        "",
 };
 
 
@@ -93,26 +149,41 @@ const ALLOWED_IMAGE_TYPES = [
 
 
 const MAX_IMAGE_SIZE =
-    20 * 1024 * 1024;
+    20 *
+    1024 *
+    1024;
 
+
+/*
+ * =========================
+ * File helpers
+ * =========================
+ */
 
 function formatFileSize(
     bytes: number,
 ): string {
     if (
         bytes <
-        1024 * 1024
+        1024 *
+        1024
     ) {
         return `${Math.round(
-            bytes / 1024,
+            bytes /
+            1024,
         )} KB`;
     }
 
 
     return `${(
         bytes /
-        (1024 * 1024)
-    ).toFixed(1)} MB`;
+        (
+            1024 *
+            1024
+        )
+    ).toFixed(
+        1,
+    )} MB`;
 }
 
 
@@ -123,53 +194,128 @@ function getFileKey(
         file.name,
         file.size,
         file.lastModified,
-    ].join("-");
+    ].join(
+        "-",
+    );
+}
+
+
+/*
+ * =========================
+ * Cloudinary preview
+ * =========================
+ *
+ * Evitamos cargar el original
+ * de varios miles de píxeles
+ * dentro del panel de admin.
+ */
+function getCloudinaryPreviewUrl(
+    secureUrl: string,
+): string {
+    const marker =
+        "/image/upload/";
+
+
+    if (
+        !secureUrl.includes(
+            marker,
+        )
+    ) {
+        return secureUrl;
+    }
+
+
+    return secureUrl.replace(
+        marker,
+        `${marker}f_auto,q_auto,c_fill,w_500,h_350/`,
+    );
 }
 
 
 export function EventForm({
                               mode,
-                              initialValues = EMPTY_VALUES,
-                              loading = false,
+
+                              initialValues =
+                              EMPTY_VALUES,
+
+                              existingImages =
+                              [],
+
+                              existingImagesLoading =
+                              false,
+
+                              existingImagesError =
+                              false,
+
+                              loading =
+                              false,
+
                               serverError,
+
                               onSubmit,
+
                               onCancel,
                           }: EventFormProps) {
+    /*
+     * =========================
+     * Form values
+     * =========================
+     */
+
     const [
         values,
         setValues,
-    ] = useState<EventFormValues>(
-        initialValues,
-    );
+    ] =
+        useState<EventFormValues>(
+            initialValues,
+        );
 
 
     const [
         errors,
         setErrors,
-    ] = useState<EventFormErrors>(
-        {},
-    );
+    ] =
+        useState<EventFormErrors>(
+            {},
+        );
 
+
+    /*
+     * =========================
+     * Nuevas fotografías
+     * =========================
+     */
 
     const [
         selectedImages,
         setSelectedImages,
-    ] = useState<File[]>(
-        [],
-    );
+    ] =
+        useState<File[]>(
+            [],
+        );
 
 
     const [
         imagesError,
         setImagesError,
-    ] = useState<string | null>(
-        null,
-    );
+    ] =
+        useState<string | null>(
+            null,
+        );
 
+
+    /*
+     * =========================
+     * Fields
+     * =========================
+     */
 
     const handleChange = (
-        field: keyof EventFormValues,
-        value: string,
+        field:
+        keyof EventFormValues,
+
+        value:
+        string,
     ) => {
         setValues(
             (
@@ -196,6 +342,12 @@ export function EventForm({
     };
 
 
+    /*
+     * =========================
+     * Nuevas imágenes
+     * =========================
+     */
+
     const handleImagesChange = (
         event:
         ChangeEvent<HTMLInputElement>,
@@ -208,12 +360,9 @@ export function EventForm({
 
 
         /*
-         * Dejamos vacío el input después
-         * de leerlo.
-         *
-         * Así el usuario puede volver a
-         * seleccionar el mismo fichero
-         * después de haberlo eliminado.
+         * Permite volver a elegir
+         * el mismo fichero después
+         * de quitarlo.
          */
         event.target.value =
             "";
@@ -227,6 +376,9 @@ export function EventForm({
         }
 
 
+        /*
+         * Comprobamos formatos.
+         */
         const invalidType =
             files.find(
                 (
@@ -247,6 +399,9 @@ export function EventForm({
         }
 
 
+        /*
+         * Comprobamos peso.
+         */
         const tooLarge =
             files.find(
                 (
@@ -271,6 +426,10 @@ export function EventForm({
         );
 
 
+        /*
+         * Evitamos seleccionar
+         * dos veces el mismo archivo.
+         */
         setSelectedImages(
             (
                 current,
@@ -327,83 +486,97 @@ export function EventForm({
     };
 
 
-    const handleClearImages = () => {
-        setSelectedImages(
-            [],
-        );
+    const handleClearImages =
+        () => {
+            setSelectedImages(
+                [],
+            );
 
-        setImagesError(
-            null,
-        );
-    };
-
-
-    const validate = () => {
-        const nextErrors:
-            EventFormErrors = {};
+            setImagesError(
+                null,
+            );
+        };
 
 
-        if (
-            !values.title_esp.trim()
-        ) {
-            nextErrors.title_esp =
-                "El título en español es obligatorio.";
-        }
+    /*
+     * =========================
+     * Validation
+     * =========================
+     */
+
+    const validate =
+        () => {
+            const nextErrors:
+                EventFormErrors = {};
 
 
-        if (
-            !values.title_eng.trim()
-        ) {
-            nextErrors.title_eng =
-                "El título en inglés es obligatorio.";
-        }
+            if (
+                !values.title_esp.trim()
+            ) {
+                nextErrors.title_esp =
+                    "El título en español es obligatorio.";
+            }
 
 
-        if (
-            !values.description_esp.trim()
-        ) {
-            nextErrors.description_esp =
-                "La descripción en español es obligatoria.";
-        }
+            if (
+                !values.title_eng.trim()
+            ) {
+                nextErrors.title_eng =
+                    "El título en inglés es obligatorio.";
+            }
 
 
-        if (
-            !values.description_eng.trim()
-        ) {
-            nextErrors.description_eng =
-                "La descripción en inglés es obligatoria.";
-        }
+            if (
+                !values.description_esp.trim()
+            ) {
+                nextErrors.description_esp =
+                    "La descripción en español es obligatoria.";
+            }
 
 
-        if (
-            !values.event_date
-        ) {
-            nextErrors.event_date =
-                "Debes seleccionar la fecha del evento.";
-        }
+            if (
+                !values.description_eng.trim()
+            ) {
+                nextErrors.description_eng =
+                    "La descripción en inglés es obligatoria.";
+            }
 
 
-        if (
-            !values.location.trim()
-        ) {
-            nextErrors.location =
-                "La ubicación es obligatoria.";
-        }
+            if (
+                !values.event_date
+            ) {
+                nextErrors.event_date =
+                    "Debes seleccionar la fecha del evento.";
+            }
 
 
-        setErrors(
-            nextErrors,
-        );
+            if (
+                !values.location.trim()
+            ) {
+                nextErrors.location =
+                    "La ubicación es obligatoria.";
+            }
 
 
-        return (
-            Object.keys(
+            setErrors(
                 nextErrors,
-            ).length ===
-            0
-        );
-    };
+            );
 
+
+            return (
+                Object.keys(
+                    nextErrors,
+                ).length ===
+                0
+            );
+        };
+
+
+    /*
+     * =========================
+     * Submit
+     * =========================
+     */
 
     const handleSubmit = async (
         event:
@@ -421,13 +594,19 @@ export function EventForm({
 
 
         /*
-         * IMPORTANTE:
+         * Aquí NO subimos las imágenes.
          *
-         * Aquí todavía NO subimos nada
-         * a Cloudinary.
+         * Se entregan al padre:
          *
-         * Simplemente entregamos al padre
-         * los datos del evento y los File.
+         * CreateEvent
+         * o
+         * EditEvent
+         *
+         * y allí se realiza:
+         *
+         * Cloudinary
+         * +
+         * POST /events/:id/images
          */
         await onSubmit(
             {
@@ -465,6 +644,12 @@ export function EventForm({
         0;
 
 
+    /*
+     * =========================
+     * Render
+     * =========================
+     */
+
     return (
         <form
             className="eventForm"
@@ -476,9 +661,9 @@ export function EventForm({
 
             <div className="eventForm__fields">
 
-                {/* =========================
+                {/* =================================================
                     Información principal
-                ========================= */}
+                ================================================= */}
 
                 <section className="eventForm__section">
 
@@ -487,6 +672,7 @@ export function EventForm({
                         <h2>
                             Información principal
                         </h2>
+
 
                         <p>
                             Define los títulos con los que
@@ -565,9 +751,9 @@ export function EventForm({
                 </section>
 
 
-                {/* =========================
+                {/* =================================================
                     Descripción
-                ========================= */}
+                ================================================= */}
 
                 <section className="eventForm__section">
 
@@ -576,6 +762,7 @@ export function EventForm({
                         <h2>
                             Descripción
                         </h2>
+
 
                         <p>
                             Añade una descripción del
@@ -693,9 +880,9 @@ export function EventForm({
                 </section>
 
 
-                {/* =========================
+                {/* =================================================
                     Fecha y ubicación
-                ========================= */}
+                ================================================= */}
 
                 <section className="eventForm__section">
 
@@ -704,6 +891,7 @@ export function EventForm({
                         <h2>
                             Fecha y ubicación
                         </h2>
+
 
                         <p>
                             Indica cuándo y dónde se realizó
@@ -777,9 +965,9 @@ export function EventForm({
                 </section>
 
 
-                {/* =========================
+                {/* =================================================
                     Fotografías
-                ========================= */}
+                ================================================= */}
 
                 <section className="eventForm__section">
 
@@ -789,16 +977,213 @@ export function EventForm({
                             Fotografías
                         </h2>
 
+
                         <p>
-                            Selecciona las fotografías del
-                            reportaje. No se subirán hasta
-                            que guardes el evento.
+                            {isEdit
+                                ? "Consulta las fotografías actuales y añade nuevas imágenes al reportaje."
+                                : "Selecciona las fotografías del reportaje. No se subirán hasta que guardes el evento."}
                         </p>
 
                     </div>
 
 
+                    {/* =============================================
+                        Fotografías existentes
+                    ============================================= */}
+
+                    {isEdit && (
+                        <div className="eventForm__currentImages">
+
+                            <div className="eventForm__currentImagesHeader">
+
+                                <div>
+
+                                    <strong>
+                                        Fotografías actuales
+                                    </strong>
+
+
+                                    <span>
+                                        Estas fotografías ya están
+                                        guardadas en el evento.
+                                    </span>
+
+                                </div>
+
+
+                                {!existingImagesLoading &&
+                                    !existingImagesError &&
+                                    existingImages.length >
+                                    0 && (
+                                        <span className="eventForm__currentImagesCount">
+
+                                            {
+                                                existingImages.length
+                                            }
+                                            {" "}
+                                            {
+                                                existingImages.length ===
+                                                1
+                                                    ? "foto"
+                                                    : "fotos"
+                                            }
+
+                                        </span>
+                                    )}
+
+                            </div>
+
+
+                            {/* Loading */}
+
+                            {existingImagesLoading && (
+                                <div className="eventForm__currentImagesState">
+
+                                    <LoaderCircle
+                                        size={18}
+                                        className="eventForm__imageSpinner"
+                                        aria-hidden="true"
+                                    />
+
+
+                                    <span>
+                                        Cargando fotografías...
+                                    </span>
+
+                                </div>
+                            )}
+
+
+                            {/* Error */}
+
+                            {!existingImagesLoading &&
+                                existingImagesError && (
+                                    <div
+                                        className={[
+                                            "eventForm__currentImagesState",
+                                            "eventForm__currentImagesState--error",
+                                        ].join(
+                                            " ",
+                                        )}
+                                    >
+
+                                        <CircleAlert
+                                            size={18}
+                                            aria-hidden="true"
+                                        />
+
+
+                                        <span>
+                                        No se han podido cargar
+                                        las fotografías actuales.
+                                    </span>
+
+                                    </div>
+                                )}
+
+
+                            {/* Vacío */}
+
+                            {!existingImagesLoading &&
+                                !existingImagesError &&
+                                existingImages.length ===
+                                0 && (
+                                    <div className="eventForm__currentImagesState">
+
+                                        <ImagePlus
+                                            size={18}
+                                            aria-hidden="true"
+                                        />
+
+
+                                        <span>
+                                        Este evento todavía no tiene
+                                        fotografías.
+                                    </span>
+
+                                    </div>
+                                )}
+
+
+                            {/* Grid */}
+
+                            {!existingImagesLoading &&
+                                !existingImagesError &&
+                                existingImages.length >
+                                0 && (
+                                    <div className="eventForm__currentImagesGrid">
+
+                                        {existingImages.map(
+                                            (
+                                                image,
+                                                index,
+                                            ) => (
+                                                <div
+                                                    key={
+                                                        image.id
+                                                    }
+                                                    className="eventForm__currentImage"
+                                                >
+
+                                                    <img
+                                                        src={
+                                                            getCloudinaryPreviewUrl(
+                                                                image.secure_url,
+                                                            )
+                                                        }
+                                                        alt={
+                                                            image.alt_esp?.trim() ||
+                                                            `Fotografía ${index + 1}`
+                                                        }
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                    />
+
+
+                                                    <span className="eventForm__currentImageNumber">
+                                                    {
+                                                        index +
+                                                        1
+                                                    }
+                                                </span>
+
+                                                </div>
+                                            ),
+                                        )}
+
+                                    </div>
+                                )}
+
+                        </div>
+                    )}
+
+
+                    {/* =============================================
+                        Nuevas fotografías
+                    ============================================= */}
+
                     <div className="eventForm__images">
+
+                        {isEdit && (
+                            <div className="eventForm__currentImagesHeader">
+
+                                <div>
+
+                                    <strong>
+                                        Añadir fotografías
+                                    </strong>
+
+
+                                    <span>
+                                        Las nuevas imágenes se añadirán
+                                        a las que ya existen.
+                                    </span>
+
+                                </div>
+
+                            </div>
+                        )}
+
 
                         <label
                             className={[
@@ -819,12 +1204,8 @@ export function EventForm({
                             <span className="eventForm__imageSelectorIcon">
 
                                 <ImagePlus
-                                    size={
-                                        26
-                                    }
-                                    strokeWidth={
-                                        1.7
-                                    }
+                                    size={26}
+                                    strokeWidth={1.7}
                                     aria-hidden="true"
                                 />
 
@@ -834,8 +1215,11 @@ export function EventForm({
                             <span className="eventForm__imageSelectorContent">
 
                                 <strong>
-                                    Seleccionar fotografías
+                                    {isEdit
+                                        ? "Seleccionar nuevas fotografías"
+                                        : "Seleccionar fotografías"}
                                 </strong>
+
 
                                 <span>
                                     JPG, PNG o WEBP.
@@ -865,6 +1249,8 @@ export function EventForm({
                         </label>
 
 
+                        {/* Error de selección */}
+
                         {imagesError && (
                             <span
                                 className="eventForm__fieldError"
@@ -876,6 +1262,8 @@ export function EventForm({
                             </span>
                         )}
 
+
+                        {/* Nuevas fotos seleccionadas */}
 
                         {hasSelectedImages && (
                             <div className="eventForm__selectedImages">
@@ -896,6 +1284,7 @@ export function EventForm({
                                                     : "fotografías seleccionadas"
                                             }
                                         </strong>
+
 
                                         <span>
                                             Pendientes de subir
@@ -938,12 +1327,8 @@ export function EventForm({
                                                 <div className="eventForm__imageStatus">
 
                                                     <CheckCircle2
-                                                        size={
-                                                            20
-                                                        }
-                                                        strokeWidth={
-                                                            2
-                                                        }
+                                                        size={20}
+                                                        strokeWidth={2}
                                                         aria-hidden="true"
                                                     />
 
@@ -957,6 +1342,7 @@ export function EventForm({
                                                             file.name
                                                         }
                                                     </strong>
+
 
                                                     <span>
                                                         {formatFileSize(
@@ -986,9 +1372,7 @@ export function EventForm({
                                                     }
                                                 >
                                                     <X
-                                                        size={
-                                                            18
-                                                        }
+                                                        size={18}
                                                         aria-hidden="true"
                                                     />
                                                 </button>
@@ -1003,14 +1387,11 @@ export function EventForm({
                                 <div className="eventForm__imagesNotice">
 
                                     <CheckCircle2
-                                        size={
-                                            16
-                                        }
-                                        strokeWidth={
-                                            2
-                                        }
+                                        size={16}
+                                        strokeWidth={2}
                                         aria-hidden="true"
                                     />
+
 
                                     <span>
                                         Las fotografías están
@@ -1030,31 +1411,34 @@ export function EventForm({
             </div>
 
 
-            {/* =========================
+            {/* =================================================
                 Server error
-            ========================= */}
+            ================================================= */}
 
             {serverError && (
                 <div
                     className="eventForm__error"
                     role="alert"
                 >
+
                     <strong>
                         No se ha podido guardar el evento
                     </strong>
+
 
                     <span>
                         {
                             serverError
                         }
                     </span>
+
                 </div>
             )}
 
 
-            {/* =========================
+            {/* =================================================
                 Actions
-            ========================= */}
+            ================================================= */}
 
             <div className="eventForm__actions">
 
@@ -1087,6 +1471,7 @@ export function EventForm({
                         loading
                     }
                 >
+
                     {isEdit
                         ? hasSelectedImages
                             ? "Guardar y subir fotografías"
@@ -1094,6 +1479,7 @@ export function EventForm({
                         : hasSelectedImages
                             ? "Crear evento y subir fotografías"
                             : "Crear evento"}
+
                 </AdminButton>
 
             </div>

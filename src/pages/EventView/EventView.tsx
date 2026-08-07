@@ -10,6 +10,7 @@ import {
 import {
     ArrowLeft,
     CalendarDays,
+    Images,
     MapPin,
 } from "lucide-react";
 
@@ -27,23 +28,21 @@ import {
 } from "../../components/ThemeToggle/ThemeToggle";
 
 import {
+    EventGallery,
+} from "../../components/EventGallery/EventGallery.tsx";
+
+import {
     useEventById,
 } from "../../hooks/events/useEventById.ts";
 
+
 import "./event-view.css";
+import {useEventImages} from "../../hooks/useEventImages.ts";
 
 
 function formatEventDate(
     value: string,
 ): string {
-    /*
-     * event_date llega como:
-     *
-     * 2026-08-07
-     *
-     * Añadimos T00:00:00 para evitar
-     * problemas de cambio de día por UTC.
-     */
     const normalizedDate =
         value.substring(
             0,
@@ -69,11 +68,14 @@ function formatEventDate(
     return new Intl.DateTimeFormat(
         "es-ES",
         {
-            day: "2-digit",
+            day:
+                "2-digit",
 
-            month: "long",
+            month:
+                "long",
 
-            year: "numeric",
+            year:
+                "numeric",
         },
     ).format(
         date,
@@ -89,25 +91,58 @@ export function EventView() {
     }>();
 
 
+    /*
+     * =========================
+     * Evento
+     * =========================
+     */
+
     const {
         event,
-        loading,
-        error,
+        loading:
+            eventLoading,
+        error:
+            eventError,
     } = useEventById(
         id ?? "",
     );
 
 
-    const hasError =
+    /*
+     * =========================
+     * Fotografías
+     * =========================
+     */
+
+    const {
+        images,
+        loading:
+            imagesLoading,
+        error:
+            imagesError,
+    } = useEventImages(
+        id,
+    );
+
+
+    const hasEventError =
         Boolean(
-            error,
+            eventError,
+        );
+
+
+    const hasImagesError =
+        Boolean(
+            imagesError,
         );
 
 
     /*
-     * Cambiamos el título de la pestaña
-     * cuando tenemos cargado el evento.
+     * =========================
+     * Document title
+     * =========================
      */
+
     useEffect(
         () => {
             if (!event) {
@@ -134,11 +169,13 @@ export function EventView() {
     );
 
 
-    /* =====================================================
-       Loading
-       ===================================================== */
+    /*
+     * =========================
+     * Loading
+     * =========================
+     */
 
-    if (loading) {
+    if (eventLoading) {
         return (
             <main className="portfolio-event-view">
 
@@ -161,9 +198,11 @@ export function EventView() {
 
 
                     <div className="portfolio-event-view__preferences">
+
                         <LanguageSelector />
 
                         <ThemeToggle />
+
                     </div>
 
                 </div>
@@ -173,18 +212,22 @@ export function EventView() {
                     className="portfolio-event-view__state"
                     aria-live="polite"
                 >
+
                     <span className="portfolio-event-view__eyebrow">
-                        Evento
+                        Reportaje fotográfico
                     </span>
 
+
                     <H1>
-                        Cargando reportaje...
+                        Cargando evento...
                     </H1>
 
+
                     <p>
-                        Estamos preparando el contenido
-                        del evento.
+                        Estamos preparando el reportaje
+                        y sus fotografías.
                     </p>
+
                 </section>
 
             </main>
@@ -192,12 +235,14 @@ export function EventView() {
     }
 
 
-    /* =====================================================
-       Error
-       ===================================================== */
+    /*
+     * =========================
+     * Error / Not found
+     * =========================
+     */
 
     if (
-        hasError ||
+        hasEventError ||
         !event
     ) {
         return (
@@ -222,9 +267,11 @@ export function EventView() {
 
 
                     <div className="portfolio-event-view__preferences">
+
                         <LanguageSelector />
 
                         <ThemeToggle />
+
                     </div>
 
                 </div>
@@ -264,6 +311,10 @@ export function EventView() {
 
     return (
         <main className="portfolio-event-view">
+
+            {/* =================================================
+                Topbar
+            ================================================= */}
 
             <div className="portfolio-event-view__topbar">
 
@@ -318,14 +369,18 @@ export function EventView() {
 
                 <div className="portfolio-event-view__meta">
 
+                    {/* Fecha */}
+
                     <div className="portfolio-event-view__meta-item">
 
                         <div className="portfolio-event-view__meta-icon">
+
                             <CalendarDays
                                 size={20}
                                 strokeWidth={1.7}
                                 aria-hidden="true"
                             />
+
                         </div>
 
 
@@ -346,14 +401,18 @@ export function EventView() {
                     </div>
 
 
+                    {/* Ubicación */}
+
                     <div className="portfolio-event-view__meta-item">
 
                         <div className="portfolio-event-view__meta-icon">
+
                             <MapPin
                                 size={20}
                                 strokeWidth={1.7}
                                 aria-hidden="true"
                             />
+
                         </div>
 
 
@@ -372,6 +431,50 @@ export function EventView() {
                         </div>
 
                     </div>
+
+
+                    {/* Número de fotos */}
+
+                    {!imagesLoading &&
+                        !hasImagesError &&
+                        images.length >
+                        0 && (
+                            <div className="portfolio-event-view__meta-item">
+
+                                <div className="portfolio-event-view__meta-icon">
+
+                                    <Images
+                                        size={20}
+                                        strokeWidth={1.7}
+                                        aria-hidden="true"
+                                    />
+
+                                </div>
+
+
+                                <div className="portfolio-event-view__meta-content">
+
+                                    <span>
+                                        Galería
+                                    </span>
+
+                                    <strong>
+                                        {
+                                            images.length
+                                        }
+                                        {" "}
+                                        {
+                                            images.length ===
+                                            1
+                                                ? "fotografía"
+                                                : "fotografías"
+                                        }
+                                    </strong>
+
+                                </div>
+
+                            </div>
+                        )}
 
                 </div>
 
@@ -421,6 +524,106 @@ export function EventView() {
             </section>
 
 
+            {/* =================================================
+                Gallery
+            ================================================= */}
+
+            <section className="portfolio-event-view__gallery">
+
+                {/* Loading */}
+
+                {imagesLoading && (
+                    <div
+                        className="portfolio-event-view__gallery-state"
+                        aria-live="polite"
+                    >
+
+                        <Images
+                            size={24}
+                            strokeWidth={1.6}
+                            aria-hidden="true"
+                        />
+
+
+                        <div>
+
+                            <strong>
+                                Cargando fotografías
+                            </strong>
+
+                            <span>
+                                Estamos preparando la
+                                galería del reportaje.
+                            </span>
+
+                        </div>
+
+                    </div>
+                )}
+
+
+                {/* Error */}
+
+                {!imagesLoading &&
+                    hasImagesError && (
+                        <div
+                            className={[
+                                "portfolio-event-view__gallery-state",
+                                "portfolio-event-view__gallery-state--error",
+                            ].join(
+                                " ",
+                            )}
+                            role="alert"
+                        >
+
+                            <Images
+                                size={24}
+                                strokeWidth={1.6}
+                                aria-hidden="true"
+                            />
+
+
+                            <div>
+
+                                <strong>
+                                    No se ha podido cargar
+                                    la galería
+                                </strong>
+
+                                <span>
+                                    Las fotografías no están
+                                    disponibles en este momento.
+                                </span>
+
+                            </div>
+
+                        </div>
+                    )}
+
+
+                {/* Gallery */}
+
+                {!imagesLoading &&
+                    !hasImagesError &&
+                    images.length >
+                    0 && (
+                        <EventGallery
+                            images={
+                                images
+                            }
+                            eventTitle={
+                                event.title_esp
+                            }
+                        />
+                    )}
+
+            </section>
+
+
+            {/* =================================================
+                Footer
+            ================================================= */}
+
             <footer className="portfolio-event-view__footer">
 
                 <Link
@@ -433,7 +636,9 @@ export function EventView() {
                         aria-hidden="true"
                     />
 
-                    Volver al portfolio
+                    <span>
+                        Volver al portfolio
+                    </span>
                 </Link>
 
             </footer>

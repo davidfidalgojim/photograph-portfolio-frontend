@@ -5,6 +5,10 @@ import {
 } from "lucide-react";
 
 import {
+    useState,
+} from "react";
+
+import {
     useNavigate,
     useParams,
 } from "react-router-dom";
@@ -18,9 +22,23 @@ import {
     type EventFormValues,
 } from "./form/event-form.tsx";
 
+import {
+    useEventById,
+} from "../../hooks/events/useEventById.ts";
+
+import {
+    useUpdateEvent,
+} from "../../hooks/events/useUpdateEvent.ts";
+
+import {
+    useEventImages,
+} from "../../hooks/useEventImages.ts";
+
+import {
+    uploadEventImagesRequest,
+} from "../../services/event-image/event-images.service.ts";
+
 import "./event-form-page.css";
-import {useEventById} from "../../hooks/events/useEventById.ts";
-import {useUpdateEvent} from "../../hooks/events/useUpdateEvent.ts";
 
 
 function getErrorMessage(
@@ -30,9 +48,14 @@ function getErrorMessage(
         return null;
     }
 
-    if (error instanceof Error) {
+
+    if (
+        error instanceof
+        Error
+    ) {
         return error.message;
     }
+
 
     if (
         typeof error ===
@@ -40,6 +63,7 @@ function getErrorMessage(
     ) {
         return error;
     }
+
 
     return "Ha ocurrido un error inesperado.";
 }
@@ -52,61 +76,200 @@ export function EditEvent() {
         id: string;
     }>();
 
+
     const navigate =
         useNavigate();
 
 
+    /*
+     * =========================
+     * Evento
+     * =========================
+     */
+
     const {
         event,
-        loading: loadingEvent,
-        error: eventError,
+        loading:
+            loadingEvent,
+        error:
+            eventError,
         reloadEvent,
-    } = useEventById(id);
+    } = useEventById(
+        id,
+    );
 
+
+    /*
+     * =========================
+     * Fotografías existentes
+     * =========================
+     */
+
+    const {
+        images,
+        loading:
+            loadingImages,
+        error:
+            imagesError,
+    } = useEventImages(
+        id,
+    );
+
+
+    /*
+     * =========================
+     * Actualización
+     * =========================
+     */
 
     const {
         updateEvent,
-        loading: updating,
-        error: updateError,
+        loading:
+            updating,
+        error:
+            updateError,
         clearError:
             clearUpdateError,
     } = useUpdateEvent();
 
 
+    /*
+     * =========================
+     * Upload
+     * =========================
+     */
+
+    const [
+        uploadingImages,
+        setUploadingImages,
+    ] = useState(
+        false,
+    );
+
+
+    const [
+        uploadError,
+        setUploadError,
+    ] = useState<string | null>(
+        null,
+    );
+
+
+    const loading =
+        updating ||
+        uploadingImages;
+
+
+    /*
+     * =========================
+     * Submit
+     * =========================
+     */
+
     const handleSubmit = async (
         values: EventFormValues,
+        newImages: File[],
     ) => {
         if (!id) {
             return;
         }
 
+
         clearUpdateError();
 
+        setUploadError(
+            null,
+        );
+
+
         try {
+            /*
+             * =========================
+             * 1. Actualizar evento
+             * =========================
+             */
+
             await updateEvent(
                 id,
                 values,
             );
 
+
+            /*
+             * =========================
+             * 2. Subir nuevas fotografías
+             * =========================
+             */
+
+            if (
+                newImages.length >
+                0
+            ) {
+                setUploadingImages(
+                    true,
+                );
+
+
+                await uploadEventImagesRequest(
+                    id,
+                    newImages,
+                );
+            }
+
+
+            /*
+             * =========================
+             * 3. Volver al listado
+             * =========================
+             */
+
             navigate(
                 "/admin/events",
             );
-        } catch {
-            /*
-             * El hook almacena
-             * automáticamente el error.
-             */
+
+        } catch (
+            requestError
+            ) {
+            console.error(
+                "Error actualizando evento:",
+                requestError,
+            );
+
+
+            setUploadError(
+                requestError instanceof
+                Error
+                    ? requestError.message
+                    : "No se han podido guardar todos los cambios.",
+            );
+
+        } finally {
+            setUploadingImages(
+                false,
+            );
         }
     };
 
 
+    /*
+     * =========================
+     * Loading
+     * =========================
+     */
+
     if (loadingEvent) {
         return (
             <main className="eventFormPage">
+
                 <div className="eventFormPage__container">
+
                     <div className="eventFormPage__state">
+
                         <span
-                            className="eventFormPage__stateIcon eventFormPage__stateIcon--spin"
+                            className={[
+                                "eventFormPage__stateIcon",
+                                "eventFormPage__stateIcon--spin",
+                            ].join(" ")}
                             aria-hidden="true"
                         >
                             <LoaderCircle
@@ -115,20 +278,31 @@ export function EditEvent() {
                             />
                         </span>
 
+
                         <h1 className="eventFormPage__stateTitle">
                             Cargando evento
                         </h1>
+
 
                         <p className="eventFormPage__stateText">
                             Estamos obteniendo la información
                             del evento.
                         </p>
+
                     </div>
+
                 </div>
+
             </main>
         );
     }
 
+
+    /*
+     * =========================
+     * Error
+     * =========================
+     */
 
     if (
         eventError ||
@@ -136,8 +310,11 @@ export function EditEvent() {
     ) {
         return (
             <main className="eventFormPage">
+
                 <div className="eventFormPage__container">
+
                     <div className="eventFormPage__state">
+
                         <span
                             className="eventFormPage__stateIcon"
                             aria-hidden="true"
@@ -148,9 +325,11 @@ export function EditEvent() {
                             />
                         </span>
 
+
                         <h1 className="eventFormPage__stateTitle">
                             No se ha podido cargar el evento
                         </h1>
+
 
                         <p className="eventFormPage__stateText">
                             {getErrorMessage(
@@ -158,6 +337,7 @@ export function EditEvent() {
                                 ) ??
                                 "El evento solicitado no existe o no está disponible."}
                         </p>
+
 
                         <AdminButton
                             variant="secondary"
@@ -167,6 +347,7 @@ export function EditEvent() {
                         >
                             Reintentar
                         </AdminButton>
+
 
                         <AdminButton
                             variant="ghost"
@@ -178,35 +359,56 @@ export function EditEvent() {
                         >
                             Volver a eventos
                         </AdminButton>
+
                     </div>
+
                 </div>
+
             </main>
         );
     }
 
 
+    const serverError =
+        getErrorMessage(
+            updateError,
+        ) ??
+        uploadError;
+
+
     return (
         <main className="eventFormPage">
+
             <div className="eventFormPage__container">
 
                 <header className="eventFormPage__header">
+
                     <div className="eventFormPage__heading">
+
                         <span className="eventFormPage__eyebrow">
                             Administración · Eventos
                         </span>
+
 
                         <h1 className="eventFormPage__title">
                             Editar evento
                         </h1>
 
+
                         <p className="eventFormPage__description">
                             Modifica la información del evento{" "}
+
                             <strong>
-                                {event.title_esp}
+                                {
+                                    event.title_esp
+                                }
                             </strong>
+
                             .
                         </p>
+
                     </div>
+
 
                     <span
                         className="eventFormPage__headerIcon"
@@ -217,11 +419,14 @@ export function EditEvent() {
                             strokeWidth={1.9}
                         />
                     </span>
+
                 </header>
 
 
                 <EventForm
-                    key={event.id}
+                    key={
+                        event.id
+                    }
                     mode="edit"
                     initialValues={{
                         title_esp:
@@ -245,13 +450,22 @@ export function EditEvent() {
                         location:
                         event.location,
                     }}
+                    existingImages={
+                        images
+                    }
+                    existingImagesLoading={
+                        loadingImages
+                    }
+                    existingImagesError={
+                        Boolean(
+                            imagesError,
+                        )
+                    }
                     loading={
-                        updating
+                        loading
                     }
                     serverError={
-                        getErrorMessage(
-                            updateError,
-                        )
+                        serverError
                     }
                     onSubmit={
                         handleSubmit
@@ -262,7 +476,9 @@ export function EditEvent() {
                         )
                     }
                 />
+
             </div>
+
         </main>
     );
 }

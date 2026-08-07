@@ -3,6 +3,10 @@ import {
 } from "lucide-react";
 
 import {
+    useState,
+} from "react";
+
+import {
     useNavigate,
 } from "react-router-dom";
 
@@ -11,8 +15,15 @@ import {
     type EventFormValues,
 } from "./form/event-form.tsx";
 
+import {
+    useCreateEvent,
+} from "../../hooks/events/useCreateEvent.ts";
+
+import {
+    uploadEventImagesRequest,
+} from "../../services/event-image/event-images.service.ts";
+
 import "./event-form-page.css";
-import {useCreateEvent} from "../../hooks/events/useCreateEvent.ts";
 
 
 function getErrorMessage(
@@ -22,9 +33,14 @@ function getErrorMessage(
         return null;
     }
 
-    if (error instanceof Error) {
+
+    if (
+        error instanceof
+        Error
+    ) {
         return error.message;
     }
+
 
     if (
         typeof error ===
@@ -32,6 +48,7 @@ function getErrorMessage(
     ) {
         return error;
     }
+
 
     return "No se ha podido crear el evento.";
 }
@@ -41,56 +58,152 @@ export function CreateEvent() {
     const navigate =
         useNavigate();
 
+
     const {
         createEvent,
-        loading,
-        error,
+        loading:
+            creatingEvent,
+        error:
+            createError,
         clearError,
     } = useCreateEvent();
 
 
+    const [
+        uploadingImages,
+        setUploadingImages,
+    ] = useState(
+        false,
+    );
+
+
+    const [
+        uploadError,
+        setUploadError,
+    ] = useState<string | null>(
+        null,
+    );
+
+
+    const loading =
+        creatingEvent ||
+        uploadingImages;
+
+
     const handleSubmit = async (
         values: EventFormValues,
+        images: File[],
     ) => {
         clearError();
 
+        setUploadError(
+            null,
+        );
+
+
         try {
-            await createEvent(
-                values,
-            );
+            /*
+             * =========================
+             * 1. Crear evento
+             * =========================
+             */
+
+            const createdEvent =
+                await createEvent(
+                    values,
+                );
+
+
+            /*
+             * =========================
+             * 2. Subir fotografías
+             * =========================
+             */
+
+            if (
+                images.length >
+                0
+            ) {
+                setUploadingImages(
+                    true,
+                );
+
+
+                await uploadEventImagesRequest(
+                    createdEvent.id,
+                    images,
+                );
+            }
+
+
+            /*
+             * =========================
+             * 3. Volver al listado
+             * =========================
+             */
 
             navigate(
                 "/admin/events",
             );
-        } catch {
-            /*
-             * El hook almacena
-             * automáticamente el error.
-             */
+
+        } catch (
+            requestError
+            ) {
+            console.error(
+                "Error creando el evento:",
+                requestError,
+            );
+
+
+            setUploadError(
+                requestError instanceof
+                Error
+                    ? requestError.message
+                    : "No se ha podido crear el evento o subir sus fotografías.",
+            );
+
+        } finally {
+            setUploadingImages(
+                false,
+            );
         }
     };
 
 
+    const serverError =
+        getErrorMessage(
+            createError,
+        ) ??
+        uploadError;
+
+
     return (
         <main className="eventFormPage">
+
             <div className="eventFormPage__container">
 
                 <header className="eventFormPage__header">
+
                     <div className="eventFormPage__heading">
+
                         <span className="eventFormPage__eyebrow">
                             Administración · Eventos
                         </span>
+
 
                         <h1 className="eventFormPage__title">
                             Crear evento
                         </h1>
 
+
                         <p className="eventFormPage__description">
                             Crea un nuevo reportaje fotográfico
                             indicando sus títulos, descripciones,
-                            fecha y ubicación.
+                            fecha, ubicación y fotografías.
                         </p>
+
                     </div>
+
 
                     <span
                         className="eventFormPage__headerIcon"
@@ -101,16 +214,17 @@ export function CreateEvent() {
                             strokeWidth={1.9}
                         />
                     </span>
+
                 </header>
 
 
                 <EventForm
                     mode="create"
-                    loading={loading}
+                    loading={
+                        loading
+                    }
                     serverError={
-                        getErrorMessage(
-                            error,
-                        )
+                        serverError
                     }
                     onSubmit={
                         handleSubmit
@@ -121,7 +235,9 @@ export function CreateEvent() {
                         )
                     }
                 />
+
             </div>
+
         </main>
     );
 }

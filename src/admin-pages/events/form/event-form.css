@@ -1,79 +1,109 @@
+/* =========================================================
+   Event Form
+   ========================================================= */
+
 .eventForm {
     width: 100%;
 
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+
+    gap: var(--space-8);
 }
 
 
+/* =========================================================
+   Fields container
+   ========================================================= */
+
 .eventForm__fields {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-8);
+}
+
+
+/* =========================================================
+   Section
+   ========================================================= */
+
+.eventForm__section {
     width: 100%;
 
     padding: var(--space-6);
 
     display: flex;
     flex-direction: column;
-    gap: var(--space-7);
 
-    background: var(--color-surface);
+    gap: var(--space-6);
 
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    background:
+            var(--color-surface);
 
-    box-shadow: var(--shadow-sm);
+    border:
+            1px solid
+            var(--color-border);
+
+    border-radius:
+            var(--radius-xl);
+
+    box-shadow:
+            var(--shadow-sm);
 }
 
 
-/* =========================
-Sections
-========================= */
+/* =========================================================
+   Section heading
+   ========================================================= */
 
-.eventForm__section {
+.eventForm__sectionHeading {
     width: 100%;
 
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-}
 
-
-.eventForm__section +
-.eventForm__section {
-    padding-top: var(--space-6);
-
-    border-top:
-            1px solid
-            var(--color-border-soft);
-}
-
-
-.eventForm__sectionHeading {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
+    gap: var(--space-2);
 }
 
 
 .eventForm__sectionHeading h2 {
     margin: 0;
 
-    font-size: var(--font-size-base);
-    font-weight: var(--font-weight-bold);
+    color:
+            var(--color-text);
 
-    color: var(--color-text);
+    font-size:
+            var(--font-size-lg);
+
+    font-weight:
+            var(--font-weight-bold);
+
+    line-height: 1.25;
 }
 
 
 .eventForm__sectionHeading p {
+    max-width: 46rem;
+
     margin: 0;
 
-    font-size: var(--font-size-xs);
-    line-height: 1.5;
+    color:
+            var(--color-text-muted);
 
-    color: var(--color-text-muted);
+    font-size:
+            var(--font-size-sm);
+
+    line-height:
+            var(--line-height-relaxed);
 }
 
+
+/* =========================================================
+   Two columns
+   ========================================================= */
 
 .eventForm__twoColumns {
     width: 100%;
@@ -90,114 +120,527 @@ Sections
 }
 
 
-/* =========================
-Textarea
-========================= */
+/* =========================================================
+   Textarea field
+   ========================================================= */
 
 .eventForm__textareaField {
     min-width: 0;
 
     display: flex;
     flex-direction: column;
+
     gap: var(--space-2);
 }
 
 
 .eventForm__textareaField label {
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-semibold);
-    line-height: 1.3;
+    color:
+            var(--color-text);
 
-    color: var(--color-text);
+    font-size:
+            var(--font-size-sm);
+
+    font-weight:
+            var(--font-weight-semibold);
 }
 
 
 .eventForm__textareaField textarea {
     width: 100%;
-    min-height: 170px;
+    min-height: 11rem;
+
+    resize: vertical;
 
     padding:
             var(--space-3)
             var(--space-4);
 
-    resize: vertical;
+    color:
+            var(--color-text);
 
-    color: var(--color-text);
-
-    background: var(--color-surface);
+    background:
+            var(--color-bg);
 
     border:
             1px solid
             var(--color-border);
 
-    border-radius: var(--radius-lg);
+    border-radius:
+            var(--radius-lg);
+
+    font: inherit;
+
+    font-size:
+            var(--font-size-sm);
+
+    line-height:
+            var(--line-height-relaxed);
 
     outline: none;
 
-    font-family: var(--font-family-base);
-    font-size: var(--font-size-sm);
-    line-height: 1.6;
-
     transition:
-            border-color var(--transition-fast),
-            box-shadow var(--transition-fast);
+            border-color var(--transition-base),
+            background-color var(--transition-base),
+            box-shadow var(--transition-base);
+}
+
+
+.eventForm__textareaField textarea::placeholder {
+    color:
+            var(--color-text-subtle);
+}
+
+
+.eventForm__textareaField textarea:hover:not(:disabled) {
+    border-color:
+            var(--color-border-strong);
 }
 
 
 .eventForm__textareaField textarea:focus {
-    border-color: var(--color-brand);
+    border-color:
+            var(--color-border-focus);
 
     box-shadow:
             0 0 0 3px
             color-mix(
                     in srgb,
-                    var(--color-brand) 12%,
+                    var(--color-border-focus) 15%,
                     transparent
             );
 }
 
 
-.eventForm__textareaField
-textarea[aria-invalid="true"] {
-    border-color: var(--color-error);
+.eventForm__textareaField textarea[aria-invalid="true"] {
+    border-color:
+            var(--color-error);
 }
 
 
 .eventForm__textareaField textarea:disabled {
     cursor: not-allowed;
 
-    opacity: 0.6;
+    opacity: 0.65;
 }
 
+
+/* =========================================================
+   Field error
+   ========================================================= */
 
 .eventForm__fieldError {
-    font-size: var(--font-size-xs);
+    display: block;
 
-    color: var(--color-error);
+    color:
+            var(--color-error);
+
+    font-size:
+            var(--font-size-xs);
+
+    font-weight:
+            var(--font-weight-medium);
+
+    line-height: 1.45;
 }
 
 
-/* =========================
-Images
-========================= */
+/* =========================================================
+   EXISTING IMAGES
+   Edit mode
+   ========================================================= */
+
+.eventForm__currentImages {
+    width: 100%;
+
+    padding: var(--space-5);
+
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-4);
+
+    background:
+            color-mix(
+                    in srgb,
+                    var(--color-surface) 92%,
+                    var(--color-bg)
+            );
+
+    border:
+            1px solid
+            var(--color-border);
+
+    border-radius:
+            var(--radius-xl);
+
+    box-shadow:
+            inset 0 1px 0
+            color-mix(
+                    in srgb,
+                    var(--color-text) 3%,
+                    transparent
+            );
+}
+
+
+/* =========================================================
+   Existing images header
+   ========================================================= */
+
+.eventForm__currentImagesHeader {
+    width: 100%;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: var(--space-4);
+}
+
+
+.eventForm__currentImagesHeader > div {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-1);
+}
+
+
+.eventForm__currentImagesHeader strong {
+    color:
+            var(--color-text);
+
+    font-size:
+            var(--font-size-sm);
+
+    font-weight:
+            var(--font-weight-bold);
+}
+
+
+.eventForm__currentImagesHeader span {
+    color:
+            var(--color-text-muted);
+
+    font-size:
+            var(--font-size-xs);
+
+    line-height: 1.45;
+}
+
+
+/* =========================================================
+   Existing images counter
+   ========================================================= */
+
+.eventForm__currentImagesCount {
+    flex-shrink: 0;
+
+    padding:
+            var(--space-1)
+            var(--space-3);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    color:
+            var(--color-brand-hover) !important;
+
+    background:
+            var(--color-brand-muted);
+
+    border:
+            1px solid
+            color-mix(
+                    in srgb,
+                    var(--color-brand) 22%,
+                    var(--color-border)
+            );
+
+    border-radius:
+            var(--radius-full);
+
+    font-size:
+            var(--font-size-xs);
+
+    font-weight:
+            var(--font-weight-semibold);
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   Existing image states
+   ========================================================= */
+
+.eventForm__currentImagesState {
+    width: 100%;
+
+    min-height: 4.5rem;
+
+    padding:
+            var(--space-3)
+            var(--space-4);
+
+    display: flex;
+    align-items: center;
+
+    gap: var(--space-3);
+
+    color:
+            var(--color-text-muted);
+
+    background:
+            var(--color-bg);
+
+    border:
+            1px dashed
+            var(--color-border);
+
+    border-radius:
+            var(--radius-lg);
+
+    font-size:
+            var(--font-size-xs);
+
+    line-height: 1.5;
+}
+
+
+.eventForm__currentImagesState > svg {
+    flex-shrink: 0;
+}
+
+
+.eventForm__currentImagesState--error {
+    color:
+            var(--color-error);
+
+    background:
+            color-mix(
+                    in srgb,
+                    var(--color-error) 5%,
+                    var(--color-bg)
+            );
+
+    border-color:
+            color-mix(
+                    in srgb,
+                    var(--color-error) 30%,
+                    var(--color-border)
+            );
+}
+
+
+/* =========================================================
+   Existing images grid
+   ========================================================= */
+
+.eventForm__currentImagesGrid {
+    width: 100%;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            4,
+            minmax(0, 1fr)
+        );
+
+    gap: var(--space-3);
+}
+
+
+/* =========================================================
+   Existing image card
+   ========================================================= */
+
+.eventForm__currentImage {
+    position: relative;
+
+    width: 100%;
+
+    aspect-ratio: 4 / 3;
+
+    overflow: hidden;
+
+    background:
+            var(--color-bg);
+
+    border:
+            1px solid
+            var(--color-border);
+
+    border-radius:
+            var(--radius-lg);
+
+    box-shadow:
+            var(--shadow-sm);
+
+    isolation: isolate;
+
+    transition:
+            transform var(--transition-base),
+            border-color var(--transition-base),
+            box-shadow var(--transition-base);
+}
+
+
+.eventForm__currentImage:hover {
+    border-color:
+            var(--color-border-strong);
+
+    box-shadow:
+            var(--shadow-md);
+
+    transform:
+            translateY(-2px);
+}
+
+
+.eventForm__currentImage img {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+    object-position: center;
+
+    transition:
+            transform var(--transition-slow),
+            filter var(--transition-slow);
+}
+
+
+.eventForm__currentImage:hover img {
+    transform:
+            scale(1.025);
+}
+
+
+/* =========================================================
+   Existing image number
+   ========================================================= */
+
+.eventForm__currentImageNumber {
+    position: absolute;
+
+    top: var(--space-2);
+    left: var(--space-2);
+
+    z-index: 2;
+
+    min-width: 1.8rem;
+    height: 1.8rem;
+
+    padding:
+            0
+            var(--space-2);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #ffffff;
+
+    background:
+            rgba(
+                    0,
+                    0,
+                    0,
+                    0.68
+            );
+
+    border:
+            1px solid
+            rgba(
+                    255,
+                    255,
+                    255,
+                    0.18
+            );
+
+    border-radius:
+            var(--radius-full);
+
+    font-size:
+            var(--font-size-xs);
+
+    font-weight:
+            var(--font-weight-bold);
+
+    line-height: 1;
+
+    box-shadow:
+            0 2px 8px
+            rgba(
+                    0,
+                    0,
+                    0,
+                    0.18
+            );
+
+    backdrop-filter:
+            blur(8px);
+
+    -webkit-backdrop-filter:
+            blur(8px);
+}
+
+
+/* =========================================================
+   Existing images loader
+   ========================================================= */
+
+.eventForm__imageSpinner {
+    animation:
+            eventFormImageSpin
+            0.8s
+            linear
+            infinite;
+}
+
+
+@keyframes eventFormImageSpin {
+    to {
+        transform:
+                rotate(360deg);
+    }
+}
+
+
+/* =========================================================
+   New images area
+   ========================================================= */
 
 .eventForm__images {
     width: 100%;
 
     display: flex;
     flex-direction: column;
+
     gap: var(--space-4);
 }
 
+
+/* =========================================================
+   Image selector
+   ========================================================= */
 
 .eventForm__imageSelector {
     position: relative;
 
     width: 100%;
-    min-height: 6.5rem;
+
+    min-height: 8rem;
 
     padding:
-            var(--space-4)
             var(--space-5);
 
     display: grid;
@@ -214,45 +657,44 @@ Images
     cursor: pointer;
 
     background:
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 3%,
-                    var(--color-surface)
-            );
+            var(--color-bg);
 
     border:
             1px dashed
             var(--color-border-strong);
 
-    border-radius: var(--radius-xl);
+    border-radius:
+            var(--radius-xl);
 
     transition:
-            border-color var(--transition-fast),
-            background-color var(--transition-fast),
-            box-shadow var(--transition-fast);
+            background-color var(--transition-base),
+            border-color var(--transition-base),
+            box-shadow var(--transition-base),
+            transform var(--transition-base);
 }
 
 
 .eventForm__imageSelector:hover {
-    border-color: var(--color-brand);
-
     background:
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 6%,
-                    var(--color-surface)
-            );
+            var(--color-surface-hover);
+
+    border-color:
+            var(--color-brand);
+
+    box-shadow:
+            var(--shadow-sm);
 }
 
 
 .eventForm__imageSelector:focus-within {
-    border-color: var(--color-brand);
+    border-color:
+            var(--color-border-focus);
 
     box-shadow:
             0 0 0 3px
             color-mix(
                     in srgb,
-                    var(--color-brand) 12%,
+                    var(--color-border-focus) 15%,
                     transparent
             );
 }
@@ -262,14 +704,22 @@ Images
     cursor: not-allowed;
 
     opacity: 0.6;
+
+    pointer-events: none;
 }
 
 
-.eventForm__imageSelector input {
+/* =========================================================
+   Hidden input
+   ========================================================= */
+
+.eventForm__imageSelector input[type="file"] {
     position: absolute;
 
     width: 1px;
     height: 1px;
+
+    padding: 0;
 
     overflow: hidden;
 
@@ -279,9 +729,13 @@ Images
 }
 
 
+/* =========================================================
+   Selector icon
+   ========================================================= */
+
 .eventForm__imageSelectorIcon {
-    width: 3rem;
-    height: 3rem;
+    width: 3.25rem;
+    height: 3.25rem;
 
     display: flex;
     align-items: center;
@@ -289,17 +743,28 @@ Images
 
     flex-shrink: 0;
 
-    color: var(--color-brand-hover);
+    color:
+            var(--color-brand-hover);
 
-    background: var(--color-brand-muted);
+    background:
+            var(--color-brand-muted);
 
     border:
             1px solid
-            var(--color-border);
+            color-mix(
+                    in srgb,
+                    var(--color-brand) 20%,
+                    var(--color-border)
+            );
 
-    border-radius: var(--radius-lg);
+    border-radius:
+            var(--radius-lg);
 }
 
+
+/* =========================================================
+   Selector content
+   ========================================================= */
 
 .eventForm__imageSelectorContent {
     min-width: 0;
@@ -312,25 +777,34 @@ Images
 
 
 .eventForm__imageSelectorContent strong {
-    color: var(--color-text);
+    color:
+            var(--color-text);
 
-    font-size: var(--font-size-sm);
+    font-size:
+            var(--font-size-sm);
 
-    font-weight: var(--font-weight-bold);
+    font-weight:
+            var(--font-weight-bold);
 }
 
 
 .eventForm__imageSelectorContent span {
-    color: var(--color-text-muted);
+    color:
+            var(--color-text-muted);
 
-    font-size: var(--font-size-xs);
+    font-size:
+            var(--font-size-xs);
 
     line-height: 1.5;
 }
 
 
+/* =========================================================
+   Selector button
+   ========================================================= */
+
 .eventForm__imageSelectorButton {
-    min-height: 2.5rem;
+    min-height: 2.65rem;
 
     padding:
             0
@@ -340,39 +814,75 @@ Images
     align-items: center;
     justify-content: center;
 
-    color: var(--color-text);
+    flex-shrink: 0;
 
-    background: var(--color-surface);
+    color:
+            var(--color-text);
+
+    background:
+            var(--color-surface);
 
     border:
             1px solid
             var(--color-border);
 
-    border-radius: var(--radius-lg);
+    border-radius:
+            var(--radius-lg);
 
-    font-size: var(--font-size-xs);
+    font-size:
+            var(--font-size-xs);
 
-    font-weight: var(--font-weight-semibold);
+    font-weight:
+            var(--font-weight-semibold);
+
+    box-shadow:
+            var(--shadow-sm);
 }
 
 
-/* =========================
-Selected images
-========================= */
+/* =========================================================
+   Selected images
+   ========================================================= */
 
 .eventForm__selectedImages {
     width: 100%;
 
+    padding:
+            var(--space-4);
+
     display: flex;
     flex-direction: column;
 
-    gap: var(--space-3);
+    gap: var(--space-4);
+
+    background:
+            color-mix(
+                    in srgb,
+                    var(--color-brand-muted) 35%,
+                    var(--color-surface)
+            );
+
+    border:
+            1px solid
+            color-mix(
+                    in srgb,
+                    var(--color-brand) 18%,
+                    var(--color-border)
+            );
+
+    border-radius:
+            var(--radius-xl);
 }
 
 
-.eventForm__selectedImagesHeader {
-    display: flex;
+/* =========================================================
+   Selected images header
+   ========================================================= */
 
+.eventForm__selectedImagesHeader {
+    width: 100%;
+
+    display: flex;
     align-items: center;
     justify-content: space-between;
 
@@ -381,60 +891,73 @@ Selected images
 
 
 .eventForm__selectedImagesHeader > div {
+    min-width: 0;
+
     display: flex;
     flex-direction: column;
 
-    gap: 2px;
+    gap: var(--space-1);
 }
 
 
 .eventForm__selectedImagesHeader strong {
-    color: var(--color-text);
+    color:
+            var(--color-text);
 
-    font-size: var(--font-size-sm);
+    font-size:
+            var(--font-size-sm);
+
+    font-weight:
+            var(--font-weight-bold);
 }
 
 
 .eventForm__selectedImagesHeader span {
-    color: var(--color-text-muted);
+    color:
+            var(--color-text-muted);
 
-    font-size: var(--font-size-xs);
+    font-size:
+            var(--font-size-xs);
 }
 
+
+/* =========================================================
+   Clear images
+   ========================================================= */
 
 .eventForm__clearImages {
     padding: 0;
 
+    flex-shrink: 0;
+
     cursor: pointer;
 
-    color: var(--color-text-muted);
+    appearance: none;
 
-    background: transparent;
+    color:
+            var(--color-text-muted);
+
+    background:
+            transparent;
 
     border: 0;
 
-    font-family: var(--font-family-base);
+    font: inherit;
 
-    font-size: var(--font-size-xs);
+    font-size:
+            var(--font-size-xs);
 
-    font-weight: var(--font-weight-semibold);
+    font-weight:
+            var(--font-weight-semibold);
 
     transition:
-            color var(--transition-fast),
-            opacity var(--transition-fast);
+            color var(--transition-fast);
 }
 
 
-.eventForm__clearImages:hover {
-    color: var(--color-error);
-}
-
-
-.eventForm__clearImages:focus-visible {
-    outline: 2px solid var(--color-border-focus);
-    outline-offset: 3px;
-
-    border-radius: var(--radius-sm);
+.eventForm__clearImages:hover:not(:disabled) {
+    color:
+            var(--color-error);
 }
 
 
@@ -445,9 +968,9 @@ Selected images
 }
 
 
-/* =========================
-Image list
-========================= */
+/* =========================================================
+   Selected images list
+   ========================================================= */
 
 .eventForm__imageList {
     width: 100%;
@@ -455,25 +978,21 @@ Image list
     display: flex;
     flex-direction: column;
 
-    overflow: hidden;
-
-    border:
-            1px solid
-            var(--color-border);
-
-    border-radius: var(--radius-lg);
-
-    background: var(--color-surface);
+    gap: var(--space-2);
 }
 
 
+/* =========================================================
+   Selected image item
+   ========================================================= */
+
 .eventForm__imageItem {
     width: 100%;
-    min-height: 4.5rem;
+
+    min-width: 0;
 
     padding:
-            var(--space-3)
-            var(--space-4);
+            var(--space-3);
 
     display: grid;
 
@@ -486,17 +1005,21 @@ Image list
 
     gap: var(--space-3);
 
-    background: var(--color-surface);
-}
+    background:
+            var(--color-surface);
 
-
-.eventForm__imageItem +
-.eventForm__imageItem {
-    border-top:
+    border:
             1px solid
-            var(--color-border-soft);
+            var(--color-border);
+
+    border-radius:
+            var(--radius-lg);
 }
 
+
+/* =========================================================
+   Selected image status
+   ========================================================= */
 
 .eventForm__imageStatus {
     width: 2.25rem;
@@ -508,13 +1031,24 @@ Image list
 
     flex-shrink: 0;
 
-    color: var(--color-success);
+    color:
+            var(--color-success);
 
-    background: var(--color-success-muted);
+    background:
+            color-mix(
+                    in srgb,
+                    var(--color-success) 10%,
+                    transparent
+            );
 
-    border-radius: var(--radius-full);
+    border-radius:
+            var(--radius-full);
 }
 
+
+/* =========================================================
+   Selected image info
+   ========================================================= */
 
 .eventForm__imageInfo {
     min-width: 0;
@@ -522,30 +1056,40 @@ Image list
     display: flex;
     flex-direction: column;
 
-    gap: 3px;
+    gap: 2px;
 }
 
 
 .eventForm__imageInfo strong {
     overflow: hidden;
 
-    color: var(--color-text);
+    color:
+            var(--color-text);
 
-    font-size: var(--font-size-sm);
+    font-size:
+            var(--font-size-xs);
 
-    font-weight: var(--font-weight-semibold);
+    font-weight:
+            var(--font-weight-semibold);
 
     text-overflow: ellipsis;
+
     white-space: nowrap;
 }
 
 
 .eventForm__imageInfo span {
-    color: var(--color-text-muted);
+    color:
+            var(--color-text-muted);
 
-    font-size: var(--font-size-xs);
+    font-size:
+            var(--font-size-xs);
 }
 
+
+/* =========================================================
+   Remove selected image
+   ========================================================= */
 
 .eventForm__removeImage {
     width: 2.25rem;
@@ -557,43 +1101,49 @@ Image list
     align-items: center;
     justify-content: center;
 
+    flex-shrink: 0;
+
     cursor: pointer;
 
-    color: var(--color-text-muted);
+    appearance: none;
 
-    background: transparent;
+    color:
+            var(--color-text-muted);
+
+    background:
+            transparent;
 
     border:
             1px solid
             transparent;
 
-    border-radius: var(--radius-md);
+    border-radius:
+            var(--radius-md);
 
     transition:
             color var(--transition-fast),
             background-color var(--transition-fast),
-            border-color var(--transition-fast),
-            opacity var(--transition-fast);
+            border-color var(--transition-fast);
 }
 
 
-.eventForm__removeImage:hover {
-    color: var(--color-error);
+.eventForm__removeImage:hover:not(:disabled) {
+    color:
+            var(--color-error);
 
-    background: var(--color-error-muted);
+    background:
+            color-mix(
+                    in srgb,
+                    var(--color-error) 7%,
+                    transparent
+            );
 
     border-color:
             color-mix(
                     in srgb,
                     var(--color-error) 18%,
-                    var(--color-border)
+                    transparent
             );
-}
-
-
-.eventForm__removeImage:focus-visible {
-    outline: 2px solid var(--color-border-focus);
-    outline-offset: 2px;
 }
 
 
@@ -604,28 +1154,68 @@ Image list
 }
 
 
-/* =========================
-Pending notice
-========================= */
+/* =========================================================
+   Images notice
+   ========================================================= */
 
 .eventForm__imagesNotice {
     width: 100%;
 
-    padding:
-            var(--space-3)
-            var(--space-4);
+    padding-top:
+            var(--space-3);
 
     display: flex;
-    align-items: center;
+    align-items: flex-start;
 
     gap: var(--space-2);
 
-    color: var(--color-text-muted);
+    color:
+            var(--color-text-muted);
+
+    border-top:
+            1px solid
+            var(--color-border-soft);
+
+    font-size:
+            var(--font-size-xs);
+
+    line-height: 1.5;
+}
+
+
+.eventForm__imagesNotice > svg {
+    flex-shrink: 0;
+
+    margin-top: 1px;
+
+    color:
+            var(--color-success);
+}
+
+
+/* =========================================================
+   Server error
+   ========================================================= */
+
+.eventForm__error {
+    width: 100%;
+
+    padding:
+            var(--space-4)
+            var(--space-5);
+
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-1);
+
+    color:
+            var(--color-error);
 
     background:
             color-mix(
                     in srgb,
-                    var(--color-success) 6%,
+                    var(--color-error) 5%,
                     var(--color-surface)
             );
 
@@ -633,76 +1223,44 @@ Pending notice
             1px solid
             color-mix(
                     in srgb,
-                    var(--color-success) 20%,
+                    var(--color-error) 25%,
                     var(--color-border)
             );
 
-    border-radius: var(--radius-lg);
-
-    font-size: var(--font-size-xs);
-
-    line-height: 1.5;
-}
-
-
-.eventForm__imagesNotice svg {
-    flex-shrink: 0;
-
-    color: var(--color-success);
-}
-
-
-/* =========================
-Server error
-========================= */
-
-.eventForm__error {
-    width: 100%;
-
-    padding:
-            var(--space-3)
-            var(--space-4);
-
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-
-    background: var(--color-error-muted);
-
-    border:
-            1px solid
-            color-mix(
-                    in srgb,
-                    var(--color-error) 22%,
-                    var(--color-border)
-            );
-
-    border-radius: var(--radius-lg);
+    border-radius:
+            var(--radius-xl);
 }
 
 
 .eventForm__error strong {
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-bold);
+    font-size:
+            var(--font-size-sm);
 
-    color: var(--color-error);
+    font-weight:
+            var(--font-weight-bold);
 }
 
 
 .eventForm__error span {
-    font-size: var(--font-size-xs);
-    line-height: 1.5;
+    color:
+            var(--color-text-muted);
 
-    color: var(--color-text-muted);
+    font-size:
+            var(--font-size-xs);
+
+    line-height: 1.5;
 }
 
 
-/* =========================
-Actions
-========================= */
+/* =========================================================
+   Actions
+   ========================================================= */
 
 .eventForm__actions {
     width: 100%;
+
+    padding-top:
+            var(--space-2);
 
     display: flex;
     align-items: center;
@@ -712,53 +1270,56 @@ Actions
 }
 
 
-/* =========================
-Responsive
-========================= */
+/* =========================================================
+   Desktop medium
+   ========================================================= */
 
-@media (max-width: 760px) {
+@media (max-width: 1100px) {
 
-    .eventForm__twoColumns {
-        grid-template-columns: 1fr;
+    .eventForm__currentImagesGrid {
+        grid-template-columns:
+            repeat(
+                3,
+                minmax(0, 1fr)
+            );
     }
 
 }
 
 
-@media (max-width: 640px) {
+/* =========================================================
+   Tablet
+   ========================================================= */
 
-    .eventForm {
-        gap: var(--space-4);
-    }
+@media (max-width: 820px) {
 
-
-    .eventForm__fields {
-        padding: var(--space-4);
-
-        gap: var(--space-5);
-
-        border-radius: var(--radius-lg);
-    }
-
-
-    .eventForm__section +
     .eventForm__section {
-        padding-top: var(--space-5);
+        padding:
+                var(--space-5);
     }
 
 
-    /* =========================
-    Image selector mobile
-    ========================= */
+    .eventForm__twoColumns {
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .eventForm__currentImagesGrid {
+        grid-template-columns:
+            repeat(
+                3,
+                minmax(0, 1fr)
+            );
+    }
+
 
     .eventForm__imageSelector {
         grid-template-columns:
             auto
             minmax(0, 1fr);
 
-        min-height: 0;
-
-        padding: var(--space-4);
+        align-items: center;
     }
 
 
@@ -769,31 +1330,236 @@ Responsive
         width: 100%;
     }
 
+}
 
-    .eventForm__selectedImagesHeader {
-        align-items: flex-start;
+
+/* =========================================================
+   Mobile
+   ========================================================= */
+
+@media (max-width: 640px) {
+
+    .eventForm {
+        gap:
+                var(--space-6);
     }
 
 
-    .eventForm__imageItem {
-        padding: var(--space-3);
+    .eventForm__fields {
+        gap:
+                var(--space-6);
+    }
+
+
+    .eventForm__section {
+        padding:
+                var(--space-4);
+
+        gap:
+                var(--space-5);
+
+        border-radius:
+                var(--radius-lg);
     }
 
 
     /* =========================
-    Actions mobile
-    ========================= */
+       Existing images
+       ========================= */
 
-    .eventForm__actions {
-        display: grid;
+    .eventForm__currentImages {
+        padding:
+                var(--space-3);
 
-        grid-template-columns: 1fr;
+        border-radius:
+                var(--radius-lg);
     }
 
 
-    .eventForm__actions
-    .adminButton {
-        width: 100%;
+    .eventForm__currentImagesHeader {
+        align-items:
+                flex-start;
+
+        flex-direction:
+                column;
+
+        gap:
+                var(--space-2);
+    }
+
+
+    .eventForm__currentImagesGrid {
+        grid-template-columns:
+            repeat(
+                2,
+                minmax(0, 1fr)
+            );
+
+        gap:
+                var(--space-2);
+    }
+
+
+    .eventForm__currentImage {
+        aspect-ratio:
+                1 / 1;
+
+        border-radius:
+                var(--radius-md);
+    }
+
+
+    /* =========================
+       Upload selector
+       ========================= */
+
+    .eventForm__imageSelector {
+        min-height:
+                auto;
+
+        padding:
+                var(--space-4);
+
+        grid-template-columns:
+            1fr;
+
+        justify-items:
+                center;
+
+        text-align:
+                center;
+    }
+
+
+    .eventForm__imageSelectorIcon {
+        width:
+                3rem;
+
+        height:
+                3rem;
+    }
+
+
+    .eventForm__imageSelectorContent {
+        align-items:
+                center;
+    }
+
+
+    .eventForm__imageSelectorButton {
+        grid-column:
+                auto;
+
+        width:
+                100%;
+    }
+
+
+    /* =========================
+       Selected images
+       ========================= */
+
+    .eventForm__selectedImages {
+        padding:
+                var(--space-3);
+    }
+
+
+    .eventForm__selectedImagesHeader {
+        align-items:
+                flex-start;
+
+        flex-direction:
+                column;
+    }
+
+
+    .eventForm__imageItem {
+        grid-template-columns:
+            auto
+            minmax(0, 1fr)
+            auto;
+
+        gap:
+                var(--space-2);
+    }
+
+
+    /* =========================
+       Actions
+       ========================= */
+
+    .eventForm__actions {
+        flex-direction:
+                column-reverse;
+
+        align-items:
+                stretch;
+    }
+
+
+    .eventForm__actions > * {
+        width:
+                100%;
+    }
+
+}
+
+
+/* =========================================================
+   Small mobile
+   ========================================================= */
+
+@media (max-width: 420px) {
+
+    .eventForm__currentImagesGrid {
+        grid-template-columns:
+            repeat(
+                2,
+                minmax(0, 1fr)
+            );
+    }
+
+
+    .eventForm__currentImageNumber {
+        top:
+                var(--space-1);
+
+        left:
+                var(--space-1);
+
+        min-width:
+                1.6rem;
+
+        height:
+                1.6rem;
+
+        font-size:
+                0.7rem;
+    }
+
+
+    .eventForm__imageItem {
+        padding:
+                var(--space-2);
+    }
+
+
+    .eventForm__imageStatus {
+        width:
+                2rem;
+
+        height:
+                2rem;
+    }
+
+
+    .eventForm__removeImage {
+        width:
+                2rem;
+
+        height:
+                2rem;
     }
 
 }
