@@ -1,5 +1,5 @@
 import { apiFetch, getRefreshToken } from "../api.ts";
-import type { IAuthResponse, ILoginRequest, IRegisterRequest } from "./IAuth.interfaces.ts";
+import type {IAuthResponse, ILoginRequest, IRegisterRequest, IUser} from "./IAuth.interfaces.ts";
 
 export function loginRequest(data: ILoginRequest) {
     return apiFetch<IAuthResponse>("/auth/login", {
@@ -46,5 +46,7 @@ export function resetPasswordRequest(data: {
 }
 
 export function meRequest() {
-    return apiFetch("/auth/me");
+    return apiFetch<IUser>(
+        "/auth/me",
+    );
 }

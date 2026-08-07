@@ -6,46 +6,85 @@ import {
     Tags,
     type LucideIcon,
 } from "lucide-react";
-import { NavLink } from "react-router-dom";
+
+import {
+    NavLink,
+} from "react-router-dom";
 
 import "./admin-home.css";
+import {AdminUserMenu} from "../../components/AdminUserMenu/AdminUserMenu.tsx";
+
 
 interface AdminNavigationItem {
     label: string;
+
     description: string;
+
     href: string;
+
     icon: LucideIcon;
 }
 
-const adminNavigation: AdminNavigationItem[] = [
+
+const adminNavigation:
+    AdminNavigationItem[] = [
     {
-        label: "Gestionar eventos",
+        label:
+            "Gestionar eventos",
+
         description:
             "Crea, edita y administra los eventos disponibles.",
-        href: "/admin/events",
-        icon: CalendarRange,
+
+        href:
+            "/admin/events",
+
+        icon:
+        CalendarRange,
     },
+
     {
-        label: "Gestionar categorías",
+        label:
+            "Gestionar categorías",
+
         description:
             "Organiza y configura las categorías de los eventos.",
-        href: "/admin/categories",
-        icon: Tags,
+
+        href:
+            "/admin/categories",
+
+        icon:
+        Tags,
     },
+
     {
-        label: "Estadísticas",
+        label:
+            "Estadísticas",
+
         description:
             "Consulta métricas y datos generales de la plataforma.",
-        href: "/admin/statistics",
-        icon: BarChart3,
+
+        href:
+            "/admin/statistics",
+
+        icon:
+        BarChart3,
     },
 ];
+
 
 export function AdminHome() {
     return (
         <main className="adminHome">
+
             <div className="adminHome__content">
+
+                <div className="adminHome__topbar">
+                    <AdminUserMenu />
+                </div>
+
+
                 <header className="adminHome__header">
+
                     <span
                         className="adminHome__headerIcon"
                         aria-hidden="true"
@@ -56,24 +95,30 @@ export function AdminHome() {
                         />
                     </span>
 
+
                     <span className="adminHome__eyebrow">
                         Administración
                     </span>
+
 
                     <h1 className="adminHome__title">
                         Panel de administración
                     </h1>
 
+
                     <p className="adminHome__description">
-                        Selecciona una sección para comenzar a gestionar
-                        la plataforma.
+                        Selecciona una sección para comenzar
+                        a gestionar la plataforma.
                     </p>
+
                 </header>
+
 
                 <nav
                     className="adminHome__navigation"
                     aria-label="Navegación de administración"
                 >
+
                     {adminNavigation.map(
                         ({
                              label,
@@ -86,6 +131,7 @@ export function AdminHome() {
                                 to={href}
                                 className="adminHome__navItem"
                             >
+
                                 <span
                                     className="adminHome__navIcon"
                                     aria-hidden="true"
@@ -96,7 +142,9 @@ export function AdminHome() {
                                     />
                                 </span>
 
+
                                 <span className="adminHome__navContent">
+
                                     <strong className="adminHome__navLabel">
                                         {label}
                                     </strong>
@@ -104,7 +152,9 @@ export function AdminHome() {
                                     <span className="adminHome__navDescription">
                                         {description}
                                     </span>
+
                                 </span>
+
 
                                 <ChevronRight
                                     className="adminHome__navArrow"
@@ -112,11 +162,15 @@ export function AdminHome() {
                                     strokeWidth={2}
                                     aria-hidden="true"
                                 />
+
                             </NavLink>
                         ),
                     )}
+
                 </nav>
+
             </div>
+
         </main>
     );
 }

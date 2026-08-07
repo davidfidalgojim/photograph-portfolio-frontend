@@ -1,0 +1,237 @@
+.adminUserMenu {
+    position: relative;
+
+    z-index: 30;
+}
+
+
+/* =========================
+Trigger
+========================= */
+
+.adminUserMenu__trigger {
+    min-height: 44px;
+
+    padding:
+            var(--space-2)
+            var(--space-3);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    color: var(--color-text);
+
+    background: var(--color-surface-glass);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+
+    box-shadow: var(--shadow-sm);
+
+    cursor: pointer;
+
+    list-style: none;
+
+    user-select: none;
+
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    transition:
+            border-color var(--transition-fast),
+            background-color var(--transition-fast);
+}
+
+
+.adminUserMenu__trigger::-webkit-details-marker {
+    display: none;
+}
+
+
+.adminUserMenu__trigger:hover {
+    background:
+            color-mix(
+                    in srgb,
+                    var(--color-brand) 4%,
+                    var(--color-surface)
+            );
+
+    border-color:
+            color-mix(
+                    in srgb,
+                    var(--color-brand) 22%,
+                    var(--color-border)
+            );
+}
+
+
+.adminUserMenu__trigger:focus-visible {
+    outline: 2px solid
+    var(--color-brand);
+
+    outline-offset: 2px;
+}
+
+
+/* =========================
+Avatar
+========================= */
+
+.adminUserMenu__avatar {
+    width: 32px;
+    height: 32px;
+
+    flex: 0 0 auto;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--color-brand);
+
+    background: var(--color-brand-muted);
+
+    border-radius: var(--radius-full);
+}
+
+
+/* =========================
+Name
+========================= */
+
+.adminUserMenu__name {
+    max-width: 180px;
+
+    overflow: hidden;
+
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* =========================
+Chevron
+========================= */
+
+.adminUserMenu__chevron {
+    flex: 0 0 auto;
+
+    color: var(--color-text-muted);
+
+    transition:
+            transform var(--transition-fast);
+}
+
+
+.adminUserMenu[open]
+.adminUserMenu__chevron {
+    transform:
+            rotate(180deg);
+}
+
+
+/* =========================
+Dropdown
+========================= */
+
+.adminUserMenu__dropdown {
+    min-width: 195px;
+
+    padding: var(--space-2);
+
+    position: absolute;
+
+    top: calc(
+            100% +
+            var(--space-2)
+    );
+
+    right: 0;
+
+    background: var(--color-surface);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+
+    box-shadow: var(--shadow-lg);
+}
+
+
+/* =========================
+Logout
+========================= */
+
+.adminUserMenu__logout {
+    width: 100%;
+    min-height: 40px;
+
+    padding:
+            0
+            var(--space-3);
+
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    color: var(--color-error);
+
+    background: transparent;
+
+    border: 0;
+    border-radius: var(--radius-md);
+
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+
+    cursor: pointer;
+
+    transition:
+            background-color var(--transition-fast),
+            color var(--transition-fast);
+}
+
+
+.adminUserMenu__logout:hover:not(:disabled) {
+    background:
+            var(--color-error-muted);
+}
+
+
+.adminUserMenu__logout:focus-visible {
+    outline:
+            2px solid
+            var(--color-error);
+
+    outline-offset: 1px;
+}
+
+
+.adminUserMenu__logout:disabled {
+    cursor: not-allowed;
+
+    opacity: 0.6;
+}
+
+
+/* =========================
+Mobile
+========================= */
+
+@media (max-width: 640px) {
+    .adminUserMenu__name {
+        max-width: 120px;
+    }
+}
+
+
+@media (max-width: 420px) {
+    .adminUserMenu__name {
+        max-width: 95px;
+    }
+}
