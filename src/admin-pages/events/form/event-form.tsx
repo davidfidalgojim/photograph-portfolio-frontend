@@ -1,0 +1,482 @@
+import {
+    ArrowLeft,
+    CalendarPlus,
+    Save,
+} from "lucide-react";
+
+import {
+    type FormEvent,
+    useState,
+} from "react";
+
+import {
+    Input,
+} from "../../../components/Input/Input.tsx";
+
+import {
+    AdminButton,
+} from "../../../components/Button/AdminButton.tsx";
+
+import {
+    DateSelector,
+} from "../../../components/DateSelector/DateSelector.tsx";
+
+import "./event-form.css";
+
+
+export interface EventFormValues {
+    title_esp: string;
+    title_eng: string;
+
+    description_esp: string;
+    description_eng: string;
+
+    event_date: string;
+
+    location: string;
+}
+
+
+interface EventFormProps {
+    mode: "create" | "edit";
+
+    initialValues?: EventFormValues;
+
+    loading?: boolean;
+
+    serverError?: string | null;
+
+    onSubmit: (
+        values: EventFormValues,
+    ) => void | Promise<void>;
+
+    onCancel: () => void;
+}
+
+
+interface EventFormErrors {
+    title_esp?: string;
+    title_eng?: string;
+
+    description_esp?: string;
+    description_eng?: string;
+
+    event_date?: string;
+
+    location?: string;
+}
+
+
+const EMPTY_VALUES: EventFormValues = {
+    title_esp: "",
+    title_eng: "",
+
+    description_esp: "",
+    description_eng: "",
+
+    event_date: "",
+
+    location: "",
+};
+
+
+export function EventForm({
+                              mode,
+                              initialValues = EMPTY_VALUES,
+                              loading = false,
+                              serverError,
+                              onSubmit,
+                              onCancel,
+                          }: EventFormProps) {
+    const [
+        values,
+        setValues,
+    ] = useState<EventFormValues>(
+        initialValues,
+    );
+
+    const [
+        errors,
+        setErrors,
+    ] = useState<EventFormErrors>({});
+
+
+    const handleChange = (
+        field: keyof EventFormValues,
+        value: string,
+    ) => {
+        setValues((current) => ({
+            ...current,
+            [field]: value,
+        }));
+
+        setErrors((current) => ({
+            ...current,
+            [field]: undefined,
+        }));
+    };
+
+
+    const validate = () => {
+        const nextErrors:
+            EventFormErrors = {};
+
+
+        if (!values.title_esp.trim()) {
+            nextErrors.title_esp =
+                "El título en español es obligatorio.";
+        }
+
+        if (!values.title_eng.trim()) {
+            nextErrors.title_eng =
+                "El título en inglés es obligatorio.";
+        }
+
+        if (
+            !values.description_esp.trim()
+        ) {
+            nextErrors.description_esp =
+                "La descripción en español es obligatoria.";
+        }
+
+        if (
+            !values.description_eng.trim()
+        ) {
+            nextErrors.description_eng =
+                "La descripción en inglés es obligatoria.";
+        }
+
+        if (!values.event_date) {
+            nextErrors.event_date =
+                "Debes seleccionar la fecha del evento.";
+        }
+
+        if (!values.location.trim()) {
+            nextErrors.location =
+                "La ubicación es obligatoria.";
+        }
+
+
+        setErrors(
+            nextErrors,
+        );
+
+
+        return (
+            Object.keys(
+                nextErrors,
+            ).length === 0
+        );
+    };
+
+
+    const handleSubmit = async (
+        event:
+        FormEvent<HTMLFormElement>,
+    ) => {
+        event.preventDefault();
+
+        if (
+            !validate() ||
+            loading
+        ) {
+            return;
+        }
+
+
+        await onSubmit({
+            title_esp:
+                values.title_esp.trim(),
+
+            title_eng:
+                values.title_eng.trim(),
+
+            description_esp:
+                values.description_esp.trim(),
+
+            description_eng:
+                values.description_eng.trim(),
+
+            event_date:
+            values.event_date,
+
+            location:
+                values.location.trim(),
+        });
+    };
+
+
+    const isEdit =
+        mode === "edit";
+
+
+    return (
+        <form
+            className="eventForm"
+            onSubmit={handleSubmit}
+            noValidate
+        >
+            <div className="eventForm__fields">
+
+                <section className="eventForm__section">
+                    <div className="eventForm__sectionHeading">
+                        <h2>
+                            Información principal
+                        </h2>
+
+                        <p>
+                            Define los títulos con los que
+                            se mostrará el evento en ambos
+                            idiomas.
+                        </p>
+                    </div>
+
+                    <div className="eventForm__twoColumns">
+                        <Input
+                            id="title_esp"
+                            name="title_esp"
+                            label="Título en español"
+                            placeholder="Ej. Boda de María y Carlos"
+                            value={
+                                values.title_esp
+                            }
+                            onChange={(event) =>
+                                handleChange(
+                                    "title_esp",
+                                    event.target.value,
+                                )
+                            }
+                            error={
+                                errors.title_esp
+                            }
+                            disabled={loading}
+                            autoComplete="off"
+                            maxLength={255}
+                        />
+
+                        <Input
+                            id="title_eng"
+                            name="title_eng"
+                            label="Título en inglés"
+                            placeholder="Ej. Maria & Carlos Wedding"
+                            value={
+                                values.title_eng
+                            }
+                            onChange={(event) =>
+                                handleChange(
+                                    "title_eng",
+                                    event.target.value,
+                                )
+                            }
+                            error={
+                                errors.title_eng
+                            }
+                            disabled={loading}
+                            autoComplete="off"
+                            maxLength={255}
+                        />
+                    </div>
+                </section>
+
+
+                <section className="eventForm__section">
+                    <div className="eventForm__sectionHeading">
+                        <h2>
+                            Descripción
+                        </h2>
+
+                        <p>
+                            Añade una descripción del
+                            reportaje en español e inglés.
+                        </p>
+                    </div>
+
+                    <div className="eventForm__twoColumns">
+                        <div className="eventForm__textareaField">
+                            <label
+                                htmlFor="description_esp"
+                            >
+                                Descripción en español
+                            </label>
+
+                            <textarea
+                                id="description_esp"
+                                name="description_esp"
+                                placeholder="Describe el evento..."
+                                value={
+                                    values.description_esp
+                                }
+                                disabled={loading}
+                                aria-invalid={
+                                    errors.description_esp
+                                        ? "true"
+                                        : undefined
+                                }
+                                onChange={(event) =>
+                                    handleChange(
+                                        "description_esp",
+                                        event.target.value,
+                                    )
+                                }
+                            />
+
+                            {errors.description_esp && (
+                                <span
+                                    className="eventForm__fieldError"
+                                    role="alert"
+                                >
+                                    {
+                                        errors.description_esp
+                                    }
+                                </span>
+                            )}
+                        </div>
+
+
+                        <div className="eventForm__textareaField">
+                            <label
+                                htmlFor="description_eng"
+                            >
+                                Descripción en inglés
+                            </label>
+
+                            <textarea
+                                id="description_eng"
+                                name="description_eng"
+                                placeholder="Describe the event..."
+                                value={
+                                    values.description_eng
+                                }
+                                disabled={loading}
+                                aria-invalid={
+                                    errors.description_eng
+                                        ? "true"
+                                        : undefined
+                                }
+                                onChange={(event) =>
+                                    handleChange(
+                                        "description_eng",
+                                        event.target.value,
+                                    )
+                                }
+                            />
+
+                            {errors.description_eng && (
+                                <span
+                                    className="eventForm__fieldError"
+                                    role="alert"
+                                >
+                                    {
+                                        errors.description_eng
+                                    }
+                                </span>
+                            )}
+                        </div>
+                    </div>
+                </section>
+
+
+                <section className="eventForm__section">
+                    <div className="eventForm__sectionHeading">
+                        <h2>
+                            Fecha y ubicación
+                        </h2>
+
+                        <p>
+                            Indica cuándo y dónde se realizó
+                            el reportaje fotográfico.
+                        </p>
+                    </div>
+
+                    <div className="eventForm__twoColumns">
+                        <DateSelector
+                            id="event_date"
+                            name="event_date"
+                            label="Fecha del evento"
+                            value={
+                                values.event_date
+                            }
+                            onChange={(value) =>
+                                handleChange(
+                                    "event_date",
+                                    value,
+                                )
+                            }
+                            error={
+                                errors.event_date
+                            }
+                            disabled={loading}
+                            required
+                        />
+
+                        <Input
+                            id="location"
+                            name="location"
+                            label="Ubicación"
+                            placeholder="Ej. Madrid, España"
+                            value={
+                                values.location
+                            }
+                            onChange={(event) =>
+                                handleChange(
+                                    "location",
+                                    event.target.value,
+                                )
+                            }
+                            error={
+                                errors.location
+                            }
+                            disabled={loading}
+                            autoComplete="off"
+                            maxLength={255}
+                        />
+                    </div>
+                </section>
+            </div>
+
+
+            {serverError && (
+                <div
+                    className="eventForm__error"
+                    role="alert"
+                >
+                    <strong>
+                        No se ha podido guardar el evento
+                    </strong>
+
+                    <span>
+                        {serverError}
+                    </span>
+                </div>
+            )}
+
+
+            <div className="eventForm__actions">
+                <AdminButton
+                    type="button"
+                    variant="secondary"
+                    icon={ArrowLeft}
+                    onClick={onCancel}
+                    disabled={loading}
+                >
+                    Cancelar
+                </AdminButton>
+
+                <AdminButton
+                    type="submit"
+                    variant="primary"
+                    icon={
+                        isEdit
+                            ? Save
+                            : CalendarPlus
+                    }
+                    loading={loading}
+                >
+                    {isEdit
+                        ? "Guardar cambios"
+                        : "Crear evento"}
+                </AdminButton>
+            </div>
+        </form>
+    );
+}

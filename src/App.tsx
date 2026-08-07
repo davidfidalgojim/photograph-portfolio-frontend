@@ -21,6 +21,9 @@ import {AdminHome} from "./admin-pages/home/AdminHome.tsx";
 import {CategoriesAdmin} from "./admin-pages/categories/categories-admin.tsx";
 import {CreateCategory} from "./admin-pages/categories/create-category.tsx";
 import {EditCategory} from "./admin-pages/categories/edit-category.tsx";
+import {EditEvent} from "./admin-pages/events/EditEvent.tsx";
+import {EventsAdmin} from "./admin-pages/events/events-admin.tsx";
+import {CreateEvent} from "./admin-pages/events/CreateEvent.tsx";
 
 export default function App() {
     return (
@@ -66,6 +69,27 @@ export default function App() {
                 />
 
                 <Route
+                    path="/admin/events"
+                    element={
+                        <EventsAdmin />
+                    }
+                />
+
+                <Route
+                    path="/admin/events/create"
+                    element={
+                        <CreateEvent />
+                    }
+                />
+
+                <Route
+                    path="/admin/events/:id/edit"
+                    element={
+                        <EditEvent />
+                    }
+                />
+
+                <Route
                     path="/admin/statistics"
                     element={null}
                 />
@@ -77,7 +101,6 @@ export default function App() {
 
             </Route>
 
-            {/* Ruta no encontrada */}
             <Route
                 path="*"
                 element={
