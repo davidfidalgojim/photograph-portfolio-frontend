@@ -1,7 +1,6 @@
 import { H1, H2, H3 } from "../../components/Heading/Heading";
 import { Card } from "../../components/Card/Card";
 import {
-    EventCalendar,
     type CalendarEvent,
 } from "../../components/EventCalendar/EventCalendar";
 
@@ -14,6 +13,7 @@ import {
 } from "../../components/ThemeToggle/ThemeToggle";
 
 import "./landing-view.css";
+import {PortfolioEventsCalendar} from "../../components/PortfolioEventsCalendar.tsx";
 
 interface FeaturedPhoto {
     title: string;
@@ -67,23 +67,6 @@ const photographyEvents: CalendarEvent[] = [
 ];
 
 export function LandingView() {
-    function handleCalendarDayClick(
-        _: string,
-        events: CalendarEvent[],
-    ) {
-        const firstEvent = events[0];
-
-        if (!firstEvent) {
-            return;
-        }
-
-        document
-            .getElementById(`event-${firstEvent.id}`)
-            ?.scrollIntoView({
-                behavior: "smooth",
-                block: "center",
-            });
-    }
 
     return (
         <main className="portfolio-landing">
@@ -162,22 +145,17 @@ export function LandingView() {
                     </span>
 
                     <H2>
-                        Upcoming Shoots
+                        Historias en el tiempo
                     </H2>
 
                     <p>
-                        Check the next available photography sessions,
-                        workshops and outdoor shoots.
+                        Un recorrido por eventos, lugares y momentos capturados en diferentes fechas. Pero siempre con la misma actitud y pasión por la fotografía
                     </p>
                 </div>
 
                 <div className="portfolio-landing__calendar-layout">
-                    <EventCalendar
-                        title="Photography Events"
-                        month="2026-07"
-                        events={photographyEvents}
-                        onDayClick={handleCalendarDayClick}
-                    />
+
+                    <PortfolioEventsCalendar />
 
                     <div className="portfolio-landing__event-list">
                         {photographyEvents.map((event) => (

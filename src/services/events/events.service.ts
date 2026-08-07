@@ -16,6 +16,17 @@ export function getEventsRequest() {
 }
 
 
+export function getEventsByMonthRequest(
+    month: string,
+) {
+    return apiFetch<IEvent[]>(
+        `/events/calendar?month=${encodeURIComponent(
+            month,
+        )}`,
+    );
+}
+
+
 export function getEventByIdRequest(
     id: number | string,
 ) {
@@ -43,6 +54,7 @@ export function createEventRequest(
 
 export function updateEventRequest(
     id: number | string,
+
     data: IUpdateEventRequest,
 ) {
     return apiFetch<IEvent>(
@@ -61,7 +73,7 @@ export function updateEventRequest(
 export function deleteEventRequest(
     id: number | string,
 ) {
-    return apiFetch(
+    return apiFetch<void>(
         `/events/${id}`,
         {
             method: "DELETE",
