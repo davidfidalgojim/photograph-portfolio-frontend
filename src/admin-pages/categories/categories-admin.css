@@ -18,6 +18,12 @@
     color: var(--color-text);
 }
 
+.categoriesAdmin__back {
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 1rem;
+}
+
 .categoriesAdmin__container {
     width: 100%;
     max-width: var(--container-lg);

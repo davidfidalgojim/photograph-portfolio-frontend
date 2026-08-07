@@ -1,6 +1,7 @@
 import {
     ArrowLeft,
     Check,
+    CircleHelp,
     icons,
     Save,
     Shapes,
@@ -49,6 +50,9 @@ const EMPTY_VALUES: CategoryFormValues = {
     name_eng: "",
     lucide_icon: "",
 };
+
+const LUCIDE_GUIDE_URL =
+    "/documents/guia_nombre_icono_lucide.pdf";
 
 export function CategoryForm({
                                  mode,
@@ -217,6 +221,21 @@ export function CategoryForm({
 
                 <div className="categoryForm__iconSection">
                     <div className="categoryForm__iconInput">
+                        <a
+                            className="categoryForm__iconHelp"
+                            href={LUCIDE_GUIDE_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Abrir guía de iconos Lucide en una nueva pestaña"
+                            title="Ver guía de iconos Lucide"
+                        >
+                            <CircleHelp
+                                size={18}
+                                strokeWidth={2}
+                                aria-hidden="true"
+                            />
+                        </a>
+
                         <Input
                             id="lucide_icon"
                             name="lucide_icon"
@@ -234,9 +253,7 @@ export function CategoryForm({
                             error={
                                 errors.lucide_icon
                             }
-                            hint={
-                                "Introduce el nombre exacto de un icono de lucide-react."
-                            }
+                            hint="Introduce el nombre exacto de un icono de lucide-react. En caso de no saber como hacerlo, pulsa el icono de ayuda (?) de arriba"
                             disabled={loading}
                             autoComplete="off"
                             maxLength={100}

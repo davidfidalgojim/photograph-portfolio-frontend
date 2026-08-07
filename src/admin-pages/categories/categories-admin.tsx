@@ -1,4 +1,5 @@
 import {
+    ArrowLeft,
     FolderPlus,
     icons,
     Pencil,
@@ -7,11 +8,13 @@ import {
     Trash2,
     type LucideIcon,
 } from "lucide-react";
+
 import {
     useCallback,
     useMemo,
     useState,
 } from "react";
+
 import {
     useNavigate,
 } from "react-router-dom";
@@ -43,6 +46,7 @@ import {
     Alert,
 } from "../../components/Alert/Alert.tsx";
 
+
 function CategoryLucideIcon({
                                 name,
                             }: {
@@ -70,6 +74,7 @@ function CategoryLucideIcon({
     );
 }
 
+
 function getErrorMessage(
     error: unknown,
 ): string {
@@ -83,6 +88,7 @@ function getErrorMessage(
 
     return "Ha ocurrido un error inesperado.";
 }
+
 
 export function CategoriesAdmin() {
     const navigate = useNavigate();
@@ -114,6 +120,7 @@ export function CategoriesAdmin() {
     const hasDeleteError =
         Boolean(deleteError);
 
+
     const openDeleteAlert =
         useCallback(
             (
@@ -130,6 +137,7 @@ export function CategoriesAdmin() {
             ],
         );
 
+
     const closeDeleteAlert =
         useCallback(() => {
             if (deletingId !== null) {
@@ -142,6 +150,7 @@ export function CategoriesAdmin() {
             deletingId,
             clearDeleteError,
         ]);
+
 
     const handleConfirmDelete =
         useCallback(async () => {
@@ -180,6 +189,7 @@ export function CategoriesAdmin() {
             deleteCategory,
             reloadCategories,
         ]);
+
 
     const columns =
         useMemo<
@@ -344,6 +354,7 @@ export function CategoriesAdmin() {
             ],
         );
 
+
     return (
         <>
             <Alert
@@ -386,8 +397,23 @@ export function CategoriesAdmin() {
                 )}
             </Alert>
 
+
             <main className="categoriesAdmin">
                 <div className="categoriesAdmin__container">
+
+                    <div className="categoriesAdmin__back">
+                        <AdminButton
+                            variant="secondary"
+                            icon={ArrowLeft}
+                            onClick={() =>
+                                navigate("/admin")
+                            }
+                        >
+                            Volver al menú principal
+                        </AdminButton>
+                    </div>
+
+
                     <header className="categoriesAdmin__header">
                         <div className="categoriesAdmin__heading">
                             <span className="categoriesAdmin__eyebrow">
@@ -415,6 +441,7 @@ export function CategoriesAdmin() {
                             />
                         </div>
                     </header>
+
 
                     <nav
                         className="categoriesAdmin__navigation"
@@ -444,6 +471,7 @@ export function CategoriesAdmin() {
                         </AdminButton>
                     </nav>
 
+
                     <section
                         className="categoriesAdmin__content"
                         aria-labelledby="categories-list-title"
@@ -458,9 +486,10 @@ export function CategoriesAdmin() {
                                 </h2>
 
                                 <p className="categoriesAdmin__sectionDescription">
-                                    Consulta, edita o
-                                    elimina las categorías
-                                    disponibles.
+                                    Consulta, edita o elimina las categorías
+                                    disponibles. Una vez creadas las categorías,
+                                    los usuarios podrán filtrar los eventos en
+                                    función de las categorías creadas.
                                 </p>
                             </div>
 
@@ -478,6 +507,7 @@ export function CategoriesAdmin() {
                                     </span>
                                 )}
                         </div>
+
 
                         {hasCategoriesError && (
                             <div
@@ -511,6 +541,7 @@ export function CategoriesAdmin() {
                                 </AdminButton>
                             </div>
                         )}
+
 
                         {!hasCategoriesError && (
                             <AdminTable<ICategory>
