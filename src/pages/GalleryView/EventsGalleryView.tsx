@@ -1,23 +1,13 @@
 import {
-    Bike,
-    Building2,
-    Camera,
-    Car,
-    Flag,
     Image,
     LayoutGrid,
-    Mountain,
-    Music,
-    Plane,
     Tag,
-    TreePine,
-    Trophy,
-    UserRound,
-    Waves,
+    icons,
     type LucideIcon,
 } from "lucide-react";
 
 import {
+    type MouseEvent,
     useState,
 } from "react";
 
@@ -33,78 +23,185 @@ import type {
     ICategory,
 } from "../../services/category/ICategory.interfaces.ts";
 
-import "./events-gallery-view.css";
-import {usePortfolioCategories} from "../../hooks/usePortfolioCategories.ts";
-import {usePortfolioEvents} from "../../hooks/usePortfolioEvents.ts";
+import {
+    usePortfolioCategories,
+} from "../../hooks/usePortfolioCategories.ts";
 
-const CATEGORY_ICONS:
-    Record<
+import {
+    usePortfolioEvents,
+} from "../../hooks/usePortfolioEvents.ts";
+
+import "./events-gallery-view.css";
+
+
+/*
+ * =========================================================
+ * Lucide icons
+ * =========================================================
+ *
+ * Utilizamos TODOS los iconos exportados
+ * por lucide-react.
+ *
+ * Esto permite guardar en BBDD:
+ *
+ * Mountain
+ * Camera
+ * Bike
+ * CircleHelp
+ * Trophy
+ * Volleyball
+ * Gamepad2
+ * Youtube
+ * Instagram
+ * Github
+ * etc.
+ *
+ * También toleramos:
+ *
+ * circle-help
+ * circle_help
+ * circle help
+ * circlehelp
+ */
+
+const LUCIDE_ICONS =
+    icons as unknown as Record<
         string,
         LucideIcon
-    > = {
-    mountain:
-    Mountain,
+    >;
 
-    car:
-    Car,
 
-    bike:
-    Bike,
+/*
+ * =========================================================
+ * Normalize icon name
+ * =========================================================
+ */
 
-    trophy:
-    Trophy,
+function normalizeIconName(
+    iconName:
+    string,
+): string {
+    return iconName
+        .trim()
+        .replace(
+            /[\s_-]/g,
+            "",
+        )
+        .toLowerCase();
+}
 
-    music:
-    Music,
 
-    camera:
-    Camera,
+/*
+ * =========================================================
+ * Normalized icon map
+ * =========================================================
+ *
+ * Se genera automáticamente a partir
+ * de todos los iconos de lucide-react.
+ */
 
-    userround:
-    UserRound,
+const NORMALIZED_LUCIDE_ICONS =
+    Object.entries(
+        LUCIDE_ICONS,
+    ).reduce<
+        Record<
+            string,
+            LucideIcon
+        >
+    >(
+        (
+            result,
+            [
+                iconName,
+                Icon,
+            ],
+        ) => {
+            result[
+                normalizeIconName(
+                    iconName,
+                )
+                ] =
+                Icon;
 
-    treepine:
-    TreePine,
+            return result;
+        },
+        {},
+    );
 
-    waves:
-    Waves,
 
-    plane:
-    Plane,
-
-    building2:
-    Building2,
-
-    flag:
-    Flag,
-
-    tag:
-    Tag,
-};
-
+/*
+ * =========================================================
+ * Get category icon
+ * =========================================================
+ */
 
 function getCategoryIcon(
     iconName:
-    string,
+        string |
+        null |
+        undefined,
 ): LucideIcon {
-    const normalized =
-        iconName
-            .trim()
-            .replace(
-                /[\s_-]/g,
-                "",
+    if (
+        !iconName?.trim()
+    ) {
+        return Tag;
+    }
+
+
+    /*
+     * Primero probamos el nombre exacto.
+     *
+     * Ej:
+     *
+     * Mountain
+     * CircleHelp
+     * Camera
+     */
+
+    const exactIcon =
+        LUCIDE_ICONS[
+            iconName.trim()
+            ];
+
+
+    if (
+        exactIcon
+    ) {
+        return exactIcon;
+    }
+
+
+    /*
+     * Si no existe exactamente,
+     * probamos normalizado.
+     *
+     * Ej:
+     *
+     * circle-help
+     * Circle Help
+     * circle_help
+     */
+
+    const normalizedIcon =
+        NORMALIZED_LUCIDE_ICONS[
+            normalizeIconName(
+                iconName,
             )
-            .toLowerCase();
+            ];
 
 
     return (
-        CATEGORY_ICONS[
-            normalized
-            ] ??
+        normalizedIcon ??
         Tag
     );
 }
 
+
+/*
+ * =========================================================
+ * Component
+ * =========================================================
+ */
 
 export function EventsGalleryView() {
     const navigate =
@@ -112,9 +209,9 @@ export function EventsGalleryView() {
 
 
     /*
-     * =========================================================
+     * =====================================================
      * Categories
-     * =========================================================
+     * =====================================================
      */
 
     const {
@@ -127,9 +224,9 @@ export function EventsGalleryView() {
 
 
     /*
-     * =========================================================
+     * =====================================================
      * Events
-     * =========================================================
+     * =====================================================
      */
 
     const {
@@ -147,9 +244,9 @@ export function EventsGalleryView() {
 
 
     /*
-     * =========================================================
+     * =====================================================
      * Selected category
-     * =========================================================
+     * =====================================================
      */
 
     const [
@@ -165,16 +262,36 @@ export function EventsGalleryView() {
 
 
     /*
-     * =========================================================
+     * =====================================================
      * Filter
-     * =========================================================
+     * =====================================================
      */
 
     function handleCategoryChange(
         categoryId:
             number |
             null,
+
+        event:
+        MouseEvent<HTMLButtonElement>,
     ) {
+        /*
+         * En móvil/tablet centramos automáticamente
+         * la categoría pulsada dentro de la barra.
+         */
+
+        event.currentTarget.scrollIntoView({
+            behavior:
+                "smooth",
+
+            block:
+                "nearest",
+
+            inline:
+                "center",
+        });
+
+
         if (
             categoryId ===
             selectedCategoryId
@@ -195,9 +312,9 @@ export function EventsGalleryView() {
 
 
     /*
-     * =========================================================
+     * =====================================================
      * Current category
-     * =========================================================
+     * =====================================================
      */
 
     const selectedCategory:
@@ -213,9 +330,9 @@ export function EventsGalleryView() {
 
 
     /*
-     * =========================================================
+     * =====================================================
      * Grid modifier
-     * =========================================================
+     * =====================================================
      */
 
     const gridModifier =
@@ -227,6 +344,12 @@ export function EventsGalleryView() {
                 ? "events-gallery__grid--two"
                 : "";
 
+
+    /*
+     * =====================================================
+     * Render
+     * =====================================================
+     */
 
     return (
         <main className="events-gallery">
@@ -260,7 +383,7 @@ export function EventsGalleryView() {
 
 
                 {/* =================================================
-                    Floating filter menu
+                    Category filters
                 ================================================= */}
 
                 <nav
@@ -268,119 +391,175 @@ export function EventsGalleryView() {
                     aria-label="Filtrar sesiones por categoría"
                 >
 
-                    <div className="events-gallery__filters-scroll">
+                    <div className="events-gallery__filters-inner">
 
-                        {/* =========================================
-                            All
-                        ========================================= */}
+                        <div className="events-gallery__filters-heading">
 
-                        <button
-                            type="button"
-                            className={[
-                                "events-gallery__filter",
-
-                                selectedCategoryId ===
-                                null
-                                    ? "events-gallery__filter--active"
-                                    : "",
-                            ]
-                                .filter(
-                                    Boolean,
-                                )
-                                .join(
-                                    " ",
-                                )}
-                            aria-pressed={
-                                selectedCategoryId ===
-                                null
-                            }
-                            onClick={() =>
-                                handleCategoryChange(
-                                    null,
-                                )
-                            }
-                        >
-
-                            <LayoutGrid
-                                size={18}
-                                strokeWidth={1.9}
-                                aria-hidden="true"
-                            />
-
-
-                            <span>
-                                Todas
+                            <span className="events-gallery__filters-heading-label">
+                                Categorías
                             </span>
 
-                        </button>
+                        </div>
 
 
-                        {/* =========================================
-                            Categories
-                        ========================================= */}
+                        <div className="events-gallery__filters-viewport">
 
-                        {!categoriesLoading &&
-                            categories.map(
-                                (
-                                    category,
-                                ) => {
-                                    const CategoryIcon =
-                                        getCategoryIcon(
-                                            category.lucide_icon,
-                                        );
+                            <div className="events-gallery__filters-scroll">
 
+                                {/* =====================================
+                                    All
+                                ===================================== */}
 
-                                    const isActive =
+                                <button
+                                    type="button"
+                                    className={[
+                                        "events-gallery__filter",
+
                                         selectedCategoryId ===
-                                        category.id;
+                                        null
+                                            ? "events-gallery__filter--active"
+                                            : "",
+                                    ]
+                                        .filter(
+                                            Boolean,
+                                        )
+                                        .join(
+                                            " ",
+                                        )}
+                                    aria-pressed={
+                                        selectedCategoryId ===
+                                        null
+                                    }
+                                    onClick={
+                                        (
+                                            event,
+                                        ) =>
+                                            handleCategoryChange(
+                                                null,
+                                                event,
+                                            )
+                                    }
+                                >
+
+                                    <span className="events-gallery__filter-icon">
+
+                                        <LayoutGrid
+                                            size={18}
+                                            strokeWidth={1.9}
+                                            aria-hidden="true"
+                                        />
+
+                                    </span>
 
 
-                                    return (
-                                        <button
-                                            key={
-                                                category.id
-                                            }
-                                            type="button"
-                                            className={[
-                                                "events-gallery__filter",
+                                    <span className="events-gallery__filter-label">
+                                        Todas
+                                    </span>
 
-                                                isActive
-                                                    ? "events-gallery__filter--active"
-                                                    : "",
-                                            ]
-                                                .filter(
-                                                    Boolean,
-                                                )
-                                                .join(
-                                                    " ",
-                                                )}
-                                            aria-pressed={
-                                                isActive
-                                            }
-                                            onClick={() =>
-                                                handleCategoryChange(
-                                                    category.id,
-                                                )
-                                            }
-                                        >
-
-                                            <CategoryIcon
-                                                size={18}
-                                                strokeWidth={1.9}
-                                                aria-hidden="true"
-                                            />
+                                </button>
 
 
-                                            <span>
-                                                {
-                                                    category.name_esp
-                                                }
-                                            </span>
+                                {/* =====================================
+                                    Loading
+                                ===================================== */}
 
-                                        </button>
-                                    );
-                                },
-                            )}
+                                {categoriesLoading && (
+                                    <div
+                                        className="events-gallery__filters-loading"
+                                        aria-live="polite"
+                                    >
+
+                                        <span className="events-gallery__filters-loading-dot" />
+
+                                        <span>
+                                            Cargando categorías...
+                                        </span>
+
+                                    </div>
+                                )}
+
+
+                                {/* =====================================
+                                    Categories
+                                ===================================== */}
+
+                                {!categoriesLoading &&
+                                    categories.map(
+                                        (
+                                            category,
+                                        ) => {
+                                            const CategoryIcon =
+                                                getCategoryIcon(
+                                                    category.lucide_icon,
+                                                );
+
+
+                                            const isActive =
+                                                selectedCategoryId ===
+                                                category.id;
+
+
+                                            return (
+                                                <button
+                                                    key={
+                                                        category.id
+                                                    }
+                                                    type="button"
+                                                    className={[
+                                                        "events-gallery__filter",
+
+                                                        isActive
+                                                            ? "events-gallery__filter--active"
+                                                            : "",
+                                                    ]
+                                                        .filter(
+                                                            Boolean,
+                                                        )
+                                                        .join(
+                                                            " ",
+                                                        )}
+                                                    aria-pressed={
+                                                        isActive
+                                                    }
+                                                    title={
+                                                        category.name_esp
+                                                    }
+                                                    onClick={
+                                                        (
+                                                            event,
+                                                        ) =>
+                                                            handleCategoryChange(
+                                                                category.id,
+                                                                event,
+                                                            )
+                                                    }
+                                                >
+
+                                                    <span className="events-gallery__filter-icon">
+
+                                                        <CategoryIcon
+                                                            size={18}
+                                                            strokeWidth={1.9}
+                                                            aria-hidden="true"
+                                                        />
+
+                                                    </span>
+
+
+                                                    <span className="events-gallery__filter-label">
+                                                        {
+                                                            category.name_esp
+                                                        }
+                                                    </span>
+
+                                                </button>
+                                            );
+                                        },
+                                    )}
+
+                            </div>
+
+                        </div>
 
                     </div>
 
@@ -393,23 +572,28 @@ export function EventsGalleryView() {
 
                 <div className="events-gallery__result-header">
 
-                    <div>
+                    <div className="events-gallery__result-info">
 
-                        <span>
+                        <span className="events-gallery__result-category">
                             {selectedCategory
                                 ? selectedCategory.name_esp
                                 : "Todas las sesiones"}
                         </span>
 
 
-                        <strong>
-                            {events.length}
+                        <strong className="events-gallery__result-count">
+
+                            {
+                                events.length
+                            }
+
                             {" "}
 
                             {events.length ===
                             1
                                 ? "sesión"
                                 : "sesiones"}
+
                         </strong>
 
                     </div>

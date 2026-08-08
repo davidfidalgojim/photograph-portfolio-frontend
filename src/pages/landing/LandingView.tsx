@@ -987,7 +987,7 @@ export function LandingView() {
                 <div className="portfolio-landing__section-header">
 
                     <span className="portfolio-landing__eyebrow">
-                        Selected Work
+                        Trabajo seleccionado
                     </span>
 
 

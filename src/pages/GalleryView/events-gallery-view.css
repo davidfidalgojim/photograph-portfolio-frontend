@@ -12,6 +12,11 @@
                     var(--color-brand-muted),
                     transparent 34rem
             ),
+            radial-gradient(
+                    circle at bottom left,
+                    var(--color-info-muted),
+                    transparent 32rem
+            ),
             var(--color-bg);
 
     color:
@@ -21,7 +26,6 @@
 
 .events-gallery__container {
     width: 100%;
-
     max-width:
             var(--container-lg);
 
@@ -40,13 +44,17 @@
    ========================================================= */
 
 .events-gallery__header {
-    max-width: 44rem;
+    max-width:
+            44rem;
 
     margin-bottom:
             var(--space-8);
 
-    display: flex;
-    flex-direction: column;
+    display:
+            flex;
+
+    flex-direction:
+            column;
 
     gap:
             var(--space-4);
@@ -113,7 +121,7 @@
 
 
 /* =========================================================
-   Floating filters
+   Filters
    ========================================================= */
 
 .events-gallery__filters {
@@ -135,16 +143,13 @@
     margin-bottom:
             var(--space-8);
 
-    padding:
-            var(--space-2);
-
     overflow:
             hidden;
 
     background:
             color-mix(
                     in srgb,
-                    var(--color-surface) 82%,
+                    var(--color-surface) 86%,
                     transparent
             );
 
@@ -159,16 +164,162 @@
             var(--shadow-md);
 
     backdrop-filter:
-            blur(18px);
+            blur(18px)
+            saturate(130%);
 
     -webkit-backdrop-filter:
-            blur(18px);
+            blur(18px)
+            saturate(130%);
 }
 
+
+/* =========================================================
+   Filters inner
+   ========================================================= */
+
+.events-gallery__filters-inner {
+    width:
+            100%;
+
+    min-width:
+            0;
+
+    padding:
+            var(--space-2);
+
+    display:
+            grid;
+
+    grid-template-columns:
+        auto
+        minmax(0, 1fr);
+
+    align-items:
+            center;
+
+    gap:
+            var(--space-2);
+}
+
+
+/* =========================================================
+   Category label
+   ========================================================= */
+
+.events-gallery__filters-heading {
+    min-height:
+            2.7rem;
+
+    padding:
+            0
+            var(--space-3);
+
+    display:
+            inline-flex;
+
+    align-items:
+            center;
+
+    border-right:
+            1px solid
+            var(--color-border);
+}
+
+
+.events-gallery__filters-heading-label {
+    color:
+            var(--color-text-subtle);
+
+    font-size:
+            0.68rem;
+
+    font-weight:
+            var(--font-weight-bold);
+
+    letter-spacing:
+            0.07em;
+
+    text-transform:
+            uppercase;
+
+    white-space:
+            nowrap;
+}
+
+
+/* =========================================================
+   Filters viewport
+   ========================================================= */
+
+.events-gallery__filters-viewport {
+    position:
+            relative;
+
+    min-width:
+            0;
+
+    overflow:
+            hidden;
+}
+
+
+/*
+ * Gradiente visual en el lateral derecho
+ * para indicar que puede haber más
+ * categorías fuera de la pantalla.
+ */
+
+.events-gallery__filters-viewport::after {
+    content:
+            "";
+
+    position:
+            absolute;
+
+    top:
+            0;
+
+    right:
+            0;
+
+    bottom:
+            0;
+
+    z-index:
+            2;
+
+    width:
+            2.25rem;
+
+    pointer-events:
+            none;
+
+    background:
+            linear-gradient(
+                    to left,
+                    color-mix(
+                            in srgb,
+                            var(--color-surface) 94%,
+                            transparent
+                    ),
+                    transparent
+            );
+}
+
+
+/* =========================================================
+   Scrollable filters
+   ========================================================= */
 
 .events-gallery__filters-scroll {
     width:
             100%;
+
+    min-width:
+            0;
+
+    padding-right:
+            var(--space-6);
 
     display:
             flex;
@@ -182,11 +333,24 @@
     overflow-x:
             auto;
 
+    overflow-y:
+            hidden;
+
     overscroll-behavior-x:
             contain;
 
+    scroll-behavior:
+            smooth;
+
+    scroll-snap-type:
+            x
+            proximity;
+
     scrollbar-width:
             none;
+
+    -webkit-overflow-scrolling:
+            touch;
 }
 
 
@@ -197,10 +361,13 @@
 
 
 /* =========================================================
-   Filter
+   Filter button
    ========================================================= */
 
 .events-gallery__filter {
+    min-width:
+            max-content;
+
     min-height:
             2.7rem;
 
@@ -222,6 +389,9 @@
 
     gap:
             var(--space-2);
+
+    scroll-snap-align:
+            center;
 
     cursor:
             pointer;
@@ -260,13 +430,48 @@
             background-color
             var(--transition-base),
             border-color
+            var(--transition-base),
+            box-shadow
             var(--transition-base);
 }
 
 
-.events-gallery__filter svg {
+.events-gallery__filter-icon {
+    width:
+            1.25rem;
+
+    height:
+            1.25rem;
+
     flex:
             0 0 auto;
+
+    display:
+            inline-flex;
+
+    align-items:
+            center;
+
+    justify-content:
+            center;
+}
+
+
+.events-gallery__filter-icon svg {
+    width:
+            100%;
+
+    height:
+            100%;
+}
+
+
+.events-gallery__filter-label {
+    min-width:
+            0;
+
+    display:
+            block;
 }
 
 
@@ -276,6 +481,13 @@
 
     background:
             var(--color-surface-hover);
+
+    border-color:
+            color-mix(
+                    in srgb,
+                    var(--color-brand) 12%,
+                    var(--color-border)
+            );
 }
 
 
@@ -288,6 +500,14 @@
 
     border-color:
             var(--color-brand);
+
+    box-shadow:
+            0 4px 14px
+            color-mix(
+                    in srgb,
+                    var(--color-brand) 18%,
+                    transparent
+            );
 }
 
 
@@ -314,10 +534,95 @@
 
 
 /* =========================================================
+   Categories loading
+   ========================================================= */
+
+.events-gallery__filters-loading {
+    min-height:
+            2.7rem;
+
+    padding:
+            0
+            var(--space-3);
+
+    flex:
+            0 0 auto;
+
+    display:
+            inline-flex;
+
+    align-items:
+            center;
+
+    gap:
+            var(--space-2);
+
+    color:
+            var(--color-text-subtle);
+
+    font-size:
+            var(--font-size-xs);
+
+    white-space:
+            nowrap;
+}
+
+
+.events-gallery__filters-loading-dot {
+    width:
+            7px;
+
+    height:
+            7px;
+
+    flex:
+            0 0 auto;
+
+    background:
+            var(--color-brand);
+
+    border-radius:
+            var(--radius-full);
+
+    animation:
+            eventsGalleryFilterPulse
+            1.25s
+            ease-in-out
+            infinite;
+}
+
+
+@keyframes eventsGalleryFilterPulse {
+
+    0%,
+    100% {
+        opacity:
+                0.35;
+
+        transform:
+                scale(0.85);
+    }
+
+
+    50% {
+        opacity:
+                1;
+
+        transform:
+                scale(1);
+    }
+
+}
+
+
+/* =========================================================
    Results header
    ========================================================= */
 
 .events-gallery__result-header {
+    width:
+            100%;
+
     margin-bottom:
             var(--space-5);
 
@@ -335,7 +640,10 @@
 }
 
 
-.events-gallery__result-header > div {
+.events-gallery__result-info {
+    min-width:
+            0;
+
     display:
             flex;
 
@@ -347,7 +655,13 @@
 }
 
 
-.events-gallery__result-header span {
+.events-gallery__result-category {
+    min-width:
+            0;
+
+    overflow:
+            hidden;
+
     color:
             var(--color-text);
 
@@ -356,10 +670,19 @@
 
     font-weight:
             var(--font-weight-semibold);
+
+    text-overflow:
+            ellipsis;
+
+    white-space:
+            nowrap;
 }
 
 
-.events-gallery__result-header strong {
+.events-gallery__result-count {
+    flex:
+            0 0 auto;
+
     color:
             var(--color-text-subtle);
 
@@ -396,10 +719,9 @@
 }
 
 
-/*
- * Exactamente dos resultados:
- * dos tarjetas ocupando toda la fila.
- */
+/* =========================================================
+   Two results
+   ========================================================= */
 
 .events-gallery__grid--two {
     grid-template-columns:
@@ -413,10 +735,9 @@
 }
 
 
-/*
- * Exactamente un resultado:
- * no dejamos que se haga gigante.
- */
+/* =========================================================
+   One result
+   ========================================================= */
 
 .events-gallery__grid--one {
     display:
@@ -550,9 +871,7 @@
             center;
 
     transform:
-            scale(
-                    1.001
-            );
+            scale(1.001);
 
     transition:
             transform
@@ -565,9 +884,7 @@
 .events-gallery__card:focus-visible
 .events-gallery__card-image {
     transform:
-            scale(
-                    1.04
-            );
+            scale(1.04);
 }
 
 
@@ -664,14 +981,10 @@
             );
 
     backdrop-filter:
-            blur(
-                    1px
-            );
+            blur(1px);
 
     -webkit-backdrop-filter:
-            blur(
-                    1px
-            );
+            blur(1px);
 }
 
 
@@ -695,6 +1008,9 @@
     z-index:
             3;
 
+    min-width:
+            0;
+
     pointer-events:
             none;
 
@@ -709,9 +1025,7 @@
 .events-gallery__card:focus-visible
 .events-gallery__card-content {
     transform:
-            translateY(
-                    -3px
-            );
+            translateY(-3px);
 }
 
 
@@ -802,6 +1116,29 @@
 }
 
 
+.events-gallery__state strong {
+    color:
+            var(--color-text);
+
+    font-size:
+            var(--font-size-sm);
+}
+
+
+.events-gallery__state > span:not(
+    .events-gallery__state-icon
+) {
+    max-width:
+            30rem;
+
+    font-size:
+            var(--font-size-sm);
+
+    line-height:
+            1.6;
+}
+
+
 .events-gallery__state-icon {
     width:
             48px;
@@ -834,6 +1171,23 @@
 
 
 /* =========================================================
+   Large desktop
+   ========================================================= */
+
+@media (
+min-width:
+        1200px
+) {
+
+    .events-gallery__filters-scroll {
+        padding-right:
+                var(--space-8);
+    }
+
+}
+
+
+/* =========================================================
    Tablet
    ========================================================= */
 
@@ -848,7 +1202,52 @@ max-width:
     }
 
 
+    .events-gallery__filters {
+        margin-bottom:
+                var(--space-6);
+    }
+
+
+    .events-gallery__filters-inner {
+        grid-template-columns:
+            1fr;
+
+        gap:
+                0;
+    }
+
+
+    /*
+     * En tablet eliminamos la palabra
+     * "Categorías" para dar todo el
+     * ancho a los botones.
+     */
+
+    .events-gallery__filters-heading {
+        display:
+                none;
+    }
+
+
+    .events-gallery__filters-scroll {
+        padding-right:
+                var(--space-6);
+    }
+
+
     .events-gallery__grid {
+        grid-template-columns:
+            repeat(
+                2,
+                minmax(
+                        0,
+                        1fr
+                )
+            );
+    }
+
+
+    .events-gallery__grid--two {
         grid-template-columns:
             repeat(
                 2,
@@ -874,6 +1273,7 @@ max-width:
                         32rem
                 );
     }
+
 }
 
 
@@ -886,11 +1286,16 @@ max-width:
         640px
 ) {
 
-    .events-gallery__container {
-        padding-top:
-                var(--space-10);
+    .events-gallery {
+        min-height:
+                100dvh;
+    }
 
-        padding-bottom:
+
+    .events-gallery__container {
+        padding:
+                var(--space-10)
+                var(--space-4)
                 var(--space-14);
     }
 
@@ -898,31 +1303,46 @@ max-width:
     .events-gallery__header {
         margin-bottom:
                 var(--space-6);
+
+        gap:
+                var(--space-3);
     }
 
+
+    .events-gallery__header p {
+        font-size:
+                var(--font-size-sm);
+    }
+
+
+    /*
+     * Barra sticky a ancho completo.
+     */
 
     .events-gallery__filters {
         top:
                 var(--space-2);
 
+        width:
+                calc(
+                        100% +
+                        var(--space-8)
+                );
+
         margin-right:
                 calc(
-                        var(--section-padding-x) *
+                        var(--space-4) *
                         -1
                 );
 
         margin-left:
                 calc(
-                        var(--section-padding-x) *
+                        var(--space-4) *
                         -1
                 );
 
-        width:
-                calc(
-                        100% +
-                        var(--section-padding-x) *
-                        2
-                );
+        margin-bottom:
+                var(--space-6);
 
         border-right:
                 0;
@@ -935,20 +1355,90 @@ max-width:
     }
 
 
+    .events-gallery__filters-inner {
+        padding:
+                var(--space-2)
+                0;
+    }
+
+
+    .events-gallery__filters-viewport::after {
+        width:
+                1.75rem;
+    }
+
+
     .events-gallery__filters-scroll {
         padding:
                 0
-                var(--section-padding-x);
+                var(--space-4);
+
+        gap:
+                var(--space-2);
+
+        scroll-padding-inline:
+                var(--space-4);
     }
 
 
     .events-gallery__filter {
         min-height:
-                2.6rem;
+                2.55rem;
 
         padding:
                 0
                 var(--space-3);
+
+        gap:
+                0.45rem;
+
+        border-radius:
+                var(--radius-lg);
+
+        font-size:
+                var(--font-size-xs);
+    }
+
+
+    .events-gallery__filter-icon {
+        width:
+                1.05rem;
+
+        height:
+                1.05rem;
+    }
+
+
+    .events-gallery__filters-loading {
+        min-height:
+                2.55rem;
+
+        font-size:
+                0.7rem;
+    }
+
+
+    .events-gallery__result-header {
+        margin-bottom:
+                var(--space-4);
+    }
+
+
+    .events-gallery__result-info {
+        width:
+                100%;
+
+        justify-content:
+                space-between;
+
+        gap:
+                var(--space-2);
+    }
+
+
+    .events-gallery__result-category {
+        font-size:
+                var(--font-size-sm);
     }
 
 
@@ -960,6 +1450,9 @@ max-width:
 
         grid-template-columns:
             1fr;
+
+        gap:
+                var(--space-4);
     }
 
 
@@ -973,13 +1466,20 @@ max-width:
     .events-gallery__card {
         aspect-ratio:
                 4 / 3;
+
+        border-radius:
+                var(--radius-xl);
     }
 
 
-    .events-gallery__result-header {
-        margin-bottom:
-                var(--space-4);
+    .events-gallery__state {
+        min-height:
+                14rem;
+
+        padding:
+                var(--space-6);
     }
+
 }
 
 
@@ -991,6 +1491,85 @@ max-width:
 max-width:
         420px
 ) {
+
+    .events-gallery__container {
+        padding-right:
+                var(--space-3);
+
+        padding-left:
+                var(--space-3);
+    }
+
+
+    .events-gallery__filters {
+        width:
+                calc(
+                        100% +
+                        var(--space-6)
+                );
+
+        margin-right:
+                calc(
+                        var(--space-3) *
+                        -1
+                );
+
+        margin-left:
+                calc(
+                        var(--space-3) *
+                        -1
+                );
+    }
+
+
+    .events-gallery__filters-scroll {
+        padding-right:
+                var(--space-3);
+
+        padding-left:
+                var(--space-3);
+    }
+
+
+    .events-gallery__filter {
+        min-height:
+                2.45rem;
+
+        padding:
+                0
+                0.7rem;
+    }
+
+
+    .events-gallery__filter-icon {
+        width:
+                1rem;
+
+        height:
+                1rem;
+    }
+
+
+    .events-gallery__filter-label {
+        max-width:
+                9rem;
+
+        overflow:
+                hidden;
+
+        text-overflow:
+                ellipsis;
+
+        white-space:
+                nowrap;
+    }
+
+
+    .events-gallery__result-category {
+        max-width:
+                70%;
+    }
+
 
     .events-gallery__card-content {
         right:
@@ -1008,6 +1587,49 @@ max-width:
         font-size:
                 1.05rem;
     }
+
+}
+
+
+/* =========================================================
+   Very small screens
+   ========================================================= */
+
+@media (
+max-width:
+        340px
+) {
+
+    .events-gallery__filter {
+        padding:
+                0
+                0.6rem;
+
+        font-size:
+                0.7rem;
+    }
+
+
+    .events-gallery__filter-label {
+        max-width:
+                7rem;
+    }
+
+
+    .events-gallery__result-info {
+        align-items:
+                flex-start;
+
+        flex-direction:
+                column;
+    }
+
+
+    .events-gallery__result-category {
+        max-width:
+                100%;
+    }
+
 }
 
 
@@ -1020,12 +1642,24 @@ prefers-reduced-motion:
         reduce
 ) {
 
+    .events-gallery__filters-scroll {
+        scroll-behavior:
+                auto;
+    }
+
+
     .events-gallery__filter,
     .events-gallery__card,
     .events-gallery__card-image,
     .events-gallery__card-overlay,
     .events-gallery__card-content {
         transition:
+                none;
+    }
+
+
+    .events-gallery__filters-loading-dot {
+        animation:
                 none;
     }
 
@@ -1037,4 +1671,5 @@ prefers-reduced-motion:
         transform:
                 none;
     }
+
 }
