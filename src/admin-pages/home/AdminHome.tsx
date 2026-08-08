@@ -4,7 +4,8 @@ import {
     ChevronRight,
     ShieldCheck,
     Tags,
-    type LucideIcon,
+    Image,
+    type LucideIcon, Star,
 } from "lucide-react";
 
 import {
@@ -69,6 +70,33 @@ const adminNavigation:
         icon:
         BarChart3,
     },
+    {
+        label:
+            "Gestionar carrusel fotos",
+
+        description:
+            "Gestiona las imágenes que aparecerán en el carrusel de la página de inicio",
+
+        href:
+            "/admin/carousel",
+
+        icon:
+        Image,
+    },
+    {
+        label:
+            "Gestionar trabajo seleccionado",
+
+        description:
+            "Gestiona los eventos que aparecerán como trabajos principales en la página de inicio",
+
+        href:
+            "/admin/carousel",
+
+        icon:
+        Star,
+    },
+
 ];
 
 

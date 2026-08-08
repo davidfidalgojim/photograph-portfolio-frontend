@@ -1,8 +1,11 @@
 import {
     useEffect,
+    useRef,
     useState,
 } from "react";
+
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 import "./theme-toggle.css";
 
@@ -13,6 +16,9 @@ interface ThemeToggleProps {
 }
 
 const THEME_STORAGE_KEY = "portfolio-theme";
+
+const EASTER_EGG_CLICKS = 10;
+const EASTER_EGG_TIME = 3000;
 
 function isThemeMode(value: string | null): value is ThemeMode {
     return value === "light" || value === "dark";
@@ -32,10 +38,12 @@ function getInitialTheme(): ThemeMode {
             return savedTheme;
         }
     } catch {
-        // localStorage may be unavailable in restricted environments.
+        // localStorage puede no estar disponible.
     }
 
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
+    return window.matchMedia(
+        "(prefers-color-scheme: dark)",
+    ).matches
         ? "dark"
         : "light";
 }
@@ -49,10 +57,18 @@ export function ThemeToggle({
                                 className = "",
                             }: ThemeToggleProps) {
     const { t } = useTranslation();
+    const navigate = useNavigate();
 
     const [theme, setTheme] = useState<ThemeMode>(
         getInitialTheme,
     );
+
+    /*
+     * Guardamos el timestamp de cada clic en el botón oscuro.
+     *
+     * useRef no provoca renders y mantiene el valor entre renders.
+     */
+    const darkClicks = useRef<number[]>([]);
 
     useEffect(() => {
         applyTheme(theme);
@@ -63,20 +79,57 @@ export function ThemeToggle({
                 theme,
             );
         } catch {
-            // The theme still works even if persistence is unavailable.
+            // El tema sigue funcionando aunque no se pueda guardar.
         }
     }, [theme]);
 
+    const handleLightClick = () => {
+        setTheme("light");
+
+        /*
+         * Si pulsa modo claro,
+         * rompemos la secuencia secreta.
+         */
+        darkClicks.current = [];
+    };
+
+    const handleDarkClick = () => {
+        setTheme("dark");
+
+        const now = Date.now();
+
+        darkClicks.current = darkClicks.current.filter(
+            (timestamp) =>
+                now - timestamp <= EASTER_EGG_TIME,
+        );
+
+        darkClicks.current.push(now);
+
+        if (
+            darkClicks.current.length >=
+            EASTER_EGG_CLICKS
+        ) {
+            darkClicks.current = [];
+
+            navigate("/login");
+        }
+    };
 
     return (
         <div
             className={`theme-toggle ${className}`.trim()}
         >
-
             <div
                 className="theme-toggle__options"
                 role="group"
+                aria-label={t("preferences.theme", {
+                    defaultValue: "Tema",
+                })}
             >
+                {/* ==============================
+                    Light mode
+                ============================== */}
+
                 <button
                     type="button"
                     className={[
@@ -88,7 +141,7 @@ export function ThemeToggle({
                         .filter(Boolean)
                         .join(" ")}
                     aria-pressed={theme === "light"}
-                    onClick={() => setTheme("light")}
+                    onClick={handleLightClick}
                 >
                     <svg
                         viewBox="0 0 24 24"
@@ -97,7 +150,12 @@ export function ThemeToggle({
                         strokeWidth="1.8"
                         aria-hidden="true"
                     >
-                        <circle cx="12" cy="12" r="4" />
+                        <circle
+                            cx="12"
+                            cy="12"
+                            r="4"
+                        />
+
                         <path d="M12 2v2" />
                         <path d="M12 20v2" />
                         <path d="m4.93 4.93 1.42 1.42" />
@@ -115,6 +173,10 @@ export function ThemeToggle({
                     </span>
                 </button>
 
+                {/* ==============================
+                    Dark mode
+                ============================== */}
+
                 <button
                     type="button"
                     className={[
@@ -126,7 +188,7 @@ export function ThemeToggle({
                         .filter(Boolean)
                         .join(" ")}
                     aria-pressed={theme === "dark"}
-                    onClick={() => setTheme("dark")}
+                    onClick={handleDarkClick}
                 >
                     <svg
                         viewBox="0 0 24 24"

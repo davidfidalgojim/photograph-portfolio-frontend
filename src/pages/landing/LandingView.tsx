@@ -96,20 +96,17 @@ export function LandingView() {
                 <div className="portfolio-landing__hero-content">
 
                     <span className="portfolio-landing__eyebrow">
-                        Photography Portfolio
+                        Portfolio fotográfico
                     </span>
 
 
                     <H1>
-                        Capturing Stories Through Light
+                        La acción no se repite
                     </H1>
 
 
                     <p className="portfolio-landing__description">
-                        Professional photography focused
-                        on portraits, editorial work and
-                        visual storytelling with a clean,
-                        cinematic and timeless style.
+                        Deportes, motor, conciertos, personas y todo lo que ocurre en medio. Fotografío momentos que duran segundos para convertirlos en imágenes que permanecen.
                     </p>
 
 
@@ -122,7 +119,7 @@ export function LandingView() {
                                 "portfolio-landing__button--primary",
                             ].join(" ")}
                         >
-                            View Work
+                            Ver portfolio
                         </a>
 
 
@@ -133,7 +130,7 @@ export function LandingView() {
                                 "portfolio-landing__button--secondary",
                             ].join(" ")}
                         >
-                            Contact Me
+                            Contacto
                         </a>
 
                     </div>

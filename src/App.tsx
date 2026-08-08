@@ -25,6 +25,7 @@ import {EditEvent} from "./admin-pages/events/EditEvent.tsx";
 import {EventsAdmin} from "./admin-pages/events/events-admin.tsx";
 import {CreateEvent} from "./admin-pages/events/CreateEvent.tsx";
 import {EventView} from "./pages/EventView/EventView.tsx";
+import {HeroAdminView} from "./admin-pages/hero-selector/hero-admin-view.tsx";
 
 export default function App() {
     return (
@@ -103,9 +104,12 @@ export default function App() {
                 />
 
                 <Route
-                    path="/admin/events"
-                    element={null}
+                    path="/admin/carousel"
+                    element={
+                        <HeroAdminView />
+                    }
                 />
+
 
             </Route>
 
