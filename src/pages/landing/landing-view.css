@@ -78,6 +78,7 @@
     width: 100%;
     max-width:
             var(--container-lg);
+
     min-height: 100vh;
 
     margin:
@@ -238,10 +239,6 @@
 }
 
 
-/* =========================================================
-   Primary button
-   ========================================================= */
-
 .portfolio-landing__button--primary {
     color:
             var(--color-brand-contrast);
@@ -276,10 +273,6 @@
 }
 
 
-/* =========================================================
-   Secondary button
-   ========================================================= */
-
 .portfolio-landing__button--secondary {
     color:
             var(--color-text-muted);
@@ -305,15 +298,6 @@
 
     transform:
             translateY(-1px);
-}
-
-
-.portfolio-landing__button--secondary:active {
-    background:
-            var(--color-surface-active);
-
-    transform:
-            translateY(0);
 }
 
 
@@ -347,12 +331,9 @@
 }
 
 
-/* =========================================================
-   Hero slides
-   ========================================================= */
-
 .portfolio-landing__hero-slides {
     position: absolute;
+
     inset: 0;
 
     z-index: 0;
@@ -364,6 +345,7 @@
 
 .portfolio-landing__hero-image {
     position: absolute;
+
     inset: 0;
 
     width: 100%;
@@ -399,12 +381,9 @@
 }
 
 
-/* =========================================================
-   Hero overlay
-   ========================================================= */
-
 .portfolio-landing__hero-overlay {
     position: absolute;
+
     inset: 0;
 
     z-index: 2;
@@ -425,12 +404,9 @@
 }
 
 
-/* =========================================================
-   Hero state
-   ========================================================= */
-
 .portfolio-landing__hero-state {
     position: absolute;
+
     inset: 0;
 
     z-index: 1;
@@ -480,16 +456,13 @@
 }
 
 
-/* =========================================================
-   Hero arrows
-   ========================================================= */
-
 .portfolio-landing__hero-navigation {
     position: absolute;
 
     top: 50%;
     right:
             var(--space-4);
+
     left:
             var(--space-4);
 
@@ -580,10 +553,6 @@
 }
 
 
-/* =========================================================
-   Hero dots
-   ========================================================= */
-
 .portfolio-landing__hero-dots {
     position: absolute;
 
@@ -648,20 +617,6 @@
             #ffffff;
 }
 
-
-.portfolio-landing__hero-dot:focus-visible {
-    outline:
-            2px solid
-            var(--color-brand);
-
-    outline-offset:
-            3px;
-}
-
-
-/* =========================================================
-   Hero badge
-   ========================================================= */
 
 .portfolio-landing__hero-badge {
     position: absolute;
@@ -819,17 +774,16 @@
     grid-template-columns:
         repeat(
             6,
-            minmax(0, 1fr)
+            minmax(
+                    0,
+                    1fr
+            )
         );
 
     gap:
             var(--space-5);
 }
 
-
-/* =========================================================
-   Selected Work card
-   ========================================================= */
 
 .portfolio-landing__selected-card {
     position: relative;
@@ -840,13 +794,6 @@
     width: 100%;
     min-width: 0;
 
-    /*
-     * Formato consistente.
-     *
-     * Es ligeramente más horizontal
-     * que un cuadrado para que no
-     * ocupe tanta altura.
-     */
     aspect-ratio:
             4 / 3;
 
@@ -877,8 +824,6 @@
 
     text-align: left;
 
-    transform: none;
-
     transition:
             border-color
             var(--transition-base),
@@ -888,8 +833,7 @@
 
 
 .portfolio-landing__selected-card:hover,
-.portfolio-landing__selected-card:active,
-.portfolio-landing__selected-card--active {
+.portfolio-landing__selected-card:active {
     border-color:
             color-mix(
                     in srgb,
@@ -899,8 +843,6 @@
 
     box-shadow:
             var(--shadow-lg);
-
-    transform: none;
 }
 
 
@@ -914,12 +856,9 @@
 }
 
 
-/* =========================================================
-   Image
-   ========================================================= */
-
 .portfolio-landing__selected-image {
     position: absolute;
+
     inset: 0;
 
     z-index: 0;
@@ -946,20 +885,15 @@
 .portfolio-landing__selected-card:hover
 .portfolio-landing__selected-image,
 .portfolio-landing__selected-card:focus-visible
-.portfolio-landing__selected-image,
-.portfolio-landing__selected-card--active
 .portfolio-landing__selected-image {
     transform:
             scale(1.035);
 }
 
 
-/* =========================================================
-   Permanent gradient
-   ========================================================= */
-
 .portfolio-landing__selected-gradient {
     position: absolute;
+
     inset: 0;
 
     z-index: 1;
@@ -977,12 +911,9 @@
 }
 
 
-/* =========================================================
-   Hover / clicked overlay
-   ========================================================= */
-
 .portfolio-landing__selected-overlay {
     position: absolute;
+
     inset: 0;
 
     z-index: 2;
@@ -1003,8 +934,6 @@
 .portfolio-landing__selected-card:hover
 .portfolio-landing__selected-overlay,
 .portfolio-landing__selected-card:focus-visible
-.portfolio-landing__selected-overlay,
-.portfolio-landing__selected-card--active
 .portfolio-landing__selected-overlay {
     background:
             rgba(0, 0, 0, 0.42);
@@ -1016,10 +945,6 @@
             blur(1px);
 }
 
-
-/* =========================================================
-   Content
-   ========================================================= */
 
 .portfolio-landing__selected-content {
     position: absolute;
@@ -1054,17 +979,11 @@
 .portfolio-landing__selected-card:hover
 .portfolio-landing__selected-content,
 .portfolio-landing__selected-card:focus-visible
-.portfolio-landing__selected-content,
-.portfolio-landing__selected-card--active
 .portfolio-landing__selected-content {
     transform:
             translateY(-3px);
 }
 
-
-/* =========================================================
-   Title
-   ========================================================= */
 
 .portfolio-landing__selected-title {
     overflow: hidden;
@@ -1101,12 +1020,7 @@
 
 
 /* =========================================================
-   Distribution - 1 session
-   =========================================================
-   Antes ocupaba TODO el ancho y,
-   al ser cuadrada, se hacía gigante.
-
-   Ahora queda centrada y controlada.
+   Selected Work distribution
    ========================================================= */
 
 .portfolio-landing__selected-grid--1 {
@@ -1130,20 +1044,12 @@
 }
 
 
-/* =========================================================
-   Distribution - 2 sessions
-   ========================================================= */
-
 .portfolio-landing__selected-grid--2
 .portfolio-landing__selected-card {
     grid-column:
             span 3;
 }
 
-
-/* =========================================================
-   Distribution - 3 sessions
-   ========================================================= */
 
 .portfolio-landing__selected-grid--3
 .portfolio-landing__selected-card {
@@ -1152,20 +1058,12 @@
 }
 
 
-/* =========================================================
-   Distribution - 4 sessions
-   ========================================================= */
-
 .portfolio-landing__selected-grid--4
 .portfolio-landing__selected-card {
     grid-column:
             span 3;
 }
 
-
-/* =========================================================
-   Distribution - 5 sessions
-   ========================================================= */
 
 .portfolio-landing__selected-grid--5
 .portfolio-landing__selected-card {
@@ -1181,10 +1079,6 @@
 }
 
 
-/* =========================================================
-   Distribution - 6 sessions
-   ========================================================= */
-
 .portfolio-landing__selected-grid--6
 .portfolio-landing__selected-card {
     grid-column:
@@ -1193,7 +1087,7 @@
 
 
 /* =========================================================
-   Loading / error / empty
+   Selected state
    ========================================================= */
 
 .portfolio-landing__selected-state {
@@ -1258,179 +1152,8 @@
 
 
 /* =========================================================
-   Tablet
+   More
    ========================================================= */
-
-@media (max-width: 960px) {
-
-    .portfolio-landing__selected-grid:not(
-        .portfolio-landing__selected-grid--1
-    ) {
-        grid-template-columns:
-            repeat(
-                2,
-                minmax(0, 1fr)
-            );
-    }
-
-
-    .portfolio-landing__selected-grid:not(
-        .portfolio-landing__selected-grid--1
-    )
-    .portfolio-landing__selected-card {
-        grid-column:
-                span 1;
-    }
-
-
-    /*
-     * Si queda una tarjeta sola
-     * en la última fila, la centramos.
-     */
-
-    .portfolio-landing__selected-grid:not(
-        .portfolio-landing__selected-grid--1
-    )
-    .portfolio-landing__selected-card:last-child:nth-child(odd) {
-        grid-column:
-                1 / -1;
-
-        width:
-                min(
-                        100%,
-                        34rem
-                );
-
-        justify-self:
-                center;
-    }
-
-
-    .portfolio-landing__selected-grid--1
-    .portfolio-landing__selected-card {
-        width:
-                min(
-                        100%,
-                        32rem
-                );
-    }
-
-
-    .portfolio-landing__selected-content {
-        right:
-                var(--space-4);
-
-        bottom:
-                var(--space-4);
-
-        left:
-                var(--space-4);
-    }
-}
-
-
-/* =========================================================
-   Mobile
-   ========================================================= */
-
-@media (max-width: 640px) {
-
-    .portfolio-landing__selected-grid,
-    .portfolio-landing__selected-grid--1 {
-        display: grid;
-
-        grid-template-columns:
-            1fr;
-
-        gap:
-                var(--space-4);
-    }
-
-
-    .portfolio-landing__selected-grid
-    .portfolio-landing__selected-card,
-    .portfolio-landing__selected-grid--1
-    .portfolio-landing__selected-card {
-        grid-column:
-                1 / -1;
-
-        width:
-                100%;
-
-        max-width:
-                none;
-
-        /*
-         * En móvil puede ser un poco
-         * más vertical sin hacerse enorme.
-         */
-        aspect-ratio:
-                4 / 3;
-    }
-
-
-    .portfolio-landing__selected-title {
-        font-size:
-                1.1rem;
-    }
-}
-
-
-/* =========================================================
-   Very small mobile
-   ========================================================= */
-
-@media (max-width: 420px) {
-
-    .portfolio-landing__selected-card,
-    .portfolio-landing__selected-grid--1
-    .portfolio-landing__selected-card {
-        aspect-ratio:
-                1 / 0.82;
-    }
-
-
-    .portfolio-landing__selected-content {
-        right:
-                var(--space-3);
-
-        bottom:
-                var(--space-3);
-
-        left:
-                var(--space-3);
-    }
-}
-
-
-/* =========================================================
-   Reduced motion
-   ========================================================= */
-
-@media (
-prefers-reduced-motion:
-        reduce
-) {
-
-    .portfolio-landing__selected-card,
-    .portfolio-landing__selected-image,
-    .portfolio-landing__selected-overlay,
-    .portfolio-landing__selected-content {
-        transition:
-                none;
-    }
-
-
-    .portfolio-landing__selected-card:hover
-    .portfolio-landing__selected-image,
-    .portfolio-landing__selected-card:focus-visible
-    .portfolio-landing__selected-image,
-    .portfolio-landing__selected-card--active
-    .portfolio-landing__selected-image {
-        transform:
-                none;
-    }
-}
 
 .portfolio-landing__selected-more {
     grid-column:
@@ -1492,9 +1215,6 @@ prefers-reduced-motion:
     font-weight:
             var(--font-weight-bold);
 
-    text-align:
-            center;
-
     transition:
             background-color
             var(--transition-base),
@@ -1519,9 +1239,6 @@ prefers-reduced-motion:
 
 
 .portfolio-landing__selected-more:hover {
-    color:
-            #ffffff;
-
     background:
             var(--color-brand-hover);
 
@@ -1550,47 +1267,6 @@ prefers-reduced-motion:
 }
 
 
-.portfolio-landing__selected-more:focus-visible {
-    outline:
-            2px solid
-            var(--color-brand-hover);
-
-    outline-offset:
-            3px;
-}
-
-
-@media (max-width: 640px) {
-
-    .portfolio-landing__selected-more {
-        min-height:
-                3.25rem;
-
-        padding:
-                0
-                var(--space-4);
-    }
-}
-
-
-@media (
-prefers-reduced-motion:
-        reduce
-) {
-
-    .portfolio-landing__selected-more,
-    .portfolio-landing__selected-more svg {
-        transition:
-                none;
-    }
-
-
-    .portfolio-landing__selected-more:hover svg {
-        transform:
-                none;
-    }
-}
-
 /* =========================================================
    Contact
    ========================================================= */
@@ -1609,10 +1285,6 @@ prefers-reduced-motion:
             var(--section-padding-x);
 }
 
-
-/* =========================================================
-   Contact header
-   ========================================================= */
 
 .portfolio-landing__contact-header {
     max-width: 44rem;
@@ -1642,10 +1314,6 @@ prefers-reduced-motion:
 }
 
 
-/* =========================================================
-   Contact grid
-   ========================================================= */
-
 .portfolio-landing__contact-grid {
     display: grid;
 
@@ -1660,17 +1328,13 @@ prefers-reduced-motion:
 }
 
 
-/* =========================================================
-   Contact form
-   ========================================================= */
-
 .portfolio-landing__contact-form {
     min-width: 0;
 }
 
 
 /* =========================================================
-   Contact direct panel
+   Contact direct
    ========================================================= */
 
 .portfolio-landing__contact-direct {
@@ -1713,10 +1377,6 @@ prefers-reduced-motion:
 }
 
 
-/* =========================================================
-   Direct header
-   ========================================================= */
-
 .portfolio-landing__contact-direct-header {
     display: flex;
     align-items: flex-start;
@@ -1751,7 +1411,8 @@ prefers-reduced-motion:
     font-size:
             var(--font-size-sm);
 
-    line-height: 1.6;
+    line-height:
+            1.6;
 }
 
 
@@ -1782,6 +1443,122 @@ prefers-reduced-motion:
 
     border-radius:
             var(--radius-xl);
+}
+
+
+/* =========================================================
+   Contact data loading
+   ========================================================= */
+
+.portfolio-landing__contact-state {
+    min-height:
+            5rem;
+
+    padding:
+            var(--space-4);
+
+    display:
+            flex;
+
+    align-items:
+            center;
+
+    justify-content:
+            center;
+
+    gap:
+            var(--space-2);
+
+    color:
+            var(--color-text-muted);
+
+    background:
+            var(--color-bg);
+
+    border:
+            1px solid
+            var(--color-border);
+
+    border-radius:
+            var(--radius-xl);
+
+    font-size:
+            var(--font-size-sm);
+
+    text-align:
+            center;
+}
+
+
+.portfolio-landing__contact-spinner {
+    flex:
+            0 0 auto;
+
+    animation:
+            portfolioContactSpin
+            800ms
+            linear
+            infinite;
+}
+
+
+@keyframes portfolioContactSpin {
+    to {
+        transform:
+                rotate(360deg);
+    }
+}
+
+
+/* =========================================================
+   Contact data error
+   ========================================================= */
+
+.portfolio-landing__contact-data-error {
+    width:
+            100%;
+
+    padding:
+            var(--space-3)
+            var(--space-4);
+
+    display:
+            flex;
+
+    align-items:
+            center;
+
+    gap:
+            var(--space-2);
+
+    color:
+            var(--color-error);
+
+    background:
+            var(--color-error-muted);
+
+    border:
+            1px solid
+            color-mix(
+                    in srgb,
+                    var(--color-error) 20%,
+                    var(--color-border)
+            );
+
+    border-radius:
+            var(--radius-lg);
+
+    font-size:
+            var(--font-size-xs);
+
+    line-height:
+            1.5;
+}
+
+
+.portfolio-landing__contact-data-error svg {
+    flex:
+            0 0 auto;
 }
 
 
@@ -1952,7 +1729,10 @@ prefers-reduced-motion:
     grid-template-columns:
         repeat(
             2,
-            minmax(0, 1fr)
+            minmax(
+                    0,
+                    1fr
+            )
         );
 
     gap:
@@ -2016,6 +1796,21 @@ prefers-reduced-motion:
 }
 
 
+.portfolio-landing__social-link span {
+    min-width:
+            0;
+
+    overflow:
+            hidden;
+
+    text-overflow:
+            ellipsis;
+
+    white-space:
+            nowrap;
+}
+
+
 .portfolio-landing__social-link:hover {
     color:
             var(--color-brand-hover);
@@ -2049,98 +1844,49 @@ prefers-reduced-motion:
 
 
 /* =========================================================
-   Contact note
+   No social links
    ========================================================= */
 
-.portfolio-landing__contact-note {
-    padding-top:
-            var(--space-5);
+.portfolio-landing__social-empty {
+    padding:
+            var(--space-4);
 
-    display: flex;
-    flex-direction: column;
+    display:
+            flex;
+
+    align-items:
+            center;
 
     gap:
             var(--space-2);
 
-    border-top:
-            1px solid
-            var(--color-border);
-}
-
-
-.portfolio-landing__contact-note span {
     color:
             var(--color-text-subtle);
+
+    background:
+            var(--color-bg);
+
+    border:
+            1px dashed
+            var(--color-border);
+
+    border-radius:
+            var(--radius-lg);
 
     font-size:
             var(--font-size-xs);
 
-    letter-spacing:
-            0.06em;
-
-    text-transform:
-            uppercase;
-}
-
-
-.portfolio-landing__contact-note strong {
-    color:
-            var(--color-text);
-
-    font-size:
-            var(--font-size-sm);
-
     line-height:
-            1.6;
+            1.5;
 }
 
 
-/* =========================================================
-   Reduced motion
-   ========================================================= */
+.portfolio-landing__social-empty svg {
+    flex:
+            0 0 auto;
 
-@media (
-prefers-reduced-motion:
-        reduce
-) {
-    .portfolio-landing__hero-image {
-        transition:
-                opacity
-                150ms ease;
-
-        transform:
-                none;
-    }
-
-
-    .portfolio-landing__hero-image--active {
-        transform:
-                none;
-    }
-
-
-    .portfolio-landing__hero-arrow,
-    .portfolio-landing__hero-dot,
-    .portfolio-landing__selected-card,
-    .portfolio-landing__selected-image,
-    .portfolio-landing__selected-overlay,
-    .portfolio-landing__selected-content,
-    .portfolio-landing__social-link,
-    .portfolio-landing__contact-email {
-        transition:
-                none;
-    }
-
-
-    .portfolio-landing__selected-card:hover
-    .portfolio-landing__selected-image,
-    .portfolio-landing__selected-card:focus-visible
-    .portfolio-landing__selected-image,
-    .portfolio-landing__selected-card--active
-    .portfolio-landing__selected-image {
-        transform:
-                none;
-    }
+    color:
+            var(--color-brand);
 }
 
 
@@ -2189,33 +1935,54 @@ prefers-reduced-motion:
     }
 
 
-    .portfolio-landing__selected-grid {
+    .portfolio-landing__selected-grid:not(
+        .portfolio-landing__selected-grid--1
+    ) {
         grid-template-columns:
             repeat(
                 2,
-                minmax(0, 1fr)
+                minmax(
+                        0,
+                        1fr
+                )
             );
     }
 
 
-    .portfolio-landing__selected-grid
+    .portfolio-landing__selected-grid:not(
+        .portfolio-landing__selected-grid--1
+    )
     .portfolio-landing__selected-card {
         grid-column:
                 span 1;
     }
 
 
-    .portfolio-landing__selected-grid
+    .portfolio-landing__selected-grid:not(
+        .portfolio-landing__selected-grid--1
+    )
     .portfolio-landing__selected-card:last-child:nth-child(odd) {
         grid-column:
                 1 / -1;
+
+        width:
+                min(
+                        100%,
+                        34rem
+                );
+
+        justify-self:
+                center;
     }
 
 
     .portfolio-landing__selected-grid--1
     .portfolio-landing__selected-card {
-        grid-column:
-                1 / -1;
+        width:
+                min(
+                        100%,
+                        32rem
+                );
     }
 
 
@@ -2230,10 +1997,6 @@ prefers-reduced-motion:
                 var(--space-4);
     }
 
-
-    /* =====================================================
-       Contact tablet
-       ===================================================== */
 
     .portfolio-landing__contact-grid {
         grid-template-columns:
@@ -2306,7 +2069,8 @@ prefers-reduced-motion:
 
 
     .portfolio-landing__button {
-        width: 100%;
+        width:
+                100%;
     }
 
 
@@ -2327,8 +2091,11 @@ prefers-reduced-motion:
 
 
     .portfolio-landing__hero-arrow {
-        width: 38px;
-        height: 38px;
+        width:
+                38px;
+
+        height:
+                38px;
     }
 
 
@@ -2378,7 +2145,11 @@ prefers-reduced-motion:
     }
 
 
-    .portfolio-landing__selected-grid {
+    .portfolio-landing__selected-grid,
+    .portfolio-landing__selected-grid--1 {
+        display:
+                grid;
+
         grid-template-columns:
             1fr;
 
@@ -2388,31 +2159,38 @@ prefers-reduced-motion:
 
 
     .portfolio-landing__selected-grid
+    .portfolio-landing__selected-card,
+    .portfolio-landing__selected-grid--1
     .portfolio-landing__selected-card {
         grid-column:
                 1 / -1;
-    }
 
+        width:
+                100%;
 
-    .portfolio-landing__selected-card {
+        max-width:
+                none;
+
         aspect-ratio:
-                1 / 1;
+                4 / 3;
     }
 
 
     .portfolio-landing__selected-title {
         font-size:
-                clamp(
-                        1.15rem,
-                        6vw,
-                        1.6rem
-                );
+                1.1rem;
     }
 
 
-    /* =====================================================
-       Contact mobile
-       ===================================================== */
+    .portfolio-landing__selected-more {
+        min-height:
+                3.25rem;
+
+        padding:
+                0
+                var(--space-4);
+    }
+
 
     .portfolio-landing__contact {
         padding-top:
@@ -2448,8 +2226,11 @@ prefers-reduced-motion:
 
 
     .portfolio-landing__contact-icon {
-        width: 44px;
-        height: 44px;
+        width:
+                44px;
+
+        height:
+                44px;
     }
 
 
@@ -2457,7 +2238,10 @@ prefers-reduced-motion:
         grid-template-columns:
             repeat(
                 2,
-                minmax(0, 1fr)
+                minmax(
+                        0,
+                        1fr
+                )
             );
     }
 }
@@ -2483,8 +2267,11 @@ prefers-reduced-motion:
 
 
     .portfolio-landing__hero-arrow {
-        width: 36px;
-        height: 36px;
+        width:
+                36px;
+
+        height:
+                36px;
     }
 
 
@@ -2519,19 +2306,19 @@ prefers-reduced-motion:
 
 
     .portfolio-landing__hero-dot {
-        width: 6px;
-        height: 6px;
+        width:
+                6px;
+
+        height:
+                6px;
     }
 
 
     .portfolio-landing__hero-dot--active {
-        width: 20px;
+        width:
+                20px;
     }
 
-
-    /* =====================================================
-       Contact small mobile
-       ===================================================== */
 
     .portfolio-landing__contact-direct {
         padding:
@@ -2554,5 +2341,67 @@ prefers-reduced-motion:
     .portfolio-landing__social-link {
         min-height:
                 48px;
+    }
+}
+
+
+/* =========================================================
+   Reduced motion
+   ========================================================= */
+
+@media (
+prefers-reduced-motion:
+        reduce
+) {
+
+    .portfolio-landing__hero-image {
+        transition:
+                opacity
+                150ms ease;
+
+        transform:
+                none;
+    }
+
+
+    .portfolio-landing__hero-image--active {
+        transform:
+                none;
+    }
+
+
+    .portfolio-landing__hero-arrow,
+    .portfolio-landing__hero-dot,
+    .portfolio-landing__selected-card,
+    .portfolio-landing__selected-image,
+    .portfolio-landing__selected-overlay,
+    .portfolio-landing__selected-content,
+    .portfolio-landing__selected-more,
+    .portfolio-landing__selected-more svg,
+    .portfolio-landing__social-link,
+    .portfolio-landing__contact-email {
+        transition:
+                none;
+    }
+
+
+    .portfolio-landing__selected-card:hover
+    .portfolio-landing__selected-image,
+    .portfolio-landing__selected-card:focus-visible
+    .portfolio-landing__selected-image {
+        transform:
+                none;
+    }
+
+
+    .portfolio-landing__selected-more:hover svg {
+        transform:
+                none;
+    }
+
+
+    .portfolio-landing__contact-spinner {
+        animation:
+                none;
     }
 }

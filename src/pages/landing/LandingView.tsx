@@ -1,18 +1,25 @@
 import {
+    ArrowRight,
     ChevronLeft,
     ChevronRight,
+    CircleAlert,
     Image,
-    Camera,
+    LoaderCircle,
     Mail,
-    Music2,
     Send,
-    X, ArrowRight,
+    Share2,
+    icons,
+    type LucideIcon,
 } from "lucide-react";
 
 import {
     useEffect,
     useState,
 } from "react";
+
+import {
+    useNavigate,
+} from "react-router-dom";
 
 import {
     H1,
@@ -46,8 +53,15 @@ import {
 } from "../../services/hero-photo/hero-photo.service.ts";
 
 import "./landing-view.css";
-import {useNavigate} from "react-router-dom";
+import {usePublicSocialLinks} from "../../hooks/social-links/usePublicSocialLinks.ts";
+import {usePublicContactSettings} from "../../hooks/contact-settings/usePublicContactSettings.ts";
 
+
+/*
+ * =========================================================
+ * Selected work
+ * =========================================================
+ */
 
 interface SelectedWorkImage {
     id: number;
@@ -106,8 +120,15 @@ const SELECTED_WORK_LIMIT =
     6;
 
 
+/*
+ * =========================================================
+ * Selected work image
+ * =========================================================
+ */
+
 function getSelectedWorkImageUrl(
-    imageUrl: string,
+    imageUrl:
+    string,
 ): string {
     if (
         imageUrl.startsWith(
@@ -135,6 +156,43 @@ function getSelectedWorkImageUrl(
 
 /*
  * =========================================================
+ * Social icon
+ * =========================================================
+ *
+ * lucide_icon viene directamente
+ * de la base de datos.
+ *
+ * Ejemplos:
+ *
+ * Instagram
+ * Youtube
+ * Linkedin
+ * Twitch
+ * Github
+ *
+ * Si el nombre no existe en Lucide,
+ * mostramos Share2 como fallback.
+ */
+
+function getSocialIcon(
+    iconName:
+    string,
+): LucideIcon {
+    const icon =
+        icons[
+            iconName as keyof typeof icons
+            ];
+
+
+    return (
+        icon ??
+        Share2
+    );
+}
+
+
+/*
+ * =========================================================
  * Hero
  * =========================================================
  */
@@ -145,31 +203,57 @@ const HERO_INTERVAL =
 
 /*
  * =========================================================
- * Contact
+ * Component
  * =========================================================
- *
- * Cambia estos valores por los tuyos.
  */
 
-const CONTACT_EMAIL =
-    "hello@example.com";
-
-
-const INSTAGRAM_URL =
-    "https://www.instagram.com/";
-
-
-const X_URL =
-    "https://x.com/";
-
-
-const TIKTOK_URL =
-    "https://www.tiktok.com/";
-
-
 export function LandingView() {
+    const navigate =
+        useNavigate();
 
-    const navigate = useNavigate();
+
+    /*
+     * =====================================================
+     * Contact settings
+     * =====================================================
+     */
+
+    const {
+        settings:
+            contactSettings,
+
+        loading:
+            contactSettingsLoading,
+
+        error:
+            contactSettingsError,
+    } =
+        usePublicContactSettings();
+
+
+    /*
+     * =====================================================
+     * Social links
+     * =====================================================
+     */
+
+    const {
+        socialLinks,
+
+        loading:
+            socialLinksLoading,
+
+        error:
+            socialLinksError,
+    } =
+        usePublicSocialLinks();
+
+
+    /*
+     * =====================================================
+     * Hero
+     * =====================================================
+     */
 
     const {
         photos:
@@ -203,9 +287,9 @@ export function LandingView() {
 
 
     /*
-     * =========================================================
+     * =====================================================
      * Selected Work
-     * =========================================================
+     * =====================================================
      */
 
     const [
@@ -240,22 +324,10 @@ export function LandingView() {
         );
 
 
-    const [
-        activeSelectedWorkId,
-        setActiveSelectedWorkId,
-    ] =
-        useState<
-            number |
-            null
-        >(
-            null,
-        );
-
-
     /*
-     * =========================================================
-     * Load Selected Work
-     * =========================================================
+     * =====================================================
+     * Load selected work
+     * =====================================================
      */
 
     useEffect(
@@ -352,7 +424,9 @@ export function LandingView() {
 
 
     /*
-     * Siempre obtenemos un índice válido.
+     * =====================================================
+     * Current hero
+     * =====================================================
      */
 
     const activeHeroIndex =
@@ -370,9 +444,9 @@ export function LandingView() {
 
 
     /*
-     * =========================================================
+     * =====================================================
      * Automatic carousel
-     * =========================================================
+     * =====================================================
      */
 
     useEffect(
@@ -411,7 +485,6 @@ export function LandingView() {
                 );
             };
         },
-
         [
             heroPhotos.length,
             heroPaused,
@@ -420,9 +493,9 @@ export function LandingView() {
 
 
     /*
-     * =========================================================
-     * Carousel controls
-     * =========================================================
+     * =====================================================
+     * Hero controls
+     * =====================================================
      */
 
     function showPreviousHeroPhoto() {
@@ -471,7 +544,8 @@ export function LandingView() {
 
 
     function showHeroPhoto(
-        index: number,
+        index:
+        number,
     ) {
         setHeroPhotoIndex(
             index,
@@ -480,30 +554,9 @@ export function LandingView() {
 
 
     /*
-     * =========================================================
-     * Selected Work interaction
-     * =========================================================
-     */
-
-    function handleSelectedWorkClick(
-        eventId: number,
-    ) {
-        setActiveSelectedWorkId(
-            (
-                current,
-            ) =>
-                current ===
-                eventId
-                    ? null
-                    : eventId,
-        );
-    }
-
-
-    /*
-     * =========================================================
+     * =====================================================
      * Contact
-     * =========================================================
+     * =====================================================
      */
 
     function handleContactSubmit(
@@ -514,20 +567,34 @@ export function LandingView() {
             "Contact form submitted:",
             values,
         );
-
-
-        /*
-         * Aquí posteriormente puedes
-         * llamar al endpoint del backend
-         * para enviar el mensaje.
-         */
     }
 
 
     /*
-     * =========================================================
+     * =====================================================
+     * Derived contact
+     * =====================================================
+     */
+
+    const contactEmail =
+        contactSettings?.email?.trim() ??
+        "";
+
+
+    const hasContactEmail =
+        contactEmail.length >
+        0;
+
+
+    const contactDataLoading =
+        contactSettingsLoading ||
+        socialLinksLoading;
+
+
+    /*
+     * =====================================================
      * Render
-     * =========================================================
+     * =====================================================
      */
 
     return (
@@ -626,10 +693,6 @@ export function LandingView() {
                     }
                 >
 
-                    {/* =============================================
-                        Loading
-                    ============================================= */}
-
                     {heroPhotosLoading && (
                         <div className="portfolio-landing__hero-state">
 
@@ -652,10 +715,6 @@ export function LandingView() {
                     )}
 
 
-                    {/* =============================================
-                        Error / empty
-                    ============================================= */}
-
                     {!heroPhotosLoading &&
                         (
                             heroPhotosError ||
@@ -676,17 +735,12 @@ export function LandingView() {
 
 
                                 <span>
-                                    No hay fotografías
-                                    disponibles.
+                                    No hay fotografías disponibles.
                                 </span>
 
                             </div>
                         )}
 
-
-                    {/* =============================================
-                        Slides
-                    ============================================= */}
 
                     {!heroPhotosLoading &&
                         heroPhotos.length >
@@ -740,10 +794,6 @@ export function LandingView() {
                         )}
 
 
-                    {/* =============================================
-                        Overlay
-                    ============================================= */}
-
                     {currentHeroPhoto && (
                         <div
                             className="portfolio-landing__hero-overlay"
@@ -751,10 +801,6 @@ export function LandingView() {
                         />
                     )}
 
-
-                    {/* =============================================
-                        Arrows
-                    ============================================= */}
 
                     {heroPhotos.length >
                         1 && (
@@ -794,10 +840,6 @@ export function LandingView() {
                             </div>
                         )}
 
-
-                    {/* =============================================
-                        Dots
-                    ============================================= */}
 
                     {heroPhotos.length >
                         1 && (
@@ -852,10 +894,6 @@ export function LandingView() {
                             </div>
                         )}
 
-
-                    {/* =============================================
-                        Counter
-                    ============================================= */}
 
                     {currentHeroPhoto && (
                         <div className="portfolio-landing__hero-badge">
@@ -991,10 +1029,6 @@ export function LandingView() {
                 )}
 
 
-                {/* =============================================
-                    Error
-                ============================================= */}
-
                 {!selectedWorkLoading &&
                     selectedWorkError && (
                         <div
@@ -1021,10 +1055,6 @@ export function LandingView() {
                     )}
 
 
-                {/* =============================================
-                    Empty
-                ============================================= */}
-
                 {!selectedWorkLoading &&
                     !selectedWorkError &&
                     selectedWork.length ===
@@ -1043,17 +1073,12 @@ export function LandingView() {
 
 
                             <span>
-                                Todavía no hay sesiones
-                                seleccionadas.
+                                Todavía no hay sesiones seleccionadas.
                             </span>
 
                         </div>
                     )}
 
-
-                {/* =============================================
-                    Sessions
-                ============================================= */}
 
                 {!selectedWorkLoading &&
                     !selectedWorkError &&
@@ -1087,46 +1112,25 @@ export function LandingView() {
                                     }
 
 
-                                    const isActive =
-                                        activeSelectedWorkId ===
-                                        event.id;
-
-
                                     return (
                                         <button
                                             key={
                                                 event.id
                                             }
                                             type="button"
-                                            className={[
-                                                "portfolio-landing__selected-card",
-
-                                                isActive
-                                                    ? "portfolio-landing__selected-card--active"
-                                                    : "",
-                                            ]
-                                                .filter(
-                                                    Boolean,
-                                                )
-                                                .join(
-                                                    " ",
-                                                )}
-                                            aria-pressed={
-                                                isActive
-                                            }
+                                            className="portfolio-landing__selected-card"
                                             aria-label={
-                                                `Sesión ${event.title_esp}`
+                                                `Abrir sesión ${event.title_esp}`
                                             }
                                             onClick={() =>
-                                                handleSelectedWorkClick(
-                                                    event.id,
+                                                navigate(
+                                                    `/event/${event.id}`,
                                                 )
                                             }
                                         >
 
                                             <img
                                                 className="portfolio-landing__selected-image"
-                                                onClick={() => {navigate(`/event/${event.id}`)}}
                                                 src={
                                                     getSelectedWorkImageUrl(
                                                         frontPage.secure_url,
@@ -1168,6 +1172,7 @@ export function LandingView() {
                                 },
                             )}
 
+
                             <button
                                 type="button"
                                 className="portfolio-landing__selected-more"
@@ -1177,15 +1182,18 @@ export function LandingView() {
                                     )
                                 }
                             >
-    <span>
-        Ver todas las sesiones
-    </span>
+
+                                <span>
+                                    Ver todas las sesiones
+                                </span>
+
 
                                 <ArrowRight
                                     size={19}
                                     strokeWidth={2}
                                     aria-hidden="true"
                                 />
+
                             </button>
 
                         </div>
@@ -1202,10 +1210,6 @@ export function LandingView() {
                 id="contact"
                 className="portfolio-landing__contact"
             >
-
-                {/* =============================================
-                    Heading
-                ============================================= */}
 
                 <div className="portfolio-landing__contact-header">
 
@@ -1228,10 +1232,6 @@ export function LandingView() {
 
                 </div>
 
-
-                {/* =============================================
-                    Form + direct contact
-                ============================================= */}
 
                 <div className="portfolio-landing__contact-grid">
 
@@ -1294,158 +1294,243 @@ export function LandingView() {
 
 
                         {/* =====================================
-                            Email
+                            Loading
                         ===================================== */}
 
-                        <a
-                            href={
-                                `mailto:${CONTACT_EMAIL}`
-                            }
-                            className="portfolio-landing__contact-email"
-                        >
+                        {contactDataLoading && (
+                            <div className="portfolio-landing__contact-state">
 
-                            <span className="portfolio-landing__contact-email-icon">
-
-                                <Mail
-                                    size={22}
-                                    strokeWidth={1.8}
+                                <LoaderCircle
+                                    size={20}
+                                    className="portfolio-landing__contact-spinner"
                                     aria-hidden="true"
                                 />
 
-                            </span>
-
-
-                            <span className="portfolio-landing__contact-email-content">
 
                                 <span>
-                                    Correo electrónico
+                                    Cargando datos de contacto...
                                 </span>
 
+                            </div>
+                        )}
 
-                                <strong>
-                                    {
-                                        CONTACT_EMAIL
+
+                        {/* =====================================
+                            Email
+                        ===================================== */}
+
+                        {!contactSettingsLoading &&
+                            hasContactEmail && (
+                                <a
+                                    href={
+                                        `mailto:${contactEmail}`
                                     }
-                                </strong>
+                                    className="portfolio-landing__contact-email"
+                                >
 
-                            </span>
+                                    <span className="portfolio-landing__contact-email-icon">
 
-                        </a>
+                                        <Mail
+                                            size={22}
+                                            strokeWidth={1.8}
+                                            aria-hidden="true"
+                                        />
+
+                                    </span>
+
+
+                                    <span className="portfolio-landing__contact-email-content">
+
+                                        <span>
+                                            Correo electrónico
+                                        </span>
+
+
+                                        <strong>
+                                            {
+                                                contactEmail
+                                            }
+                                        </strong>
+
+                                    </span>
+
+                                </a>
+                            )}
+
+
+                        {/* =====================================
+                            Contact error
+                        ===================================== */}
+
+                        {!contactSettingsLoading &&
+                            contactSettingsError && (
+                                <div
+                                    className="portfolio-landing__contact-data-error"
+                                    role="alert"
+                                >
+
+                                    <CircleAlert
+                                        size={18}
+                                        aria-hidden="true"
+                                    />
+
+
+                                    <span>
+                                        No se ha podido cargar
+                                        el correo de contacto.
+                                    </span>
+
+                                </div>
+                            )}
 
 
                         {/* =====================================
                             Social
                         ===================================== */}
 
-                        <div className="portfolio-landing__social">
+                        {!socialLinksLoading &&
+                            socialLinks.length >
+                            0 && (
+                                <div className="portfolio-landing__social">
 
-                            <span className="portfolio-landing__social-label">
-                                También en redes
-                            </span>
+                                    <span className="portfolio-landing__social-label">
+                                        También en redes
+                                    </span>
 
 
-                            <div className="portfolio-landing__social-links">
+                                    <div className="portfolio-landing__social-links">
 
-                                <a
-                                    href={
-                                        INSTAGRAM_URL
-                                    }
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="portfolio-landing__social-link"
-                                    aria-label="Instagram"
-                                    title="Instagram"
-                                >
+                                        {socialLinks.map(
+                                            (
+                                                socialLink,
+                                            ) => {
+                                                const SocialIcon =
+                                                    getSocialIcon(
+                                                        socialLink.lucide_icon,
+                                                    );
 
-                                    <Camera
-                                        size={20}
-                                        strokeWidth={1.9}
+
+                                                return (
+                                                    <a
+                                                        key={
+                                                            socialLink.id
+                                                        }
+                                                        href={
+                                                            socialLink.url
+                                                        }
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="portfolio-landing__social-link"
+                                                        aria-label={
+                                                            socialLink.name
+                                                        }
+                                                        title={
+                                                            socialLink.name
+                                                        }
+                                                    >
+
+                                                        <SocialIcon
+                                                            size={20}
+                                                            strokeWidth={1.9}
+                                                            aria-hidden="true"
+                                                        />
+
+
+                                                        <span>
+                                                            {
+                                                                socialLink.name
+                                                            }
+                                                        </span>
+
+                                                    </a>
+                                                );
+                                            },
+                                        )}
+
+
+                                        {/* =================================
+                                            Email dentro de redes
+                                        ================================= */}
+
+                                        {hasContactEmail && (
+                                            <a
+                                                href={
+                                                    `mailto:${contactEmail}`
+                                                }
+                                                className="portfolio-landing__social-link"
+                                                aria-label="Correo electrónico"
+                                                title="Correo electrónico"
+                                            >
+
+                                                <Mail
+                                                    size={20}
+                                                    strokeWidth={1.9}
+                                                    aria-hidden="true"
+                                                />
+
+
+                                                <span>
+                                                    Email
+                                                </span>
+
+                                            </a>
+                                        )}
+
+                                    </div>
+
+                                </div>
+                            )}
+
+
+                        {/* =====================================
+                            No social links
+                        ===================================== */}
+
+                        {!socialLinksLoading &&
+                            !socialLinksError &&
+                            socialLinks.length ===
+                            0 && (
+                                <div className="portfolio-landing__social-empty">
+
+                                    <Share2
+                                        size={18}
                                         aria-hidden="true"
                                     />
 
 
                                     <span>
-                                        Instagram
+                                        No hay redes sociales
+                                        configuradas actualmente.
                                     </span>
 
-                                </a>
+                                </div>
+                            )}
 
 
-                                <a
-                                    href={
-                                        X_URL
-                                    }
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="portfolio-landing__social-link"
-                                    aria-label="X"
-                                    title="X"
+                        {/* =====================================
+                            Social error
+                        ===================================== */}
+
+                        {!socialLinksLoading &&
+                            socialLinksError && (
+                                <div
+                                    className="portfolio-landing__contact-data-error"
+                                    role="alert"
                                 >
 
-                                    <X
-                                        size={20}
-                                        strokeWidth={1.9}
+                                    <CircleAlert
+                                        size={18}
                                         aria-hidden="true"
                                     />
 
 
                                     <span>
-                                        X
+                                        No se han podido cargar
+                                        las redes sociales.
                                     </span>
 
-                                </a>
-
-
-                                <a
-                                    href={
-                                        TIKTOK_URL
-                                    }
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="portfolio-landing__social-link"
-                                    aria-label="TikTok"
-                                    title="TikTok"
-                                >
-
-                                    <Music2
-                                        size={20}
-                                        strokeWidth={1.9}
-                                        aria-hidden="true"
-                                    />
-
-
-                                    <span>
-                                        TikTok
-                                    </span>
-
-                                </a>
-
-
-                                <a
-                                    href={
-                                        `mailto:${CONTACT_EMAIL}`
-                                    }
-                                    className="portfolio-landing__social-link"
-                                    aria-label="Correo electrónico"
-                                    title="Correo electrónico"
-                                >
-
-                                    <Mail
-                                        size={20}
-                                        strokeWidth={1.9}
-                                        aria-hidden="true"
-                                    />
-
-
-                                    <span>
-                                        Email
-                                    </span>
-
-                                </a>
-
-                            </div>
-
-                        </div>
+                                </div>
+                            )}
 
                     </aside>
 
