@@ -69,12 +69,6 @@ export function CreateEvent() {
         useNavigate();
 
 
-    /*
-     * =========================================================
-     * Create event
-     * =========================================================
-     */
-
     const {
         createEvent,
 
@@ -89,12 +83,6 @@ export function CreateEvent() {
         useCreateEvent();
 
 
-    /*
-     * =========================================================
-     * Front page
-     * =========================================================
-     */
-
     const {
         applyFrontPage,
 
@@ -104,12 +92,6 @@ export function CreateEvent() {
     } =
         useEventFrontPage();
 
-
-    /*
-     * =========================================================
-     * Images
-     * =========================================================
-     */
 
     const [
         uploadingImages,
@@ -129,23 +111,11 @@ export function CreateEvent() {
         );
 
 
-    /*
-     * =========================================================
-     * Loading
-     * =========================================================
-     */
-
     const loading =
         creatingEvent ||
         uploadingImages ||
         savingFrontPage;
 
-
-    /*
-     * =========================================================
-     * Submit
-     * =========================================================
-     */
 
     const handleSubmit = async (
         values:
@@ -167,9 +137,13 @@ export function CreateEvent() {
 
         try {
             /*
-             * =================================================
-             * 1. Crear evento
-             * =================================================
+             * values contiene:
+             *
+             * {
+             *   ...
+             *   is_selected: true,
+             *   category_ids: [1, 4]
+             * }
              */
 
             const createdEvent =
@@ -177,18 +151,6 @@ export function CreateEvent() {
                     values,
                 );
 
-
-            /*
-             * =================================================
-             * 2. Subir fotografías
-             * =================================================
-             *
-             * IMPORTANTE:
-             *
-             * uploadEventImagesRequest debe devolver
-             * IEventImage[] respetando el mismo orden
-             * que File[].
-             */
 
             let uploadedImages:
                 IEventImage[] =
@@ -217,22 +179,6 @@ export function CreateEvent() {
             }
 
 
-            /*
-             * =================================================
-             * 3. Guardar portada
-             * =================================================
-             *
-             * En CreateEvent la portada será normalmente:
-             *
-             * {
-             *   type: "new",
-             *   fileIndex: 0
-             * }
-             *
-             * applyFrontPage transforma ese fileIndex
-             * en el ID real de event_images.
-             */
-
             if (
                 frontPage !==
                 null
@@ -248,12 +194,6 @@ export function CreateEvent() {
                 });
             }
 
-
-            /*
-             * =================================================
-             * 4. Volver al listado
-             * =================================================
-             */
 
             navigate(
                 "/admin/events",
@@ -271,7 +211,7 @@ export function CreateEvent() {
                 requestError instanceof
                 Error
                     ? requestError.message
-                    : "No se ha podido crear el evento, subir sus fotografías o guardar la portada.",
+                    : "No se ha podido crear el evento.",
             );
         } finally {
             setUploadingImages(
@@ -281,12 +221,6 @@ export function CreateEvent() {
     };
 
 
-    /*
-     * =========================================================
-     * Error
-     * =========================================================
-     */
-
     const serverError =
         getErrorMessage(
             createError,
@@ -294,12 +228,6 @@ export function CreateEvent() {
         uploadError ??
         frontPageError;
 
-
-    /*
-     * =========================================================
-     * Render
-     * =========================================================
-     */
 
     return (
         <main className="eventFormPage">
@@ -322,7 +250,7 @@ export function CreateEvent() {
 
                         <p className="eventFormPage__description">
                             Crea un nuevo reportaje fotográfico
-                            indicando sus títulos, descripciones,
+                            indicando sus títulos, categorías,
                             fecha, ubicación, fotografías y
                             portada.
                         </p>

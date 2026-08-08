@@ -43,8 +43,8 @@ import type {
 } from "../../services/event-image/IEventImage.interfaces.ts";
 
 import "./event-form-page.css";
-import type {EventFrontPageSelection} from "../../services/events/IEventFrontPage.interfaces.ts";
 import {useEventFrontPage} from "../../hooks/front-page/useEventFrontPage.ts";
+import type {EventFrontPageSelection} from "../../services/events/IEventFrontPage.interfaces.ts";
 
 
 function getErrorMessage(
@@ -136,7 +136,7 @@ export function EditEvent() {
 
     /*
      * =========================================================
-     * Update event
+     * Update
      * =========================================================
      */
 
@@ -194,12 +194,6 @@ export function EditEvent() {
             null,
         );
 
-
-    /*
-     * =========================================================
-     * Loading
-     * =========================================================
-     */
 
     const loading =
         updating ||
@@ -261,13 +255,10 @@ export function EditEvent() {
 
         try {
             /*
-             * =================================================
-             * 1. Actualizar evento
-             * =================================================
+             * values incluye category_ids.
              *
-             * Aquí ya viaja también:
-             *
-             * is_selected
+             * El backend sustituirá las categorías
+             * actuales por las seleccionadas.
              */
 
             await updateEvent(
@@ -275,12 +266,6 @@ export function EditEvent() {
                 values,
             );
 
-
-            /*
-             * =================================================
-             * 2. Subir nuevas fotografías
-             * =================================================
-             */
 
             let uploadedImages:
                 IEventImage[] =
@@ -309,20 +294,6 @@ export function EditEvent() {
             }
 
 
-            /*
-             * =================================================
-             * 3. Guardar portada
-             * =================================================
-             *
-             * Puede ser:
-             *
-             * existing -> ya tiene imageId
-             *
-             * new -> usamos uploadedImages[fileIndex]
-             *
-             * null -> quitar portada
-             */
-
             await applyFrontPage({
                 eventId,
 
@@ -332,12 +303,6 @@ export function EditEvent() {
                 uploadedImages,
             });
 
-
-            /*
-             * =================================================
-             * 4. Volver al listado
-             * =================================================
-             */
 
             navigate(
                 "/admin/events",
@@ -367,7 +332,7 @@ export function EditEvent() {
 
     /*
      * =========================================================
-     * Loading event
+     * Loading
      * =========================================================
      */
 
@@ -390,12 +355,10 @@ export function EditEvent() {
                             )}
                             aria-hidden="true"
                         >
-
                             <LoaderCircle
                                 size={24}
                                 strokeWidth={2}
                             />
-
                         </span>
 
 
@@ -420,7 +383,7 @@ export function EditEvent() {
 
     /*
      * =========================================================
-     * Error loading event
+     * Error
      * =========================================================
      */
 
@@ -439,12 +402,10 @@ export function EditEvent() {
                             className="eventFormPage__stateIcon"
                             aria-hidden="true"
                         >
-
                             <CircleAlert
                                 size={24}
                                 strokeWidth={2}
                             />
-
                         </span>
 
 
@@ -490,12 +451,6 @@ export function EditEvent() {
         );
     }
 
-
-    /*
-     * =========================================================
-     * Server errors
-     * =========================================================
-     */
 
     const serverError =
         getErrorMessage(
@@ -549,12 +504,10 @@ export function EditEvent() {
                         className="eventFormPage__headerIcon"
                         aria-hidden="true"
                     >
-
                         <Pencil
                             size={23}
                             strokeWidth={1.9}
                         />
-
                     </span>
 
                 </header>
@@ -589,6 +542,19 @@ export function EditEvent() {
 
                         is_selected:
                         event.is_selected,
+
+                        /*
+                         * AQUÍ recuperamos las
+                         * categorías actuales.
+                         */
+                        category_ids:
+                            event.categories?.map(
+                                (
+                                    category,
+                                ) =>
+                                    category.id,
+                            ) ??
+                            [],
                     }}
                     existingImages={
                         images

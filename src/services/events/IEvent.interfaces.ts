@@ -1,4 +1,5 @@
 import type {IEventImage} from "../event-image/event-images.service.ts";
+import type {ICategory} from "../category/ICategory.interfaces.ts";
 
 export interface IEvent {
     id: number;
@@ -21,6 +22,9 @@ export interface IEvent {
     front_page:
         IEventImage |
         null;
+
+    categories:
+        ICategory[];
 }
 
 export interface ICreateEventRequest {

@@ -1,13 +1,28 @@
 import {
     ArrowLeft,
+    Bike,
+    Building2,
     CalendarPlus,
+    Camera,
+    Car,
+    Check,
     CheckCircle2,
     CircleAlert,
+    Flag,
     ImagePlus,
     LoaderCircle,
+    Mountain,
+    Music,
+    Plane,
     Save,
     Star,
+    Tag,
+    TreePine,
+    Trophy,
+    UserRound,
+    Waves,
     X,
+    type LucideIcon,
 } from "lucide-react";
 
 import {
@@ -28,22 +43,10 @@ import {
     DateSelector,
 } from "../../../components/DateSelector/DateSelector.tsx";
 
-import type {
-    IEventImage,
-} from "../../../services/event-image/IEventImage.interfaces.ts";
-
-import type {
-    EventFrontPageSelection,
-} from "../../../services/event/IEventFrontPage.interfaces.ts";
-
 import "./event-form.css";
-
-
-/*
- * =========================================================
- * Form values
- * =========================================================
- */
+import type {EventFrontPageSelection} from "../../../services/events/IEventFrontPage.interfaces.ts";
+import type {IEventImage} from "../../../services/event-image/event-images.service.ts";
+import {usePortfolioCategories} from "../../../hooks/usePortfolioCategories.ts";
 
 export interface EventFormValues {
     title_esp: string;
@@ -59,12 +62,75 @@ export interface EventFormValues {
     location: string;
 
     is_selected: boolean;
+
+    /*
+     * IDs de categorías que se enviarán al backend.
+     */
+    category_ids: number[];
 }
 
 
 /*
  * =========================================================
- * Internal front page state
+ * Category icons
+ * =========================================================
+ */
+
+const CATEGORY_ICONS:
+    Record<string, LucideIcon> = {
+    mountain: Mountain,
+
+    car: Car,
+
+    bike: Bike,
+
+    trophy: Trophy,
+
+    music: Music,
+
+    camera: Camera,
+
+    userround: UserRound,
+
+    treepine: TreePine,
+
+    waves: Waves,
+
+    plane: Plane,
+
+    building2: Building2,
+
+    flag: Flag,
+
+    tag: Tag,
+};
+
+
+function getCategoryIcon(
+    iconName: string,
+): LucideIcon {
+    const normalized =
+        iconName
+            .trim()
+            .replace(
+                /[\s_-]/g,
+                "",
+            )
+            .toLowerCase();
+
+
+    return (
+        CATEGORY_ICONS[
+            normalized
+            ] ??
+        Tag
+    );
+}
+
+
+/*
+ * =========================================================
+ * Internal front page
  * =========================================================
  */
 
@@ -108,12 +174,6 @@ interface EventFormProps {
 
     existingImagesError?:
         boolean;
-
-    /*
-     * event.front_page?.id
-     *
-     * Solo tiene sentido en edición.
-     */
 
     initialFrontPageId?:
         number |
@@ -199,6 +259,9 @@ const EMPTY_VALUES:
 
     is_selected:
         true,
+
+    category_ids:
+        [],
 };
 
 
@@ -323,6 +386,19 @@ export function EventForm({
 
                               onCancel,
                           }: EventFormProps) {
+
+    const {
+        categories,
+
+        loading:
+            categoriesLoading,
+
+        error:
+            categoriesError,
+    } =
+        usePortfolioCategories();
+
+
     /*
      * =====================================================
      * Form values
@@ -403,9 +479,10 @@ export function EventForm({
 
     const handleChange = (
         field:
-        keyof Omit<
-            EventFormValues,
-            "is_selected"
+        Exclude<
+            keyof EventFormValues,
+            "is_selected" |
+            "category_ids"
         >,
 
         value:
@@ -438,7 +515,55 @@ export function EventForm({
 
     /*
      * =====================================================
-     * Selected work
+     * Categories
+     * =====================================================
+     */
+
+    function toggleCategory(
+        categoryId: number,
+    ) {
+        if (
+            loading
+        ) {
+            return;
+        }
+
+
+        setValues(
+            (
+                current,
+            ) => {
+                const alreadySelected =
+                    current.category_ids.includes(
+                        categoryId,
+                    );
+
+
+                return {
+                    ...current,
+
+                    category_ids:
+                        alreadySelected
+                            ? current.category_ids.filter(
+                                (
+                                    id,
+                                ) =>
+                                    id !==
+                                    categoryId,
+                            )
+                            : [
+                                ...current.category_ids,
+                                categoryId,
+                            ],
+                };
+            },
+        );
+    }
+
+
+    /*
+     * =====================================================
+     * Selected Work
      * =====================================================
      */
 
@@ -570,7 +695,7 @@ export function EventForm({
 
     /*
      * =====================================================
-     * Remove new image
+     * Remove image
      * =====================================================
      */
 
@@ -600,11 +725,6 @@ export function EventForm({
         );
 
 
-        /*
-         * Si era la portada,
-         * quitamos la selección.
-         */
-
         setFrontPage(
             (
                 current,
@@ -627,7 +747,7 @@ export function EventForm({
 
     /*
      * =====================================================
-     * Clear new images
+     * Clear images
      * =====================================================
      */
 
@@ -657,7 +777,7 @@ export function EventForm({
 
     /*
      * =====================================================
-     * Select existing cover
+     * Existing cover
      * =====================================================
      */
 
@@ -681,7 +801,7 @@ export function EventForm({
 
     /*
      * =====================================================
-     * Select new cover
+     * New cover
      * =====================================================
      */
 
@@ -771,10 +891,6 @@ export function EventForm({
             );
 
 
-            /*
-             * Un Selected Work necesita portada.
-             */
-
             if (
                 values.is_selected &&
                 frontPage ===
@@ -818,12 +934,6 @@ export function EventForm({
             return;
         }
 
-
-        /*
-         * Convertimos el estado interno
-         * de la portada en algo que pueda
-         * utilizar el padre.
-         */
 
         let frontPageSelection:
             EventFrontPageSelection =
@@ -903,6 +1013,13 @@ export function EventForm({
 
                 is_selected:
                 values.is_selected,
+
+                /*
+                 * ESTO es lo que acabará
+                 * llegando al backend.
+                 */
+                category_ids:
+                values.category_ids,
             },
 
             selectedImages,
@@ -921,12 +1038,6 @@ export function EventForm({
         selectedImages.length >
         0;
 
-
-    /*
-     * =====================================================
-     * Render
-     * =====================================================
-     */
 
     return (
         <form
@@ -950,7 +1061,6 @@ export function EventForm({
                             Información principal
                         </h2>
 
-
                         <p>
                             Define los títulos con los que
                             se mostrará el evento en ambos
@@ -966,7 +1076,7 @@ export function EventForm({
                             id="title_esp"
                             name="title_esp"
                             label="Título en español"
-                            placeholder="Ej. Boda de María y Carlos"
+                            placeholder="Ej. Rally de Madrid"
                             value={
                                 values.title_esp
                             }
@@ -994,7 +1104,7 @@ export function EventForm({
                             id="title_eng"
                             name="title_eng"
                             label="Título en inglés"
-                            placeholder="Ej. Maria & Carlos Wedding"
+                            placeholder="Ej. Madrid Rally"
                             value={
                                 values.title_eng
                             }
@@ -1034,7 +1144,6 @@ export function EventForm({
                             Descripción
                         </h2>
 
-
                         <p>
                             Añade una descripción del
                             reportaje en español e inglés.
@@ -1050,7 +1159,6 @@ export function EventForm({
                             <label htmlFor="description_esp">
                                 Descripción en español
                             </label>
-
 
                             <textarea
                                 id="description_esp"
@@ -1078,7 +1186,6 @@ export function EventForm({
                                 }
                             />
 
-
                             {errors.description_esp && (
                                 <span
                                     className="eventForm__fieldError"
@@ -1098,7 +1205,6 @@ export function EventForm({
                             <label htmlFor="description_eng">
                                 Descripción en inglés
                             </label>
-
 
                             <textarea
                                 id="description_eng"
@@ -1125,7 +1231,6 @@ export function EventForm({
                                         )
                                 }
                             />
-
 
                             {errors.description_eng && (
                                 <span
@@ -1156,7 +1261,6 @@ export function EventForm({
                         <h2>
                             Fecha y ubicación
                         </h2>
-
 
                         <p>
                             Indica cuándo y dónde se realizó
@@ -1227,7 +1331,218 @@ export function EventForm({
 
 
                 {/* =================================================
-                    Selected Work
+                    Categorías
+                ================================================= */}
+
+                <section className="eventForm__section">
+
+                    <div className="eventForm__sectionHeading">
+
+                        <h2>
+                            Categorías
+                        </h2>
+
+                        <p>
+                            Selecciona todas las categorías
+                            relacionadas con esta sesión.
+                            Después podrán utilizarse para
+                            filtrar el portfolio público.
+                        </p>
+
+                    </div>
+
+
+                    {categoriesLoading && (
+                        <div className="eventForm__categoriesState">
+
+                            <LoaderCircle
+                                size={18}
+                                className="eventForm__imageSpinner"
+                                aria-hidden="true"
+                            />
+
+                            <span>
+                                Cargando categorías...
+                            </span>
+
+                        </div>
+                    )}
+
+
+                    {!categoriesLoading &&
+                        categoriesError && (
+                            <div
+                                className="eventForm__categoriesState eventForm__categoriesState--error"
+                                role="alert"
+                            >
+
+                                <CircleAlert
+                                    size={18}
+                                    aria-hidden="true"
+                                />
+
+                                <span>
+                                    No se han podido cargar
+                                    las categorías.
+                                </span>
+
+                            </div>
+                        )}
+
+
+                    {!categoriesLoading &&
+                        !categoriesError &&
+                        categories.length ===
+                        0 && (
+                            <div className="eventForm__categoriesState">
+
+                                <Tag
+                                    size={18}
+                                    aria-hidden="true"
+                                />
+
+                                <span>
+                                    Todavía no hay categorías.
+                                </span>
+
+                            </div>
+                        )}
+
+
+                    {!categoriesLoading &&
+                        !categoriesError &&
+                        categories.length >
+                        0 && (
+                            <>
+                                <div className="eventForm__categories">
+
+                                    {categories.map(
+                                        (
+                                            category,
+                                        ) => {
+                                            const selected =
+                                                values.category_ids.includes(
+                                                    category.id,
+                                                );
+
+
+                                            const CategoryIcon =
+                                                getCategoryIcon(
+                                                    category.lucide_icon,
+                                                );
+
+
+                                            return (
+                                                <button
+                                                    key={
+                                                        category.id
+                                                    }
+                                                    type="button"
+                                                    className={[
+                                                        "eventForm__category",
+
+                                                        selected
+                                                            ? "eventForm__category--selected"
+                                                            : "",
+                                                    ]
+                                                        .filter(
+                                                            Boolean,
+                                                        )
+                                                        .join(
+                                                            " ",
+                                                        )}
+                                                    aria-pressed={
+                                                        selected
+                                                    }
+                                                    disabled={
+                                                        loading
+                                                    }
+                                                    onClick={() =>
+                                                        toggleCategory(
+                                                            category.id,
+                                                        )
+                                                    }
+                                                >
+
+                                                    <span className="eventForm__categoryIcon">
+
+                                                        <CategoryIcon
+                                                            size={19}
+                                                            strokeWidth={1.9}
+                                                            aria-hidden="true"
+                                                        />
+
+                                                    </span>
+
+
+                                                    <span className="eventForm__categoryContent">
+
+                                                        <strong>
+                                                            {
+                                                                category.name_esp
+                                                            }
+                                                        </strong>
+
+                                                        <span>
+                                                            {
+                                                                category.name_eng
+                                                            }
+                                                        </span>
+
+                                                    </span>
+
+
+                                                    {selected && (
+                                                        <span className="eventForm__categoryCheck">
+
+                                                            <Check
+                                                                size={15}
+                                                                strokeWidth={2.5}
+                                                                aria-hidden="true"
+                                                            />
+
+                                                        </span>
+                                                    )}
+
+                                                </button>
+                                            );
+                                        },
+                                    )}
+
+                                </div>
+
+
+                                <div className="eventForm__categoriesSummary">
+
+                                    {values.category_ids.length ===
+                                    0
+                                        ? (
+                                            <span>
+                                                No hay categorías seleccionadas.
+                                            </span>
+                                        )
+                                        : (
+                                            <span>
+                                                {
+                                                    values.category_ids.length
+                                                }
+                                                {" "}
+                                                {values.category_ids.length ===
+                                                1
+                                                    ? "categoría seleccionada"
+                                                    : "categorías seleccionadas"}
+                                            </span>
+                                        )}
+
+                                </div>
+                            </>
+                        )}
+
+                </section>
+
+
+                {/* =================================================
+                    Portfolio
                 ================================================= */}
 
                 <section className="eventForm__section">
@@ -1237,7 +1552,6 @@ export function EventForm({
                         <h2>
                             Portfolio
                         </h2>
-
 
                         <p>
                             Decide si este evento debe
@@ -1255,7 +1569,6 @@ export function EventForm({
                             <strong>
                                 Mostrar en Selected Work
                             </strong>
-
 
                             <span>
                                 {values.is_selected
@@ -1313,7 +1626,6 @@ export function EventForm({
                             Fotografías
                         </h2>
 
-
                         <p>
                             {isEdit
                                 ? "Consulta las fotografías actuales, elige la portada y añade nuevas imágenes al reportaje."
@@ -1322,10 +1634,6 @@ export function EventForm({
 
                     </div>
 
-
-                    {/* =============================================
-                        Existing images
-                    ============================================= */}
 
                     {isEdit && (
                         <div className="eventForm__currentImages">
@@ -1337,7 +1645,6 @@ export function EventForm({
                                     <strong>
                                         Fotografías actuales
                                     </strong>
-
 
                                     <span>
                                         Selecciona una fotografía
@@ -1397,7 +1704,6 @@ export function EventForm({
                                             aria-hidden="true"
                                         />
 
-
                                         <span>
                                             No se han podido cargar
                                             las fotografías actuales.
@@ -1417,7 +1723,6 @@ export function EventForm({
                                             size={18}
                                             aria-hidden="true"
                                         />
-
 
                                         <span>
                                             Este evento todavía no tiene
@@ -1480,7 +1785,6 @@ export function EventForm({
                                                             decoding="async"
                                                         />
 
-
                                                         <span className="eventForm__currentImageNumber">
                                                             {index + 1}
                                                         </span>
@@ -1536,7 +1840,6 @@ export function EventForm({
                                                                 aria-hidden="true"
                                                             />
 
-
                                                             {isCover
                                                                 ? "Portada"
                                                                 : "Usar de portada"}
@@ -1555,10 +1858,6 @@ export function EventForm({
                     )}
 
 
-                    {/* =============================================
-                        New images
-                    ============================================= */}
-
                     <div className="eventForm__images">
 
                         {isEdit && (
@@ -1569,7 +1868,6 @@ export function EventForm({
                                     <strong>
                                         Añadir fotografías
                                     </strong>
-
 
                                     <span>
                                         Las nuevas imágenes se añadirán
@@ -1616,7 +1914,6 @@ export function EventForm({
                                         ? "Seleccionar nuevas fotografías"
                                         : "Seleccionar fotografías"}
                                 </strong>
-
 
                                 <span>
                                     JPG, PNG o WEBP.
@@ -1671,7 +1968,6 @@ export function EventForm({
                                                 ? "fotografía seleccionada"
                                                 : "fotografías seleccionadas"}
                                         </strong>
-
 
                                         <span>
                                             Marca una como portada
@@ -1763,7 +2059,6 @@ export function EventForm({
                                                             {file.name}
                                                         </strong>
 
-
                                                         <span>
                                                             {formatFileSize(
                                                                 file.size,
@@ -1814,7 +2109,6 @@ export function EventForm({
                                                             aria-hidden="true"
                                                         />
 
-
                                                         <span>
                                                             {isCover
                                                                 ? "Portada"
@@ -1853,24 +2147,6 @@ export function EventForm({
 
                                 </div>
 
-
-                                <div className="eventForm__imagesNotice">
-
-                                    <CheckCircle2
-                                        size={16}
-                                        strokeWidth={2}
-                                        aria-hidden="true"
-                                    />
-
-
-                                    <span>
-                                        Las fotografías están
-                                        seleccionadas, pero todavía
-                                        no se han subido a Cloudinary.
-                                    </span>
-
-                                </div>
-
                             </div>
                         )}
 
@@ -1880,10 +2156,6 @@ export function EventForm({
 
             </div>
 
-
-            {/* =================================================
-                Server error
-            ================================================= */}
 
             {serverError && (
                 <div
@@ -1895,7 +2167,6 @@ export function EventForm({
                         No se ha podido guardar el evento
                     </strong>
 
-
                     <span>
                         {serverError}
                     </span>
@@ -1903,10 +2174,6 @@ export function EventForm({
                 </div>
             )}
 
-
-            {/* =================================================
-                Actions
-            ================================================= */}
 
             <div className="eventForm__actions">
 

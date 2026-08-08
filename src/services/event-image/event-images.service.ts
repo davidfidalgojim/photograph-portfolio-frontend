@@ -1,6 +1,7 @@
 import {
     apiFetch,
 } from "../api.ts";
+import type {IEventImage} from "./IEventImage.interfaces.ts";
 
 
 /* =========================================================
@@ -43,55 +44,6 @@ export interface ICloudinaryUploadResponse {
     version?: number;
 }
 
-
-export interface IEventImage {
-    id: number;
-
-    asset_id: string;
-
-    public_id: string;
-
-    secure_url: string;
-
-    width: number;
-
-    height: number;
-
-    format: string;
-
-    bytes: number | null;
-
-    sort_order: number;
-
-    created_at?: string;
-
-    updated_at?: string;
-}
-
-
-/* =========================================================
- * CONFIGURACIÓN
- * =========================================================
- */
-
-/*
- * No permitimos imágenes gigantes.
- *
- * Una imagen de:
- *
- * 6000 x 4000
- *
- * terminará aproximadamente en:
- *
- * 1920 x 1280
- *
- * Una imagen de:
- *
- * 1024 x 1536
- *
- * NO se redimensionará porque ya
- * está por debajo de 1920.
- */
 const MAX_IMAGE_DIMENSION =
     1920;
 
