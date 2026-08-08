@@ -1178,9 +1178,14 @@ export async function uploadEventImageRequest(
 
 export async function uploadEventImagesRequest(
     eventId: number | string,
-
     files: File[],
 ): Promise<IEventImage[]> {
+    /*
+     * =========================================================
+     * Empty
+     * =========================================================
+     */
+
     if (
         files.length ===
         0
@@ -1190,8 +1195,18 @@ export async function uploadEventImagesRequest(
 
 
     /*
-     * Validamos TODO antes de empezar.
+     * =========================================================
+     * Validation
+     * =========================================================
+     *
+     * Validamos todas las imágenes antes
+     * de comenzar cualquier subida.
+     *
+     * Así evitamos subir parte del lote
+     * y descubrir después que una imagen
+     * no era válida.
      */
+
     for (
         const file
         of files
@@ -1203,9 +1218,14 @@ export async function uploadEventImagesRequest(
 
 
     /*
-     * Pedimos una firma para todo
-     * el lote.
+     * =========================================================
+     * Cloudinary signature
+     * =========================================================
+     *
+     * Obtenemos una única firma para
+     * todo el lote de fotografías.
      */
+
     const signature =
         await getEventImageUploadSignatureRequest(
             eventId,
@@ -1213,8 +1233,25 @@ export async function uploadEventImagesRequest(
 
 
     /*
-     * Cola manteniendo el índice original.
+     * =========================================================
+     * Upload queue
+     * =========================================================
+     *
+     * Guardamos el índice original.
+     *
+     * Esto es MUY importante para la portada.
+     *
+     * Ejemplo:
+     *
+     * files[0] -> foto1.jpg
+     * files[1] -> foto2.jpg
+     * files[2] -> foto3.jpg <- portada
+     *
+     * Aunque foto3 termine de subir antes,
+     * su resultado seguirá colocándose
+     * en uploadedImages[2].
      */
+
     const queue =
         files.map(
             (
@@ -1222,19 +1259,24 @@ export async function uploadEventImagesRequest(
                 index,
             ) => ({
                 file,
-
                 index,
             }),
         );
 
 
     /*
-     * El array mantiene el mismo orden
-     * que seleccionó el usuario.
+     * =========================================================
+     * Ordered results
+     * =========================================================
+     *
+     * Reservamos exactamente el mismo
+     * número de posiciones que files[].
      */
+
     const uploadedImages:
         Array<
-            IEventImage | undefined
+            IEventImage |
+            undefined
         > =
         new Array(
             files.length,
@@ -1242,13 +1284,22 @@ export async function uploadEventImagesRequest(
 
 
     /*
-     * Worker.
+     * =========================================================
+     * Worker
+     * =========================================================
      */
-    async function worker(): Promise<void> {
+
+    async function worker():
+        Promise<void> {
         while (
             queue.length >
             0
             ) {
+            /*
+             * Sacamos el siguiente elemento
+             * pendiente de la cola.
+             */
+
             const item =
                 queue.shift();
 
@@ -1262,7 +1313,6 @@ export async function uploadEventImagesRequest(
 
             const {
                 file,
-
                 index,
             } =
                 item;
@@ -1274,15 +1324,35 @@ export async function uploadEventImagesRequest(
             );
 
 
+            /*
+             * Subimos:
+             *
+             * 1. fichero a Cloudinary
+             * 2. metadata a nuestro backend
+             *
+             * uploadEventImageRequest debe devolver
+             * el IEventImage creado en BD.
+             */
+
             const uploadedImage =
                 await uploadEventImageRequest(
                     eventId,
-
                     file,
-
                     signature,
                 );
 
+
+            /*
+             * CRÍTICO:
+             *
+             * No hacemos push().
+             *
+             * Guardamos utilizando el índice
+             * original del File[].
+             *
+             * De esta forma el resultado final
+             * mantiene siempre el mismo orden.
+             */
 
             uploadedImages[
                 index
@@ -1293,13 +1363,22 @@ export async function uploadEventImagesRequest(
 
 
     /*
-     * Como máximo 4 imágenes
-     * procesándose simultáneamente.
+     * =========================================================
+     * Concurrent workers
+     * =========================================================
+     *
+     * Procesamos varias imágenes a la vez
+     * para que lotes grandes no tarden tanto.
+     *
+     * MAX_CONCURRENT_UPLOADS debería ser,
+     * por ejemplo:
+     *
+     * const MAX_CONCURRENT_UPLOADS = 4;
      */
+
     const workerCount =
         Math.min(
             MAX_CONCURRENT_UPLOADS,
-
             files.length,
         );
 
@@ -1318,9 +1397,14 @@ export async function uploadEventImagesRequest(
 
 
     /*
-     * Comprobamos que todas
-     * se hayan subido.
+     * =========================================================
+     * Verify result
+     * =========================================================
+     *
+     * Filtrar undefined NO cambia
+     * el orden del array.
      */
+
     const result =
         uploadedImages.filter(
             (
@@ -1331,6 +1415,12 @@ export async function uploadEventImagesRequest(
         );
 
 
+    /*
+     * Si falta una imagen, algo ha fallado
+     * durante la subida y no deberíamos
+     * continuar con la selección de portada.
+     */
+
     if (
         result.length !==
         files.length
@@ -1340,6 +1430,26 @@ export async function uploadEventImagesRequest(
         );
     }
 
+
+    /*
+     * =========================================================
+     * Return
+     * =========================================================
+     *
+     * result mantiene exactamente el orden
+     * original de files[].
+     *
+     * Por tanto:
+     *
+     * files[2]
+     *
+     * corresponde siempre con:
+     *
+     * result[2]
+     *
+     * y podemos utilizar fileIndex para
+     * seleccionar correctamente la portada.
+     */
 
     return result;
 }

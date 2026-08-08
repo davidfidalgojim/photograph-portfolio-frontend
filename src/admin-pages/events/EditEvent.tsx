@@ -38,13 +38,21 @@ import {
     uploadEventImagesRequest,
 } from "../../services/event-image/event-images.service.ts";
 
+import type {
+    IEventImage,
+} from "../../services/event-image/IEventImage.interfaces.ts";
+
 import "./event-form-page.css";
+import type {EventFrontPageSelection} from "../../services/events/IEventFrontPage.interfaces.ts";
+import {useEventFrontPage} from "../../hooks/front-page/useEventFrontPage.ts";
 
 
 function getErrorMessage(
     error: unknown,
 ): string | null {
-    if (!error) {
+    if (
+        !error
+    ) {
         return null;
     }
 
@@ -65,16 +73,19 @@ function getErrorMessage(
     }
 
 
-    return "Ha ocurrido un error inesperado.";
+    return (
+        "Ha ocurrido un error inesperado."
+    );
 }
 
 
 export function EditEvent() {
     const {
         id,
-    } = useParams<{
-        id: string;
-    }>();
+    } =
+        useParams<{
+            id: string;
+        }>();
 
 
     const navigate =
@@ -82,100 +93,166 @@ export function EditEvent() {
 
 
     /*
-     * =========================
-     * Evento
-     * =========================
+     * =========================================================
+     * Event
+     * =========================================================
      */
 
     const {
         event,
+
         loading:
             loadingEvent,
+
         error:
             eventError,
+
         reloadEvent,
-    } = useEventById(
-        id,
-    );
+    } =
+        useEventById(
+            id,
+        );
 
 
     /*
-     * =========================
-     * Fotografías existentes
-     * =========================
+     * =========================================================
+     * Existing images
+     * =========================================================
      */
 
     const {
         images,
+
         loading:
             loadingImages,
+
         error:
             imagesError,
-    } = useEventImages(
-        id,
-    );
+    } =
+        useEventImages(
+            id,
+        );
 
 
     /*
-     * =========================
-     * Actualización
-     * =========================
+     * =========================================================
+     * Update event
+     * =========================================================
      */
 
     const {
         updateEvent,
+
         loading:
             updating,
+
         error:
             updateError,
+
         clearError:
             clearUpdateError,
-    } = useUpdateEvent();
+    } =
+        useUpdateEvent();
 
 
     /*
-     * =========================
+     * =========================================================
+     * Front page
+     * =========================================================
+     */
+
+    const {
+        applyFrontPage,
+
+        savingFrontPage,
+
+        frontPageError,
+    } =
+        useEventFrontPage();
+
+
+    /*
+     * =========================================================
      * Upload
-     * =========================
+     * =========================================================
      */
 
     const [
         uploadingImages,
         setUploadingImages,
-    ] = useState(
-        false,
-    );
+    ] =
+        useState(
+            false,
+        );
 
 
     const [
         uploadError,
         setUploadError,
-    ] = useState<string | null>(
-        null,
-    );
-
-
-    const loading =
-        updating ||
-        uploadingImages;
+    ] =
+        useState<string | null>(
+            null,
+        );
 
 
     /*
-     * =========================
+     * =========================================================
+     * Loading
+     * =========================================================
+     */
+
+    const loading =
+        updating ||
+        uploadingImages ||
+        savingFrontPage;
+
+
+    /*
+     * =========================================================
      * Submit
-     * =========================
+     * =========================================================
      */
 
     const handleSubmit = async (
-        values: EventFormValues,
-        newImages: File[],
+        values:
+        EventFormValues,
+
+        newImages:
+        File[],
+
+        frontPage:
+        EventFrontPageSelection,
     ) => {
-        if (!id) {
+        if (
+            !id
+        ) {
+            return;
+        }
+
+
+        const eventId =
+            Number(
+                id,
+            );
+
+
+        if (
+            !Number.isInteger(
+                eventId,
+            ) ||
+            eventId <=
+            0
+        ) {
+            setUploadError(
+                "El identificador del evento no es válido.",
+            );
+
             return;
         }
 
 
         clearUpdateError();
+
 
         setUploadError(
             null,
@@ -184,9 +261,13 @@ export function EditEvent() {
 
         try {
             /*
-             * =========================
+             * =================================================
              * 1. Actualizar evento
-             * =========================
+             * =================================================
+             *
+             * Aquí ya viaja también:
+             *
+             * is_selected
              */
 
             await updateEvent(
@@ -196,10 +277,15 @@ export function EditEvent() {
 
 
             /*
-             * =========================
+             * =================================================
              * 2. Subir nuevas fotografías
-             * =========================
+             * =================================================
              */
+
+            let uploadedImages:
+                IEventImage[] =
+                [];
+
 
             if (
                 newImages.length >
@@ -210,23 +296,52 @@ export function EditEvent() {
                 );
 
 
-                await uploadEventImagesRequest(
-                    id,
-                    newImages,
+                uploadedImages =
+                    await uploadEventImagesRequest(
+                        eventId,
+                        newImages,
+                    );
+
+
+                setUploadingImages(
+                    false,
                 );
             }
 
 
             /*
-             * =========================
-             * 3. Volver al listado
-             * =========================
+             * =================================================
+             * 3. Guardar portada
+             * =================================================
+             *
+             * Puede ser:
+             *
+             * existing -> ya tiene imageId
+             *
+             * new -> usamos uploadedImages[fileIndex]
+             *
+             * null -> quitar portada
+             */
+
+            await applyFrontPage({
+                eventId,
+
+                selection:
+                frontPage,
+
+                uploadedImages,
+            });
+
+
+            /*
+             * =================================================
+             * 4. Volver al listado
+             * =================================================
              */
 
             navigate(
                 "/admin/events",
             );
-
         } catch (
             requestError
             ) {
@@ -242,7 +357,6 @@ export function EditEvent() {
                     ? requestError.message
                     : "No se han podido guardar todos los cambios.",
             );
-
         } finally {
             setUploadingImages(
                 false,
@@ -252,12 +366,14 @@ export function EditEvent() {
 
 
     /*
-     * =========================
-     * Loading
-     * =========================
+     * =========================================================
+     * Loading event
+     * =========================================================
      */
 
-    if (loadingEvent) {
+    if (
+        loadingEvent
+    ) {
         return (
             <main className="eventFormPage">
 
@@ -269,13 +385,17 @@ export function EditEvent() {
                             className={[
                                 "eventFormPage__stateIcon",
                                 "eventFormPage__stateIcon--spin",
-                            ].join(" ")}
+                            ].join(
+                                " ",
+                            )}
                             aria-hidden="true"
                         >
+
                             <LoaderCircle
                                 size={24}
                                 strokeWidth={2}
                             />
+
                         </span>
 
 
@@ -299,9 +419,9 @@ export function EditEvent() {
 
 
     /*
-     * =========================
-     * Error
-     * =========================
+     * =========================================================
+     * Error loading event
+     * =========================================================
      */
 
     if (
@@ -319,10 +439,12 @@ export function EditEvent() {
                             className="eventFormPage__stateIcon"
                             aria-hidden="true"
                         >
+
                             <CircleAlert
                                 size={24}
                                 strokeWidth={2}
                             />
+
                         </span>
 
 
@@ -369,12 +491,25 @@ export function EditEvent() {
     }
 
 
+    /*
+     * =========================================================
+     * Server errors
+     * =========================================================
+     */
+
     const serverError =
         getErrorMessage(
             updateError,
         ) ??
-        uploadError;
+        uploadError ??
+        frontPageError;
 
+
+    /*
+     * =========================================================
+     * Render
+     * =========================================================
+     */
 
     return (
         <main className="eventFormPage">
@@ -414,10 +549,12 @@ export function EditEvent() {
                         className="eventFormPage__headerIcon"
                         aria-hidden="true"
                     >
+
                         <Pencil
                             size={23}
                             strokeWidth={1.9}
                         />
+
                     </span>
 
                 </header>
@@ -449,6 +586,9 @@ export function EditEvent() {
 
                         location:
                         event.location,
+
+                        is_selected:
+                        event.is_selected,
                     }}
                     existingImages={
                         images
@@ -460,6 +600,10 @@ export function EditEvent() {
                         Boolean(
                             imagesError,
                         )
+                    }
+                    initialFrontPageId={
+                        event.front_page?.id ??
+                        null
                     }
                     loading={
                         loading

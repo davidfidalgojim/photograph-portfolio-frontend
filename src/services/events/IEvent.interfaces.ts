@@ -1,3 +1,5 @@
+import type {IEventImage} from "../event-image/event-images.service.ts";
+
 export interface IEvent {
     id: number;
 
@@ -13,6 +15,12 @@ export interface IEvent {
 
     created_at: string;
     updated_at: string;
+
+    is_selected: boolean;
+
+    front_page:
+        IEventImage |
+        null;
 }
 
 export interface ICreateEventRequest {

@@ -6,6 +6,7 @@ import {
     ImagePlus,
     LoaderCircle,
     Save,
+    Star,
     X,
 } from "lucide-react";
 
@@ -31,8 +32,18 @@ import type {
     IEventImage,
 } from "../../../services/event-image/IEventImage.interfaces.ts";
 
+import type {
+    EventFrontPageSelection,
+} from "../../../services/event/IEventFrontPage.interfaces.ts";
+
 import "./event-form.css";
 
+
+/*
+ * =========================================================
+ * Form values
+ * =========================================================
+ */
 
 export interface EventFormValues {
     title_esp: string;
@@ -46,8 +57,40 @@ export interface EventFormValues {
     event_date: string;
 
     location: string;
+
+    is_selected: boolean;
 }
 
+
+/*
+ * =========================================================
+ * Internal front page state
+ * =========================================================
+ */
+
+type FrontPageDraft =
+    | {
+    type:
+        "existing";
+
+    imageId:
+        number;
+}
+    | {
+    type:
+        "new";
+
+    fileKey:
+        string;
+}
+    | null;
+
+
+/*
+ * =========================================================
+ * Props
+ * =========================================================
+ */
 
 interface EventFormProps {
     mode:
@@ -57,12 +100,6 @@ interface EventFormProps {
     initialValues?:
         EventFormValues;
 
-    /*
-     * Fotografías que ya existen
-     * en Cloudinary / event_images.
-     *
-     * Solo se utilizan al editar.
-     */
     existingImages?:
         IEventImage[];
 
@@ -72,23 +109,32 @@ interface EventFormProps {
     existingImagesError?:
         boolean;
 
+    /*
+     * event.front_page?.id
+     *
+     * Solo tiene sentido en edición.
+     */
+
+    initialFrontPageId?:
+        number |
+        null;
+
     loading?:
         boolean;
 
     serverError?:
-        string | null;
+        string |
+        null;
 
-    /*
-     * Las imágenes de aquí son
-     * únicamente las nuevas que
-     * acaba de seleccionar el usuario.
-     */
     onSubmit: (
         values:
         EventFormValues,
 
         images:
         File[],
+
+        frontPage:
+        EventFrontPageSelection,
     ) =>
         void |
         Promise<void>;
@@ -97,6 +143,12 @@ interface EventFormProps {
         () => void;
 }
 
+
+/*
+ * =========================================================
+ * Errors
+ * =========================================================
+ */
 
 interface EventFormErrors {
     title_esp?:
@@ -119,6 +171,12 @@ interface EventFormErrors {
 }
 
 
+/*
+ * =========================================================
+ * Defaults
+ * =========================================================
+ */
+
 const EMPTY_VALUES:
     EventFormValues = {
     title_esp:
@@ -138,6 +196,9 @@ const EMPTY_VALUES:
 
     location:
         "",
+
+    is_selected:
+        true,
 };
 
 
@@ -155,9 +216,9 @@ const MAX_IMAGE_SIZE =
 
 
 /*
- * =========================
+ * =========================================================
  * File helpers
- * =========================
+ * =========================================================
  */
 
 function formatFileSize(
@@ -201,14 +262,11 @@ function getFileKey(
 
 
 /*
- * =========================
+ * =========================================================
  * Cloudinary preview
- * =========================
- *
- * Evitamos cargar el original
- * de varios miles de píxeles
- * dentro del panel de admin.
+ * =========================================================
  */
+
 function getCloudinaryPreviewUrl(
     secureUrl: string,
 ): string {
@@ -232,6 +290,12 @@ function getCloudinaryPreviewUrl(
 }
 
 
+/*
+ * =========================================================
+ * Component
+ * =========================================================
+ */
+
 export function EventForm({
                               mode,
 
@@ -247,6 +311,9 @@ export function EventForm({
                               existingImagesError =
                               false,
 
+                              initialFrontPageId =
+                              null,
+
                               loading =
                               false,
 
@@ -257,9 +324,9 @@ export function EventForm({
                               onCancel,
                           }: EventFormProps) {
     /*
-     * =========================
+     * =====================================================
      * Form values
-     * =========================
+     * =====================================================
      */
 
     const [
@@ -281,9 +348,9 @@ export function EventForm({
 
 
     /*
-     * =========================
-     * Nuevas fotografías
-     * =========================
+     * =====================================================
+     * New images
+     * =====================================================
      */
 
     const [
@@ -305,14 +372,41 @@ export function EventForm({
 
 
     /*
-     * =========================
+     * =====================================================
+     * Front page
+     * =====================================================
+     */
+
+    const [
+        frontPage,
+        setFrontPage,
+    ] =
+        useState<FrontPageDraft>(
+            initialFrontPageId !==
+            null
+                ? {
+                    type:
+                        "existing",
+
+                    imageId:
+                    initialFrontPageId,
+                }
+                : null,
+        );
+
+
+    /*
+     * =====================================================
      * Fields
-     * =========================
+     * =====================================================
      */
 
     const handleChange = (
         field:
-        keyof EventFormValues,
+        keyof Omit<
+            EventFormValues,
+            "is_selected"
+        >,
 
         value:
         string,
@@ -343,9 +437,30 @@ export function EventForm({
 
 
     /*
-     * =========================
-     * Nuevas imágenes
-     * =========================
+     * =====================================================
+     * Selected work
+     * =====================================================
+     */
+
+    const toggleSelected =
+        () => {
+            setValues(
+                (
+                    current,
+                ) => ({
+                    ...current,
+
+                    is_selected:
+                        !current.is_selected,
+                }),
+            );
+        };
+
+
+    /*
+     * =====================================================
+     * Images
+     * =====================================================
      */
 
     const handleImagesChange = (
@@ -359,11 +474,6 @@ export function EventForm({
             );
 
 
-        /*
-         * Permite volver a elegir
-         * el mismo fichero después
-         * de quitarlo.
-         */
         event.target.value =
             "";
 
@@ -376,9 +486,6 @@ export function EventForm({
         }
 
 
-        /*
-         * Comprobamos formatos.
-         */
         const invalidType =
             files.find(
                 (
@@ -390,7 +497,9 @@ export function EventForm({
             );
 
 
-        if (invalidType) {
+        if (
+            invalidType
+        ) {
             setImagesError(
                 `El archivo "${invalidType.name}" no tiene un formato permitido.`,
             );
@@ -399,9 +508,6 @@ export function EventForm({
         }
 
 
-        /*
-         * Comprobamos peso.
-         */
         const tooLarge =
             files.find(
                 (
@@ -412,7 +518,9 @@ export function EventForm({
             );
 
 
-        if (tooLarge) {
+        if (
+            tooLarge
+        ) {
             setImagesError(
                 `La fotografía "${tooLarge.name}" supera los 20 MB.`,
             );
@@ -426,10 +534,6 @@ export function EventForm({
         );
 
 
-        /*
-         * Evitamos seleccionar
-         * dos veces el mismo archivo.
-         */
         setSelectedImages(
             (
                 current,
@@ -464,9 +568,22 @@ export function EventForm({
     };
 
 
+    /*
+     * =====================================================
+     * Remove new image
+     * =====================================================
+     */
+
     const handleRemoveImage = (
-        fileToRemove: File,
+        fileToRemove:
+        File,
     ) => {
+        const key =
+            getFileKey(
+                fileToRemove,
+            );
+
+
         setSelectedImages(
             (
                 current,
@@ -478,13 +595,41 @@ export function EventForm({
                         getFileKey(
                             file,
                         ) !==
-                        getFileKey(
-                            fileToRemove,
-                        ),
+                        key,
                 ),
+        );
+
+
+        /*
+         * Si era la portada,
+         * quitamos la selección.
+         */
+
+        setFrontPage(
+            (
+                current,
+            ) => {
+                if (
+                    current?.type ===
+                    "new" &&
+                    current.fileKey ===
+                    key
+                ) {
+                    return null;
+                }
+
+
+                return current;
+            },
         );
     };
 
+
+    /*
+     * =====================================================
+     * Clear new images
+     * =====================================================
+     */
 
     const handleClearImages =
         () => {
@@ -492,16 +637,79 @@ export function EventForm({
                 [],
             );
 
+
             setImagesError(
                 null,
+            );
+
+
+            setFrontPage(
+                (
+                    current,
+                ) =>
+                    current?.type ===
+                    "new"
+                        ? null
+                        : current,
             );
         };
 
 
     /*
-     * =========================
+     * =====================================================
+     * Select existing cover
+     * =====================================================
+     */
+
+    const handleExistingFrontPage = (
+        imageId:
+        number,
+    ) => {
+        setFrontPage({
+            type:
+                "existing",
+
+            imageId,
+        });
+
+
+        setImagesError(
+            null,
+        );
+    };
+
+
+    /*
+     * =====================================================
+     * Select new cover
+     * =====================================================
+     */
+
+    const handleNewFrontPage = (
+        file:
+        File,
+    ) => {
+        setFrontPage({
+            type:
+                "new",
+
+            fileKey:
+                getFileKey(
+                    file,
+                ),
+        });
+
+
+        setImagesError(
+            null,
+        );
+    };
+
+
+    /*
+     * =====================================================
      * Validation
-     * =========================
+     * =====================================================
      */
 
     const validate =
@@ -563,6 +771,24 @@ export function EventForm({
             );
 
 
+            /*
+             * Un Selected Work necesita portada.
+             */
+
+            if (
+                values.is_selected &&
+                frontPage ===
+                null
+            ) {
+                setImagesError(
+                    "Para mostrar este evento en Selected Work debes elegir una fotografía de portada.",
+                );
+
+
+                return false;
+            }
+
+
             return (
                 Object.keys(
                     nextErrors,
@@ -573,9 +799,9 @@ export function EventForm({
 
 
     /*
-     * =========================
+     * =====================================================
      * Submit
-     * =========================
+     * =====================================================
      */
 
     const handleSubmit = async (
@@ -594,20 +820,67 @@ export function EventForm({
 
 
         /*
-         * Aquí NO subimos las imágenes.
-         *
-         * Se entregan al padre:
-         *
-         * CreateEvent
-         * o
-         * EditEvent
-         *
-         * y allí se realiza:
-         *
-         * Cloudinary
-         * +
-         * POST /events/:id/images
+         * Convertimos el estado interno
+         * de la portada en algo que pueda
+         * utilizar el padre.
          */
+
+        let frontPageSelection:
+            EventFrontPageSelection =
+            null;
+
+
+        if (
+            frontPage?.type ===
+            "existing"
+        ) {
+            frontPageSelection = {
+                type:
+                    "existing",
+
+                imageId:
+                frontPage.imageId,
+            };
+        }
+
+
+        if (
+            frontPage?.type ===
+            "new"
+        ) {
+            const fileIndex =
+                selectedImages.findIndex(
+                    (
+                        file,
+                    ) =>
+                        getFileKey(
+                            file,
+                        ) ===
+                        frontPage.fileKey,
+                );
+
+
+            if (
+                fileIndex ===
+                -1
+            ) {
+                setImagesError(
+                    "No se ha podido identificar la fotografía de portada.",
+                );
+
+                return;
+            }
+
+
+            frontPageSelection = {
+                type:
+                    "new",
+
+                fileIndex,
+            };
+        }
+
+
         await onSubmit(
             {
                 title_esp:
@@ -627,9 +900,14 @@ export function EventForm({
 
                 location:
                     values.location.trim(),
+
+                is_selected:
+                values.is_selected,
             },
 
             selectedImages,
+
+            frontPageSelection,
         );
     };
 
@@ -645,9 +923,9 @@ export function EventForm({
 
 
     /*
-     * =========================
+     * =====================================================
      * Render
-     * =========================
+     * =====================================================
      */
 
     return (
@@ -658,7 +936,6 @@ export function EventForm({
             }
             noValidate
         >
-
             <div className="eventForm__fields">
 
                 {/* =================================================
@@ -699,7 +976,6 @@ export function EventForm({
                                 ) =>
                                     handleChange(
                                         "title_esp",
-
                                         event.target.value,
                                     )
                             }
@@ -710,9 +986,7 @@ export function EventForm({
                                 loading
                             }
                             autoComplete="off"
-                            maxLength={
-                                255
-                            }
+                            maxLength={255}
                         />
 
 
@@ -730,7 +1004,6 @@ export function EventForm({
                                 ) =>
                                     handleChange(
                                         "title_eng",
-
                                         event.target.value,
                                     )
                             }
@@ -741,9 +1014,7 @@ export function EventForm({
                                 loading
                             }
                             autoComplete="off"
-                            maxLength={
-                                255
-                            }
+                            maxLength={255}
                         />
 
                     </div>
@@ -776,9 +1047,7 @@ export function EventForm({
 
                         <div className="eventForm__textareaField">
 
-                            <label
-                                htmlFor="description_esp"
-                            >
+                            <label htmlFor="description_esp">
                                 Descripción en español
                             </label>
 
@@ -804,7 +1073,6 @@ export function EventForm({
                                     ) =>
                                         handleChange(
                                             "description_esp",
-
                                             event.target.value,
                                         )
                                 }
@@ -827,9 +1095,7 @@ export function EventForm({
 
                         <div className="eventForm__textareaField">
 
-                            <label
-                                htmlFor="description_eng"
-                            >
+                            <label htmlFor="description_eng">
                                 Descripción en inglés
                             </label>
 
@@ -855,7 +1121,6 @@ export function EventForm({
                                     ) =>
                                         handleChange(
                                             "description_eng",
-
                                             event.target.value,
                                         )
                                 }
@@ -916,7 +1181,6 @@ export function EventForm({
                                 ) =>
                                     handleChange(
                                         "event_date",
-
                                         value,
                                     )
                             }
@@ -944,7 +1208,6 @@ export function EventForm({
                                 ) =>
                                     handleChange(
                                         "location",
-
                                         event.target.value,
                                     )
                             }
@@ -955,10 +1218,83 @@ export function EventForm({
                                 loading
                             }
                             autoComplete="off"
-                            maxLength={
-                                255
-                            }
+                            maxLength={255}
                         />
+
+                    </div>
+
+                </section>
+
+
+                {/* =================================================
+                    Selected Work
+                ================================================= */}
+
+                <section className="eventForm__section">
+
+                    <div className="eventForm__sectionHeading">
+
+                        <h2>
+                            Portfolio
+                        </h2>
+
+
+                        <p>
+                            Decide si este evento debe
+                            aparecer en la selección de
+                            trabajos de la landing.
+                        </p>
+
+                    </div>
+
+
+                    <div className="eventForm__selectedWork">
+
+                        <div className="eventForm__selectedWorkInfo">
+
+                            <strong>
+                                Mostrar en Selected Work
+                            </strong>
+
+
+                            <span>
+                                {values.is_selected
+                                    ? "Este evento aparecerá en la landing siempre que tenga una portada."
+                                    : "Este evento no aparecerá en la sección Selected Work."}
+                            </span>
+
+                        </div>
+
+
+                        <button
+                            type="button"
+                            role="switch"
+                            aria-checked={
+                                values.is_selected
+                            }
+                            aria-label="Mostrar evento en Selected Work"
+                            className={[
+                                "eventForm__switch",
+
+                                values.is_selected
+                                    ? "eventForm__switch--checked"
+                                    : "",
+                            ]
+                                .filter(
+                                    Boolean,
+                                )
+                                .join(
+                                    " ",
+                                )}
+                            disabled={
+                                loading
+                            }
+                            onClick={
+                                toggleSelected
+                            }
+                        >
+                            <span className="eventForm__switchThumb" />
+                        </button>
 
                     </div>
 
@@ -980,15 +1316,15 @@ export function EventForm({
 
                         <p>
                             {isEdit
-                                ? "Consulta las fotografías actuales y añade nuevas imágenes al reportaje."
-                                : "Selecciona las fotografías del reportaje. No se subirán hasta que guardes el evento."}
+                                ? "Consulta las fotografías actuales, elige la portada y añade nuevas imágenes al reportaje."
+                                : "Selecciona las fotografías del reportaje y marca una de ellas como portada."}
                         </p>
 
                     </div>
 
 
                     {/* =============================================
-                        Fotografías existentes
+                        Existing images
                     ============================================= */}
 
                     {isEdit && (
@@ -1004,8 +1340,8 @@ export function EventForm({
 
 
                                     <span>
-                                        Estas fotografías ya están
-                                        guardadas en el evento.
+                                        Selecciona una fotografía
+                                        para utilizarla como portada.
                                     </span>
 
                                 </div>
@@ -1016,25 +1352,17 @@ export function EventForm({
                                     existingImages.length >
                                     0 && (
                                         <span className="eventForm__currentImagesCount">
-
-                                            {
-                                                existingImages.length
-                                            }
+                                            {existingImages.length}
                                             {" "}
-                                            {
-                                                existingImages.length ===
-                                                1
-                                                    ? "foto"
-                                                    : "fotos"
-                                            }
-
+                                            {existingImages.length ===
+                                            1
+                                                ? "foto"
+                                                : "fotos"}
                                         </span>
                                     )}
 
                             </div>
 
-
-                            {/* Loading */}
 
                             {existingImagesLoading && (
                                 <div className="eventForm__currentImagesState">
@@ -1045,7 +1373,6 @@ export function EventForm({
                                         aria-hidden="true"
                                     />
 
-
                                     <span>
                                         Cargando fotografías...
                                     </span>
@@ -1053,8 +1380,6 @@ export function EventForm({
                                 </div>
                             )}
 
-
-                            {/* Error */}
 
                             {!existingImagesLoading &&
                                 existingImagesError && (
@@ -1074,15 +1399,13 @@ export function EventForm({
 
 
                                         <span>
-                                        No se han podido cargar
-                                        las fotografías actuales.
-                                    </span>
+                                            No se han podido cargar
+                                            las fotografías actuales.
+                                        </span>
 
                                     </div>
                                 )}
 
-
-                            {/* Vacío */}
 
                             {!existingImagesLoading &&
                                 !existingImagesError &&
@@ -1097,15 +1420,13 @@ export function EventForm({
 
 
                                         <span>
-                                        Este evento todavía no tiene
-                                        fotografías.
-                                    </span>
+                                            Este evento todavía no tiene
+                                            fotografías.
+                                        </span>
 
                                     </div>
                                 )}
 
-
-                            {/* Grid */}
 
                             {!existingImagesLoading &&
                                 !existingImagesError &&
@@ -1117,38 +1438,114 @@ export function EventForm({
                                             (
                                                 image,
                                                 index,
-                                            ) => (
-                                                <div
-                                                    key={
-                                                        image.id
-                                                    }
-                                                    className="eventForm__currentImage"
-                                                >
+                                            ) => {
+                                                const isCover =
+                                                    frontPage?.type ===
+                                                    "existing" &&
+                                                    frontPage.imageId ===
+                                                    image.id;
 
-                                                    <img
-                                                        src={
-                                                            getCloudinaryPreviewUrl(
-                                                                image.secure_url,
+
+                                                return (
+                                                    <div
+                                                        key={
+                                                            image.id
+                                                        }
+                                                        className={[
+                                                            "eventForm__currentImage",
+
+                                                            isCover
+                                                                ? "eventForm__currentImage--cover"
+                                                                : "",
+                                                        ]
+                                                            .filter(
+                                                                Boolean,
                                                             )
-                                                        }
-                                                        alt={
-                                                            image.alt_esp?.trim() ||
-                                                            `Fotografía ${index + 1}`
-                                                        }
-                                                        loading="lazy"
-                                                        decoding="async"
-                                                    />
+                                                            .join(
+                                                                " ",
+                                                            )}
+                                                    >
+
+                                                        <img
+                                                            src={
+                                                                getCloudinaryPreviewUrl(
+                                                                    image.secure_url,
+                                                                )
+                                                            }
+                                                            alt={
+                                                                image.alt_esp?.trim() ||
+                                                                `Fotografía ${index + 1}`
+                                                            }
+                                                            loading="lazy"
+                                                            decoding="async"
+                                                        />
 
 
-                                                    <span className="eventForm__currentImageNumber">
-                                                    {
-                                                        index +
-                                                        1
-                                                    }
-                                                </span>
+                                                        <span className="eventForm__currentImageNumber">
+                                                            {index + 1}
+                                                        </span>
 
-                                                </div>
-                                            ),
+
+                                                        {isCover && (
+                                                            <span className="eventForm__coverBadge">
+
+                                                                <Star
+                                                                    size={13}
+                                                                    fill="currentColor"
+                                                                    aria-hidden="true"
+                                                                />
+
+                                                                Portada
+
+                                                            </span>
+                                                        )}
+
+
+                                                        <button
+                                                            type="button"
+                                                            className={[
+                                                                "eventForm__coverButton",
+
+                                                                isCover
+                                                                    ? "eventForm__coverButton--active"
+                                                                    : "",
+                                                            ]
+                                                                .filter(
+                                                                    Boolean,
+                                                                )
+                                                                .join(
+                                                                    " ",
+                                                                )}
+                                                            disabled={
+                                                                loading
+                                                            }
+                                                            onClick={() =>
+                                                                handleExistingFrontPage(
+                                                                    image.id,
+                                                                )
+                                                            }
+                                                        >
+
+                                                            <Star
+                                                                size={15}
+                                                                fill={
+                                                                    isCover
+                                                                        ? "currentColor"
+                                                                        : "none"
+                                                                }
+                                                                aria-hidden="true"
+                                                            />
+
+
+                                                            {isCover
+                                                                ? "Portada"
+                                                                : "Usar de portada"}
+
+                                                        </button>
+
+                                                    </div>
+                                                );
+                                            },
                                         )}
 
                                     </div>
@@ -1159,7 +1556,7 @@ export function EventForm({
 
 
                     {/* =============================================
-                        Nuevas fotografías
+                        New images
                     ============================================= */}
 
                     <div className="eventForm__images">
@@ -1249,21 +1646,15 @@ export function EventForm({
                         </label>
 
 
-                        {/* Error de selección */}
-
                         {imagesError && (
                             <span
                                 className="eventForm__fieldError"
                                 role="alert"
                             >
-                                {
-                                    imagesError
-                                }
+                                {imagesError}
                             </span>
                         )}
 
-
-                        {/* Nuevas fotos seleccionadas */}
 
                         {hasSelectedImages && (
                             <div className="eventForm__selectedImages">
@@ -1273,21 +1664,18 @@ export function EventForm({
                                     <div>
 
                                         <strong>
-                                            {
-                                                selectedImages.length
-                                            }
+                                            {selectedImages.length}
                                             {" "}
-                                            {
-                                                selectedImages.length ===
-                                                1
-                                                    ? "fotografía seleccionada"
-                                                    : "fotografías seleccionadas"
-                                            }
+                                            {selectedImages.length ===
+                                            1
+                                                ? "fotografía seleccionada"
+                                                : "fotografías seleccionadas"}
                                         </strong>
 
 
                                         <span>
-                                            Pendientes de subir
+                                            Marca una como portada
+                                            antes de guardar.
                                         </span>
 
                                     </div>
@@ -1314,71 +1702,153 @@ export function EventForm({
                                     {selectedImages.map(
                                         (
                                             file,
-                                        ) => (
-                                            <div
-                                                key={
-                                                    getFileKey(
-                                                        file,
-                                                    )
-                                                }
-                                                className="eventForm__imageItem"
-                                            >
-
-                                                <div className="eventForm__imageStatus">
-
-                                                    <CheckCircle2
-                                                        size={20}
-                                                        strokeWidth={2}
-                                                        aria-hidden="true"
-                                                    />
-
-                                                </div>
+                                        ) => {
+                                            const fileKey =
+                                                getFileKey(
+                                                    file,
+                                                );
 
 
-                                                <div className="eventForm__imageInfo">
-
-                                                    <strong>
-                                                        {
-                                                            file.name
-                                                        }
-                                                    </strong>
+                                            const isCover =
+                                                frontPage?.type ===
+                                                "new" &&
+                                                frontPage.fileKey ===
+                                                fileKey;
 
 
-                                                    <span>
-                                                        {formatFileSize(
-                                                            file.size,
-                                                        )}
-                                                        {" · "}
-                                                        Lista para subir
-                                                    </span>
-
-                                                </div>
-
-
-                                                <button
-                                                    type="button"
-                                                    className="eventForm__removeImage"
-                                                    aria-label={
-                                                        `Quitar ${file.name}`
+                                            return (
+                                                <div
+                                                    key={
+                                                        fileKey
                                                     }
-                                                    title="Quitar fotografía"
-                                                    disabled={
-                                                        loading
-                                                    }
-                                                    onClick={() =>
-                                                        handleRemoveImage(
-                                                            file,
+                                                    className={[
+                                                        "eventForm__imageItem",
+
+                                                        isCover
+                                                            ? "eventForm__imageItem--cover"
+                                                            : "",
+                                                    ]
+                                                        .filter(
+                                                            Boolean,
                                                         )
-                                                    }
+                                                        .join(
+                                                            " ",
+                                                        )}
                                                 >
-                                                    <X
-                                                        size={18}
-                                                        aria-hidden="true"
-                                                    />
-                                                </button>
 
-                                            </div>
-                                        ),
+                                                    <div className="eventForm__imageStatus">
+
+                                                        {isCover
+                                                            ? (
+                                                                <Star
+                                                                    size={20}
+                                                                    fill="currentColor"
+                                                                    aria-hidden="true"
+                                                                />
+                                                            )
+                                                            : (
+                                                                <CheckCircle2
+                                                                    size={20}
+                                                                    strokeWidth={2}
+                                                                    aria-hidden="true"
+                                                                />
+                                                            )}
+
+                                                    </div>
+
+
+                                                    <div className="eventForm__imageInfo">
+
+                                                        <strong>
+                                                            {file.name}
+                                                        </strong>
+
+
+                                                        <span>
+                                                            {formatFileSize(
+                                                                file.size,
+                                                            )}
+
+                                                            {" · "}
+
+                                                            {isCover
+                                                                ? "Portada"
+                                                                : "Lista para subir"}
+                                                        </span>
+
+                                                    </div>
+
+
+                                                    <button
+                                                        type="button"
+                                                        className={[
+                                                            "eventForm__newCoverButton",
+
+                                                            isCover
+                                                                ? "eventForm__newCoverButton--active"
+                                                                : "",
+                                                        ]
+                                                            .filter(
+                                                                Boolean,
+                                                            )
+                                                            .join(
+                                                                " ",
+                                                            )}
+                                                        disabled={
+                                                            loading
+                                                        }
+                                                        onClick={() =>
+                                                            handleNewFrontPage(
+                                                                file,
+                                                            )
+                                                        }
+                                                    >
+
+                                                        <Star
+                                                            size={15}
+                                                            fill={
+                                                                isCover
+                                                                    ? "currentColor"
+                                                                    : "none"
+                                                            }
+                                                            aria-hidden="true"
+                                                        />
+
+
+                                                        <span>
+                                                            {isCover
+                                                                ? "Portada"
+                                                                : "Hacer portada"}
+                                                        </span>
+
+                                                    </button>
+
+
+                                                    <button
+                                                        type="button"
+                                                        className="eventForm__removeImage"
+                                                        aria-label={
+                                                            `Quitar ${file.name}`
+                                                        }
+                                                        title="Quitar fotografía"
+                                                        disabled={
+                                                            loading
+                                                        }
+                                                        onClick={() =>
+                                                            handleRemoveImage(
+                                                                file,
+                                                            )
+                                                        }
+                                                    >
+                                                        <X
+                                                            size={18}
+                                                            aria-hidden="true"
+                                                        />
+                                                    </button>
+
+                                                </div>
+                                            );
+                                        },
                                     )}
 
                                 </div>
@@ -1427,9 +1897,7 @@ export function EventForm({
 
 
                     <span>
-                        {
-                            serverError
-                        }
+                        {serverError}
                     </span>
 
                 </div>
@@ -1471,7 +1939,6 @@ export function EventForm({
                         loading
                     }
                 >
-
                     {isEdit
                         ? hasSelectedImages
                             ? "Guardar y subir fotografías"
@@ -1479,7 +1946,6 @@ export function EventForm({
                         : hasSelectedImages
                             ? "Crear evento y subir fotografías"
                             : "Crear evento"}
-
                 </AdminButton>
 
             </div>
