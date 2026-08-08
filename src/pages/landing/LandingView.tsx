@@ -6,7 +6,7 @@ import {
     Mail,
     Music2,
     Send,
-    X,
+    X, ArrowRight,
 } from "lucide-react";
 
 import {
@@ -46,57 +46,91 @@ import {
 } from "../../services/hero-photo/hero-photo.service.ts";
 
 import "./landing-view.css";
+import {useNavigate} from "react-router-dom";
 
 
-interface FeaturedPhoto {
-    title: string;
+interface SelectedWorkImage {
+    id: number;
 
-    category: string;
+    secure_url: string;
 
-    image: string;
+    alt_esp?: string | null;
+
+    alt_eng?: string | null;
+}
+
+
+interface SelectedWorkEvent {
+    id: number;
+
+    title_esp: string;
+
+    title_eng: string;
+
+    description_esp: string;
+
+    description_eng: string;
+
+    event_date: string;
+
+    location: string;
+
+    is_selected: boolean;
+
+    front_page:
+        SelectedWorkImage |
+        null;
 }
 
 
 /*
  * =========================================================
- * Featured photos
+ * API
  * =========================================================
  */
 
-const featuredPhotos: FeaturedPhoto[] = [
-    {
-        title:
-            "Mountain Silence",
+const BACKEND_URL = (
+    import.meta.env.VITE_API_URL ??
+    "http://localhost:3018"
+).replace(
+    /\/$/,
+    "",
+);
 
-        category:
-            "Landscape",
 
-        image:
-            "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
-    },
+const API_URL =
+    `${BACKEND_URL}/api`;
 
-    {
-        title:
-            "Forest Road",
 
-        category:
-            "Nature",
+const SELECTED_WORK_LIMIT =
+    6;
 
-        image:
-            "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80",
-    },
 
-    {
-        title:
-            "Ocean Light",
+function getSelectedWorkImageUrl(
+    imageUrl: string,
+): string {
+    if (
+        imageUrl.startsWith(
+            "http://",
+        ) ||
+        imageUrl.startsWith(
+            "https://",
+        )
+    ) {
+        return imageUrl;
+    }
 
-        category:
-            "Travel",
 
-        image:
-            "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
-    },
-];
+    const path =
+        imageUrl.startsWith(
+            "/",
+        )
+            ? imageUrl
+            : `/${imageUrl}`;
+
+
+    return `${BACKEND_URL}${path}`;
+}
 
 
 /*
@@ -134,11 +168,8 @@ const TIKTOK_URL =
 
 
 export function LandingView() {
-    /*
-     * =========================================================
-     * Hero photos
-     * =========================================================
-     */
+
+    const navigate = useNavigate();
 
     const {
         photos:
@@ -169,6 +200,155 @@ export function LandingView() {
         useState(
             false,
         );
+
+
+    /*
+     * =========================================================
+     * Selected Work
+     * =========================================================
+     */
+
+    const [
+        selectedWork,
+        setSelectedWork,
+    ] =
+        useState<
+            SelectedWorkEvent[]
+        >(
+            [],
+        );
+
+
+    const [
+        selectedWorkLoading,
+        setSelectedWorkLoading,
+    ] =
+        useState(
+            true,
+        );
+
+
+    const [
+        selectedWorkError,
+        setSelectedWorkError,
+    ] =
+        useState<
+            string |
+            null
+        >(
+            null,
+        );
+
+
+    const [
+        activeSelectedWorkId,
+        setActiveSelectedWorkId,
+    ] =
+        useState<
+            number |
+            null
+        >(
+            null,
+        );
+
+
+    /*
+     * =========================================================
+     * Load Selected Work
+     * =========================================================
+     */
+
+    useEffect(
+        () => {
+            let ignore =
+                false;
+
+
+            fetch(
+                `${API_URL}/events/selected-work?limit=${SELECTED_WORK_LIMIT}`,
+            )
+                .then(
+                    async (
+                        response,
+                    ) => {
+                        if (
+                            !response.ok
+                        ) {
+                            throw new Error(
+                                "No se han podido cargar las sesiones seleccionadas.",
+                            );
+                        }
+
+
+                        return (
+                            await response.json()
+                        ) as SelectedWorkEvent[];
+                    },
+                )
+                .then(
+                    (
+                        data,
+                    ) => {
+                        if (
+                            ignore
+                        ) {
+                            return;
+                        }
+
+
+                        setSelectedWork(
+                            data,
+                        );
+
+
+                        setSelectedWorkError(
+                            null,
+                        );
+                    },
+                )
+                .catch(
+                    (
+                        error:
+                        unknown,
+                    ) => {
+                        if (
+                            ignore
+                        ) {
+                            return;
+                        }
+
+
+                        setSelectedWorkError(
+                            error instanceof
+                            Error
+                                ? error.message
+                                : "No se han podido cargar las sesiones.",
+                        );
+                    },
+                )
+                .finally(
+                    () => {
+                        if (
+                            ignore
+                        ) {
+                            return;
+                        }
+
+
+                        setSelectedWorkLoading(
+                            false,
+                        );
+                    },
+                );
+
+
+            return () => {
+                ignore =
+                    true;
+            };
+        },
+        [],
+    );
 
 
     /*
@@ -295,6 +475,27 @@ export function LandingView() {
     ) {
         setHeroPhotoIndex(
             index,
+        );
+    }
+
+
+    /*
+     * =========================================================
+     * Selected Work interaction
+     * =========================================================
+     */
+
+    function handleSelectedWorkClick(
+        eventId: number,
+    ) {
+        setActiveSelectedWorkId(
+            (
+                current,
+            ) =>
+                current ===
+                eventId
+                    ? null
+                    : eventId,
         );
     }
 
@@ -737,7 +938,7 @@ export function LandingView() {
 
 
             {/* =================================================
-                Featured Work
+                Selected Work
             ================================================= */}
 
             <section
@@ -758,58 +959,237 @@ export function LandingView() {
 
 
                     <p>
-                        Una selección de mis sesiones de fotografía preferidas que representan mi estilo y pasión por capturar todo con precisión
+                        Una selección de mis sesiones
+                        de fotografía preferidas que
+                        representan mi estilo y pasión
+                        por capturar cada momento con
+                        precisión.
                     </p>
 
                 </div>
 
 
-                <div className="portfolio-landing__gallery">
+                {selectedWorkLoading && (
+                    <div className="portfolio-landing__selected-state">
 
-                    {featuredPhotos.map(
-                        (
-                            photo,
-                        ) => (
-                            <article
-                                key={
-                                    photo.title
-                                }
-                                className="portfolio-landing__photo-card"
-                            >
+                        <span className="portfolio-landing__selected-state-icon">
 
-                                <img
-                                    src={
-                                        photo.image
-                                    }
-                                    alt={
-                                        photo.title
-                                    }
-                                    loading="lazy"
+                            <Image
+                                size={24}
+                                strokeWidth={1.7}
+                                aria-hidden="true"
+                            />
+
+                        </span>
+
+
+                        <span>
+                            Cargando sesiones...
+                        </span>
+
+                    </div>
+                )}
+
+
+                {/* =============================================
+                    Error
+                ============================================= */}
+
+                {!selectedWorkLoading &&
+                    selectedWorkError && (
+                        <div
+                            className="portfolio-landing__selected-state"
+                            role="alert"
+                        >
+
+                            <span className="portfolio-landing__selected-state-icon">
+
+                                <Image
+                                    size={24}
+                                    strokeWidth={1.7}
+                                    aria-hidden="true"
                                 />
 
-
-                                <div className="portfolio-landing__photo-content">
-
-                                    <span>
-                                        {
-                                            photo.category
-                                        }
-                                    </span>
+                            </span>
 
 
-                                    <H3>
-                                        {
-                                            photo.title
-                                        }
-                                    </H3>
+                            <span>
+                                {selectedWorkError}
+                            </span>
 
-                                </div>
-
-                            </article>
-                        ),
+                        </div>
                     )}
 
-                </div>
+
+                {/* =============================================
+                    Empty
+                ============================================= */}
+
+                {!selectedWorkLoading &&
+                    !selectedWorkError &&
+                    selectedWork.length ===
+                    0 && (
+                        <div className="portfolio-landing__selected-state">
+
+                            <span className="portfolio-landing__selected-state-icon">
+
+                                <Image
+                                    size={24}
+                                    strokeWidth={1.7}
+                                    aria-hidden="true"
+                                />
+
+                            </span>
+
+
+                            <span>
+                                Todavía no hay sesiones
+                                seleccionadas.
+                            </span>
+
+                        </div>
+                    )}
+
+
+                {/* =============================================
+                    Sessions
+                ============================================= */}
+
+                {!selectedWorkLoading &&
+                    !selectedWorkError &&
+                    selectedWork.length >
+                    0 && (
+                        <div
+                            className={[
+                                "portfolio-landing__selected-grid",
+
+                                `portfolio-landing__selected-grid--${Math.min(
+                                    selectedWork.length,
+                                    SELECTED_WORK_LIMIT,
+                                )}`,
+                            ].join(
+                                " ",
+                            )}
+                        >
+
+                            {selectedWork.map(
+                                (
+                                    event,
+                                ) => {
+                                    const frontPage =
+                                        event.front_page;
+
+
+                                    if (
+                                        !frontPage
+                                    ) {
+                                        return null;
+                                    }
+
+
+                                    const isActive =
+                                        activeSelectedWorkId ===
+                                        event.id;
+
+
+                                    return (
+                                        <button
+                                            key={
+                                                event.id
+                                            }
+                                            type="button"
+                                            className={[
+                                                "portfolio-landing__selected-card",
+
+                                                isActive
+                                                    ? "portfolio-landing__selected-card--active"
+                                                    : "",
+                                            ]
+                                                .filter(
+                                                    Boolean,
+                                                )
+                                                .join(
+                                                    " ",
+                                                )}
+                                            aria-pressed={
+                                                isActive
+                                            }
+                                            aria-label={
+                                                `Sesión ${event.title_esp}`
+                                            }
+                                            onClick={() =>
+                                                handleSelectedWorkClick(
+                                                    event.id,
+                                                )
+                                            }
+                                        >
+
+                                            <img
+                                                className="portfolio-landing__selected-image"
+                                                onClick={() => {navigate(`/event/${event.id}`)}}
+                                                src={
+                                                    getSelectedWorkImageUrl(
+                                                        frontPage.secure_url,
+                                                    )
+                                                }
+                                                alt={
+                                                    frontPage.alt_esp?.trim() ||
+                                                    event.title_esp
+                                                }
+                                                loading="lazy"
+                                                decoding="async"
+                                            />
+
+
+                                            <span
+                                                className="portfolio-landing__selected-gradient"
+                                                aria-hidden="true"
+                                            />
+
+
+                                            <span
+                                                className="portfolio-landing__selected-overlay"
+                                                aria-hidden="true"
+                                            />
+
+
+                                            <span className="portfolio-landing__selected-content">
+
+                                                <strong className="portfolio-landing__selected-title">
+                                                    {
+                                                        event.title_esp
+                                                    }
+                                                </strong>
+
+                                            </span>
+
+                                        </button>
+                                    );
+                                },
+                            )}
+
+                            <button
+                                type="button"
+                                className="portfolio-landing__selected-more"
+                                onClick={() =>
+                                    navigate(
+                                        "/events",
+                                    )
+                                }
+                            >
+    <span>
+        Ver todas las sesiones
+    </span>
+
+                                <ArrowRight
+                                    size={19}
+                                    strokeWidth={2}
+                                    aria-hidden="true"
+                                />
+                            </button>
+
+                        </div>
+                    )}
 
             </section>
 

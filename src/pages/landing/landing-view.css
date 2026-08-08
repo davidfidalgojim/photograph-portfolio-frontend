@@ -808,15 +808,17 @@
 
 
 /* =========================================================
-   Gallery
+   Selected Work
    ========================================================= */
 
-.portfolio-landing__gallery {
+.portfolio-landing__selected-grid {
+    width: 100%;
+
     display: grid;
 
     grid-template-columns:
         repeat(
-            3,
+            6,
             minmax(0, 1fr)
         );
 
@@ -825,12 +827,38 @@
 }
 
 
-.portfolio-landing__photo-card {
+/* =========================================================
+   Selected Work card
+   ========================================================= */
+
+.portfolio-landing__selected-card {
     position: relative;
 
-    min-height: 30rem;
+    grid-column:
+            span 2;
+
+    width: 100%;
+    min-width: 0;
+
+    /*
+     * Formato consistente.
+     *
+     * Es ligeramente más horizontal
+     * que un cuadrado para que no
+     * ocupe tanta altura.
+     */
+    aspect-ratio:
+            4 / 3;
+
+    padding: 0;
 
     overflow: hidden;
+
+    appearance: none;
+
+    cursor: pointer;
+
+    color: inherit;
 
     background:
             var(--color-surface);
@@ -843,52 +871,157 @@
             var(--radius-2xl);
 
     box-shadow:
-            var(--shadow-sm);
+            var(--shadow-md);
+
+    isolation: isolate;
+
+    text-align: left;
+
+    transform: none;
+
+    transition:
+            border-color
+            var(--transition-base),
+            box-shadow
+            var(--transition-base);
 }
 
 
-.portfolio-landing__photo-card img {
+.portfolio-landing__selected-card:hover,
+.portfolio-landing__selected-card:active,
+.portfolio-landing__selected-card--active {
+    border-color:
+            color-mix(
+                    in srgb,
+                    var(--color-brand) 38%,
+                    var(--color-border)
+            );
+
+    box-shadow:
+            var(--shadow-lg);
+
+    transform: none;
+}
+
+
+.portfolio-landing__selected-card:focus-visible {
+    outline:
+            2px solid
+            var(--color-brand);
+
+    outline-offset:
+            4px;
+}
+
+
+/* =========================================================
+   Image
+   ========================================================= */
+
+.portfolio-landing__selected-image {
+    position: absolute;
+    inset: 0;
+
+    z-index: 0;
+
     width: 100%;
     height: 100%;
-    min-height: 30rem;
+
+    display: block;
 
     object-fit: cover;
+    object-position: center;
+
+    transform:
+            scale(1.001);
 
     transition:
             transform
-            var(--transition-slow),
+            650ms ease,
             filter
             var(--transition-slow);
 }
 
 
-.portfolio-landing__photo-card:hover img {
-    filter:
-            brightness(0.85);
-
+.portfolio-landing__selected-card:hover
+.portfolio-landing__selected-image,
+.portfolio-landing__selected-card:focus-visible
+.portfolio-landing__selected-image,
+.portfolio-landing__selected-card--active
+.portfolio-landing__selected-image {
     transform:
-            scale(1.04);
+            scale(1.035);
 }
 
 
-.portfolio-landing__photo-card::after {
-    content: "";
+/* =========================================================
+   Permanent gradient
+   ========================================================= */
 
+.portfolio-landing__selected-gradient {
     position: absolute;
     inset: 0;
+
+    z-index: 1;
 
     background:
             linear-gradient(
                     to top,
-                    var(--color-overlay-strong),
-                    transparent 58%
+                    rgba(0, 0, 0, 0.78) 0%,
+                    rgba(0, 0, 0, 0.34) 28%,
+                    rgba(0, 0, 0, 0.06) 58%,
+                    transparent 78%
             );
 
     pointer-events: none;
 }
 
 
-.portfolio-landing__photo-content {
+/* =========================================================
+   Hover / clicked overlay
+   ========================================================= */
+
+.portfolio-landing__selected-overlay {
+    position: absolute;
+    inset: 0;
+
+    z-index: 2;
+
+    background:
+            rgba(0, 0, 0, 0);
+
+    pointer-events: none;
+
+    transition:
+            background-color
+            300ms ease,
+            backdrop-filter
+            300ms ease;
+}
+
+
+.portfolio-landing__selected-card:hover
+.portfolio-landing__selected-overlay,
+.portfolio-landing__selected-card:focus-visible
+.portfolio-landing__selected-overlay,
+.portfolio-landing__selected-card--active
+.portfolio-landing__selected-overlay {
+    background:
+            rgba(0, 0, 0, 0.42);
+
+    backdrop-filter:
+            blur(1px);
+
+    -webkit-backdrop-filter:
+            blur(1px);
+}
+
+
+/* =========================================================
+   Content
+   ========================================================= */
+
+.portfolio-landing__selected-content {
     position: absolute;
 
     right:
@@ -900,40 +1033,563 @@
     left:
             var(--space-5);
 
-    z-index:
-            var(--z-base);
+    z-index: 3;
+
+    min-width: 0;
 
     display: flex;
     flex-direction: column;
 
     gap:
             var(--space-2);
+
+    pointer-events: none;
+
+    transition:
+            transform
+            var(--transition-base);
 }
 
 
-.portfolio-landing__photo-content span {
-    color:
-            var(--color-brand-hover);
-
-    font-size:
-            var(--font-size-xs);
-
-    font-weight:
-            var(--font-weight-semibold);
-
-    letter-spacing:
-            0.08em;
-
-    text-transform:
-            uppercase;
+.portfolio-landing__selected-card:hover
+.portfolio-landing__selected-content,
+.portfolio-landing__selected-card:focus-visible
+.portfolio-landing__selected-content,
+.portfolio-landing__selected-card--active
+.portfolio-landing__selected-content {
+    transform:
+            translateY(-3px);
 }
 
 
-.portfolio-landing__photo-content h3 {
+/* =========================================================
+   Title
+   ========================================================= */
+
+.portfolio-landing__selected-title {
+    overflow: hidden;
+
     color:
             #ffffff;
+
+    font-size:
+            clamp(
+                    1rem,
+                    1.5vw,
+                    1.35rem
+            );
+
+    font-weight:
+            var(--font-weight-bold);
+
+    line-height:
+            1.2;
+
+    text-shadow:
+            0 2px 14px
+            rgba(0, 0, 0, 0.45);
+
+    display:
+            -webkit-box;
+
+    -webkit-box-orient:
+            vertical;
+
+    -webkit-line-clamp:
+            2;
 }
 
+
+/* =========================================================
+   Distribution - 1 session
+   =========================================================
+   Antes ocupaba TODO el ancho y,
+   al ser cuadrada, se hacía gigante.
+
+   Ahora queda centrada y controlada.
+   ========================================================= */
+
+.portfolio-landing__selected-grid--1 {
+    display: flex;
+
+    justify-content:
+            center;
+}
+
+
+.portfolio-landing__selected-grid--1
+.portfolio-landing__selected-card {
+    width:
+            min(
+                    100%,
+                    34rem
+            );
+
+    aspect-ratio:
+            4 / 3;
+}
+
+
+/* =========================================================
+   Distribution - 2 sessions
+   ========================================================= */
+
+.portfolio-landing__selected-grid--2
+.portfolio-landing__selected-card {
+    grid-column:
+            span 3;
+}
+
+
+/* =========================================================
+   Distribution - 3 sessions
+   ========================================================= */
+
+.portfolio-landing__selected-grid--3
+.portfolio-landing__selected-card {
+    grid-column:
+            span 2;
+}
+
+
+/* =========================================================
+   Distribution - 4 sessions
+   ========================================================= */
+
+.portfolio-landing__selected-grid--4
+.portfolio-landing__selected-card {
+    grid-column:
+            span 3;
+}
+
+
+/* =========================================================
+   Distribution - 5 sessions
+   ========================================================= */
+
+.portfolio-landing__selected-grid--5
+.portfolio-landing__selected-card {
+    grid-column:
+            span 2;
+}
+
+
+.portfolio-landing__selected-grid--5
+.portfolio-landing__selected-card:nth-last-child(-n + 2) {
+    grid-column:
+            span 3;
+}
+
+
+/* =========================================================
+   Distribution - 6 sessions
+   ========================================================= */
+
+.portfolio-landing__selected-grid--6
+.portfolio-landing__selected-card {
+    grid-column:
+            span 2;
+}
+
+
+/* =========================================================
+   Loading / error / empty
+   ========================================================= */
+
+.portfolio-landing__selected-state {
+    width: 100%;
+
+    min-height:
+            14rem;
+
+    padding:
+            var(--space-8);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap:
+            var(--space-3);
+
+    color:
+            var(--color-text-muted);
+
+    background:
+            var(--color-surface);
+
+    border:
+            1px solid
+            var(--color-border);
+
+    border-radius:
+            var(--radius-2xl);
+
+    font-size:
+            var(--font-size-sm);
+
+    text-align:
+            center;
+}
+
+
+.portfolio-landing__selected-state-icon {
+    width: 48px;
+    height: 48px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    color:
+            var(--color-brand);
+
+    background:
+            var(--color-brand-muted);
+
+    border:
+            1px solid
+            var(--color-border);
+
+    border-radius:
+            var(--radius-xl);
+}
+
+
+/* =========================================================
+   Tablet
+   ========================================================= */
+
+@media (max-width: 960px) {
+
+    .portfolio-landing__selected-grid:not(
+        .portfolio-landing__selected-grid--1
+    ) {
+        grid-template-columns:
+            repeat(
+                2,
+                minmax(0, 1fr)
+            );
+    }
+
+
+    .portfolio-landing__selected-grid:not(
+        .portfolio-landing__selected-grid--1
+    )
+    .portfolio-landing__selected-card {
+        grid-column:
+                span 1;
+    }
+
+
+    /*
+     * Si queda una tarjeta sola
+     * en la última fila, la centramos.
+     */
+
+    .portfolio-landing__selected-grid:not(
+        .portfolio-landing__selected-grid--1
+    )
+    .portfolio-landing__selected-card:last-child:nth-child(odd) {
+        grid-column:
+                1 / -1;
+
+        width:
+                min(
+                        100%,
+                        34rem
+                );
+
+        justify-self:
+                center;
+    }
+
+
+    .portfolio-landing__selected-grid--1
+    .portfolio-landing__selected-card {
+        width:
+                min(
+                        100%,
+                        32rem
+                );
+    }
+
+
+    .portfolio-landing__selected-content {
+        right:
+                var(--space-4);
+
+        bottom:
+                var(--space-4);
+
+        left:
+                var(--space-4);
+    }
+}
+
+
+/* =========================================================
+   Mobile
+   ========================================================= */
+
+@media (max-width: 640px) {
+
+    .portfolio-landing__selected-grid,
+    .portfolio-landing__selected-grid--1 {
+        display: grid;
+
+        grid-template-columns:
+            1fr;
+
+        gap:
+                var(--space-4);
+    }
+
+
+    .portfolio-landing__selected-grid
+    .portfolio-landing__selected-card,
+    .portfolio-landing__selected-grid--1
+    .portfolio-landing__selected-card {
+        grid-column:
+                1 / -1;
+
+        width:
+                100%;
+
+        max-width:
+                none;
+
+        /*
+         * En móvil puede ser un poco
+         * más vertical sin hacerse enorme.
+         */
+        aspect-ratio:
+                4 / 3;
+    }
+
+
+    .portfolio-landing__selected-title {
+        font-size:
+                1.1rem;
+    }
+}
+
+
+/* =========================================================
+   Very small mobile
+   ========================================================= */
+
+@media (max-width: 420px) {
+
+    .portfolio-landing__selected-card,
+    .portfolio-landing__selected-grid--1
+    .portfolio-landing__selected-card {
+        aspect-ratio:
+                1 / 0.82;
+    }
+
+
+    .portfolio-landing__selected-content {
+        right:
+                var(--space-3);
+
+        bottom:
+                var(--space-3);
+
+        left:
+                var(--space-3);
+    }
+}
+
+
+/* =========================================================
+   Reduced motion
+   ========================================================= */
+
+@media (
+prefers-reduced-motion:
+        reduce
+) {
+
+    .portfolio-landing__selected-card,
+    .portfolio-landing__selected-image,
+    .portfolio-landing__selected-overlay,
+    .portfolio-landing__selected-content {
+        transition:
+                none;
+    }
+
+
+    .portfolio-landing__selected-card:hover
+    .portfolio-landing__selected-image,
+    .portfolio-landing__selected-card:focus-visible
+    .portfolio-landing__selected-image,
+    .portfolio-landing__selected-card--active
+    .portfolio-landing__selected-image {
+        transform:
+                none;
+    }
+}
+
+.portfolio-landing__selected-more {
+    grid-column:
+            1 / -1;
+
+    width:
+            100%;
+
+    min-height:
+            3.5rem;
+
+    margin-top:
+            var(--space-1);
+
+    padding:
+            0
+            var(--space-5);
+
+    display:
+            flex;
+
+    align-items:
+            center;
+
+    justify-content:
+            center;
+
+    gap:
+            var(--space-3);
+
+    cursor:
+            pointer;
+
+    appearance:
+            none;
+
+    color:
+            #ffffff;
+
+    background:
+            var(--color-brand);
+
+    border:
+            1px solid
+            var(--color-brand);
+
+    border-radius:
+            var(--radius-xl);
+
+    box-shadow:
+            var(--shadow-sm);
+
+    font:
+            inherit;
+
+    font-size:
+            var(--font-size-sm);
+
+    font-weight:
+            var(--font-weight-bold);
+
+    text-align:
+            center;
+
+    transition:
+            background-color
+            var(--transition-base),
+            border-color
+            var(--transition-base),
+            box-shadow
+            var(--transition-base);
+}
+
+
+.portfolio-landing__selected-more svg {
+    flex:
+            0 0 auto;
+
+    color:
+            #ffffff;
+
+    transition:
+            transform
+            var(--transition-base);
+}
+
+
+.portfolio-landing__selected-more:hover {
+    color:
+            #ffffff;
+
+    background:
+            var(--color-brand-hover);
+
+    border-color:
+            var(--color-brand-hover);
+
+    box-shadow:
+            var(--shadow-glow);
+}
+
+
+.portfolio-landing__selected-more:hover svg {
+    transform:
+            translateX(
+                    4px
+            );
+}
+
+
+.portfolio-landing__selected-more:active {
+    background:
+            var(--color-brand-active);
+
+    border-color:
+            var(--color-brand-active);
+}
+
+
+.portfolio-landing__selected-more:focus-visible {
+    outline:
+            2px solid
+            var(--color-brand-hover);
+
+    outline-offset:
+            3px;
+}
+
+
+@media (max-width: 640px) {
+
+    .portfolio-landing__selected-more {
+        min-height:
+                3.25rem;
+
+        padding:
+                0
+                var(--space-4);
+    }
+}
+
+
+@media (
+prefers-reduced-motion:
+        reduce
+) {
+
+    .portfolio-landing__selected-more,
+    .portfolio-landing__selected-more svg {
+        transition:
+                none;
+    }
+
+
+    .portfolio-landing__selected-more:hover svg {
+        transform:
+                none;
+    }
+}
 
 /* =========================================================
    Contact
@@ -1465,9 +2121,24 @@ prefers-reduced-motion:
 
     .portfolio-landing__hero-arrow,
     .portfolio-landing__hero-dot,
+    .portfolio-landing__selected-card,
+    .portfolio-landing__selected-image,
+    .portfolio-landing__selected-overlay,
+    .portfolio-landing__selected-content,
     .portfolio-landing__social-link,
     .portfolio-landing__contact-email {
         transition:
+                none;
+    }
+
+
+    .portfolio-landing__selected-card:hover
+    .portfolio-landing__selected-image,
+    .portfolio-landing__selected-card:focus-visible
+    .portfolio-landing__selected-image,
+    .portfolio-landing__selected-card--active
+    .portfolio-landing__selected-image {
+        transform:
                 none;
     }
 }
@@ -1518,16 +2189,45 @@ prefers-reduced-motion:
     }
 
 
-    .portfolio-landing__gallery {
+    .portfolio-landing__selected-grid {
         grid-template-columns:
-            1fr;
+            repeat(
+                2,
+                minmax(0, 1fr)
+            );
     }
 
 
-    .portfolio-landing__photo-card,
-    .portfolio-landing__photo-card img {
-        min-height:
-                26rem;
+    .portfolio-landing__selected-grid
+    .portfolio-landing__selected-card {
+        grid-column:
+                span 1;
+    }
+
+
+    .portfolio-landing__selected-grid
+    .portfolio-landing__selected-card:last-child:nth-child(odd) {
+        grid-column:
+                1 / -1;
+    }
+
+
+    .portfolio-landing__selected-grid--1
+    .portfolio-landing__selected-card {
+        grid-column:
+                1 / -1;
+    }
+
+
+    .portfolio-landing__selected-content {
+        right:
+                var(--space-4);
+
+        bottom:
+                var(--space-4);
+
+        left:
+                var(--space-4);
     }
 
 
@@ -1678,10 +2378,35 @@ prefers-reduced-motion:
     }
 
 
-    .portfolio-landing__photo-card,
-    .portfolio-landing__photo-card img {
-        min-height:
-                22rem;
+    .portfolio-landing__selected-grid {
+        grid-template-columns:
+            1fr;
+
+        gap:
+                var(--space-4);
+    }
+
+
+    .portfolio-landing__selected-grid
+    .portfolio-landing__selected-card {
+        grid-column:
+                1 / -1;
+    }
+
+
+    .portfolio-landing__selected-card {
+        aspect-ratio:
+                1 / 1;
+    }
+
+
+    .portfolio-landing__selected-title {
+        font-size:
+                clamp(
+                        1.15rem,
+                        6vw,
+                        1.6rem
+                );
     }
 
 
