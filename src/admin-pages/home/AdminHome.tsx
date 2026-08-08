@@ -5,7 +5,7 @@ import {
     ShieldCheck,
     Tags,
     Image,
-    type LucideIcon, Star,
+    type LucideIcon, Star, Video,
 } from "lucide-react";
 
 import {
@@ -59,16 +59,16 @@ const adminNavigation:
 
     {
         label:
-            "Estadísticas",
+            "Gestión redes sociales",
 
         description:
-            "Consulta métricas y datos generales de la plataforma.",
+            "Añade o actualiza los enlaces de las redes sociales visibles en la web",
 
         href:
-            "/admin/statistics",
+            "/admin/social-media",
 
         icon:
-        BarChart3,
+        Video,
     },
     {
         label:
@@ -95,6 +95,19 @@ const adminNavigation:
 
         icon:
         Star,
+    },
+    {
+        label:
+            "Estadísticas",
+
+        description:
+            "Consulta métricas y datos generales de la plataforma.",
+
+        href:
+            "/admin/statistics",
+
+        icon:
+        BarChart3,
     },
 
 ];

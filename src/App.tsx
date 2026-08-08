@@ -27,6 +27,7 @@ import {CreateEvent} from "./admin-pages/events/CreateEvent.tsx";
 import {EventView} from "./pages/EventView/EventView.tsx";
 import {HeroAdminView} from "./admin-pages/hero-selector/hero-admin-view.tsx";
 import {EventsGalleryView} from "./pages/GalleryView/EventsGalleryView.tsx";
+import {ContactSettingsView} from "./admin-pages/contact-config/ContactSettingsView.tsx";
 
 export default function App() {
     return (
@@ -103,6 +104,13 @@ export default function App() {
                     path="/admin/events/:id/edit"
                     element={
                         <EditEvent />
+                    }
+                />
+
+                <Route
+                    path="/admin/social-media"
+                    element={
+                        <ContactSettingsView />
                     }
                 />
 
