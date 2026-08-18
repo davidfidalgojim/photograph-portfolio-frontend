@@ -21,6 +21,10 @@ import {
 } from "react-router-dom";
 
 import {
+    useTranslation,
+} from "react-i18next";
+
+import {
     H1,
     H2,
     H3,
@@ -51,10 +55,15 @@ import {
     getHeroPhotoUrl,
 } from "../../services/hero-photo/hero-photo.service.ts";
 
-import "./landing-view.css";
-import {usePublicSocialLinks} from "../../hooks/social-links/usePublicSocialLinks.ts";
-import {usePublicContactSettings} from "../../hooks/contact-settings/usePublicContactSettings.ts";
+import {
+    usePublicSocialLinks,
+} from "../../hooks/social-links/usePublicSocialLinks.ts";
 
+import {
+    usePublicContactSettings,
+} from "../../hooks/contact-settings/usePublicContactSettings.ts";
+
+import "./landing-view.css";
 
 
 interface SelectedWorkImage {
@@ -90,6 +99,7 @@ interface SelectedWorkEvent {
         null;
 }
 
+
 const BACKEND_URL = (
     import.meta.env.VITE_API_URL ??
     "http://localhost:3018"
@@ -106,9 +116,13 @@ const API_URL =
 const SELECTED_WORK_LIMIT =
     6;
 
+
+const HERO_INTERVAL =
+    5000;
+
+
 function getSelectedWorkImageUrl(
-    imageUrl:
-    string,
+    imageUrl: string,
 ): string {
     if (
         imageUrl.startsWith(
@@ -121,7 +135,6 @@ function getSelectedWorkImageUrl(
         return imageUrl;
     }
 
-
     const path =
         imageUrl.startsWith(
             "/",
@@ -129,20 +142,17 @@ function getSelectedWorkImageUrl(
             ? imageUrl
             : `/${imageUrl}`;
 
-
     return `${BACKEND_URL}${path}`;
 }
 
 
 function getSocialIcon(
-    iconName:
-    string,
+    iconName: string,
 ): LucideIcon {
     const icon =
         icons[
             iconName as keyof typeof icons
             ];
-
 
     return (
         icon ??
@@ -150,8 +160,20 @@ function getSocialIcon(
     );
 }
 
-const HERO_INTERVAL =
-    5000;
+
+function normalizeLanguage(
+    language:
+        string |
+        undefined,
+): string {
+    return (
+        language
+            ?.trim()
+            .toLowerCase()
+            .split("-")[0] ??
+        "es"
+    );
+}
 
 
 export function LandingView() {
@@ -159,7 +181,20 @@ export function LandingView() {
         useNavigate();
 
     const {
+        t,
+        i18n,
+    } =
+        useTranslation();
 
+
+    const currentLanguage =
+        normalizeLanguage(
+            i18n.resolvedLanguage ??
+            i18n.language,
+        );
+
+
+    const {
         loading:
             contactSettingsLoading,
 
@@ -179,6 +214,7 @@ export function LandingView() {
             socialLinksError,
     } =
         usePublicSocialLinks();
+
 
     const {
         photos:
@@ -209,6 +245,7 @@ export function LandingView() {
         useState(
             false,
         );
+
 
     const [
         selectedWork,
@@ -241,11 +278,11 @@ export function LandingView() {
             null,
         );
 
+
     useEffect(
         () => {
             let ignore =
                 false;
-
 
             fetch(
                 `${API_URL}/events/selected-work?limit=${SELECTED_WORK_LIMIT}`,
@@ -258,10 +295,9 @@ export function LandingView() {
                             !response.ok
                         ) {
                             throw new Error(
-                                "No se han podido cargar las sesiones seleccionadas.",
+                                "selected-work-load-error",
                             );
                         }
-
 
                         return (
                             await response.json()
@@ -278,11 +314,9 @@ export function LandingView() {
                             return;
                         }
 
-
                         setSelectedWork(
                             data,
                         );
-
 
                         setSelectedWorkError(
                             null,
@@ -290,22 +324,15 @@ export function LandingView() {
                     },
                 )
                 .catch(
-                    (
-                        error:
-                        unknown,
-                    ) => {
+                    () => {
                         if (
                             ignore
                         ) {
                             return;
                         }
 
-
                         setSelectedWorkError(
-                            error instanceof
-                            Error
-                                ? error.message
-                                : "No se han podido cargar las sesiones.",
+                            "landing.selectedWork.errors.load",
                         );
                     },
                 )
@@ -317,13 +344,11 @@ export function LandingView() {
                             return;
                         }
 
-
                         setSelectedWorkLoading(
                             false,
                         );
                     },
                 );
-
 
             return () => {
                 ignore =
@@ -358,7 +383,6 @@ export function LandingView() {
                 return;
             }
 
-
             const intervalId =
                 window.setInterval(
                     () => {
@@ -377,7 +401,6 @@ export function LandingView() {
                     HERO_INTERVAL,
                 );
 
-
             return () => {
                 window.clearInterval(
                     intervalId,
@@ -390,6 +413,7 @@ export function LandingView() {
         ],
     );
 
+
     function showPreviousHeroPhoto() {
         if (
             heroPhotos.length <=
@@ -397,7 +421,6 @@ export function LandingView() {
         ) {
             return;
         }
-
 
         setHeroPhotoIndex(
             (
@@ -421,7 +444,6 @@ export function LandingView() {
             return;
         }
 
-
         setHeroPhotoIndex(
             (
                 current,
@@ -436,13 +458,13 @@ export function LandingView() {
 
 
     function showHeroPhoto(
-        index:
-        number,
+        index: number,
     ) {
         setHeroPhotoIndex(
             index,
         );
     }
+
 
     function handleContactSubmit(
         values:
@@ -455,6 +477,50 @@ export function LandingView() {
     }
 
 
+    function getEventTitle(
+        event:
+        SelectedWorkEvent,
+    ): string {
+        if (
+            currentLanguage ===
+            "en"
+        ) {
+            return (
+                event.title_eng?.trim() ||
+                event.title_esp
+            );
+        }
+
+        return event.title_esp;
+    }
+
+
+    function getEventImageAlt(
+        event:
+        SelectedWorkEvent,
+
+        image:
+        SelectedWorkImage,
+    ): string {
+        if (
+            currentLanguage ===
+            "en"
+        ) {
+            return (
+                image.alt_eng?.trim() ||
+                event.title_eng?.trim() ||
+                image.alt_esp?.trim() ||
+                event.title_esp
+            );
+        }
+
+        return (
+            image.alt_esp?.trim() ||
+            event.title_esp
+        );
+    }
+
+
     const contactDataLoading =
         contactSettingsLoading ||
         socialLinksLoading;
@@ -463,10 +529,16 @@ export function LandingView() {
     return (
         <main className="portfolio-landing">
 
+            {/* =================================================
+                Preferences
+            ================================================= */}
+
             <div
                 className="portfolio-landing__preferences"
                 role="group"
-                aria-label="Preferencias de idioma y apariencia"
+                aria-label={t(
+                    "landing.preferences.ariaLabel",
+                )}
             >
                 <LanguageSelector />
 
@@ -474,22 +546,25 @@ export function LandingView() {
             </div>
 
 
+            {/* =================================================
+                Hero
+            ================================================= */}
+
             <section className="portfolio-landing__hero">
 
                 <div className="portfolio-landing__hero-content">
 
                     <H1>
-                        La acción no se repite
+                        {t(
+                            "landing.hero.title",
+                        )}
                     </H1>
 
 
                     <p className="portfolio-landing__description">
-                        Deportes, motor, conciertos,
-                        personas y todo lo que ocurre
-                        en medio. Fotografío momentos
-                        que duran segundos para
-                        convertirlos en imágenes que
-                        permanecen.
+                        {t(
+                            "landing.hero.description",
+                        )}
                     </p>
 
 
@@ -504,7 +579,9 @@ export function LandingView() {
                                 " ",
                             )}
                         >
-                            Ver portfolio
+                            {t(
+                                "landing.hero.viewPortfolio",
+                            )}
                         </a>
 
 
@@ -517,12 +594,15 @@ export function LandingView() {
                                 " ",
                             )}
                         >
-                            Contacto
+                            {t(
+                                "landing.hero.contact",
+                            )}
                         </a>
 
                     </div>
 
                 </div>
+
 
                 <div
                     className="portfolio-landing__hero-image-wrapper"
@@ -537,6 +617,10 @@ export function LandingView() {
                         )
                     }
                 >
+
+                    {/* =========================================
+                        Loading
+                    ========================================= */}
 
                     {heroPhotosLoading && (
                         <div className="portfolio-landing__hero-state">
@@ -553,12 +637,18 @@ export function LandingView() {
 
 
                             <span>
-                                Cargando fotografías...
+                                {t(
+                                    "landing.hero.loading",
+                                )}
                             </span>
 
                         </div>
                     )}
 
+
+                    {/* =========================================
+                        Empty / error
+                    ========================================= */}
 
                     {!heroPhotosLoading &&
                         (
@@ -580,12 +670,18 @@ export function LandingView() {
 
 
                                 <span>
-                                    No hay fotografías disponibles.
+                                    {t(
+                                        "landing.hero.empty",
+                                    )}
                                 </span>
 
                             </div>
                         )}
 
+
+                    {/* =========================================
+                        Images
+                    ========================================= */}
 
                     {!heroPhotosLoading &&
                         heroPhotos.length >
@@ -622,7 +718,14 @@ export function LandingView() {
                                             }
                                             alt={
                                                 photo.alt ??
-                                                `Fotografía ${index + 1} del portfolio`
+                                                t(
+                                                    "landing.hero.photoAlt",
+                                                    {
+                                                        number:
+                                                            index +
+                                                            1,
+                                                    },
+                                                )
                                             }
                                             loading={
                                                 index ===
@@ -647,6 +750,10 @@ export function LandingView() {
                     )}
 
 
+                    {/* =========================================
+                        Navigation
+                    ========================================= */}
+
                     {heroPhotos.length >
                         1 && (
                             <div className="portfolio-landing__hero-navigation">
@@ -654,7 +761,9 @@ export function LandingView() {
                                 <button
                                     type="button"
                                     className="portfolio-landing__hero-arrow"
-                                    aria-label="Fotografía anterior"
+                                    aria-label={t(
+                                        "landing.hero.previousPhoto",
+                                    )}
                                     onClick={
                                         showPreviousHeroPhoto
                                     }
@@ -670,7 +779,9 @@ export function LandingView() {
                                 <button
                                     type="button"
                                     className="portfolio-landing__hero-arrow"
-                                    aria-label="Siguiente fotografía"
+                                    aria-label={t(
+                                        "landing.hero.nextPhoto",
+                                    )}
                                     onClick={
                                         showNextHeroPhoto
                                     }
@@ -686,12 +797,18 @@ export function LandingView() {
                         )}
 
 
+                    {/* =========================================
+                        Dots
+                    ========================================= */}
+
                     {heroPhotos.length >
                         1 && (
                             <div
                                 className="portfolio-landing__hero-dots"
                                 role="group"
-                                aria-label="Fotografías del carrusel"
+                                aria-label={t(
+                                    "landing.hero.photosAriaLabel",
+                                )}
                             >
 
                                 {heroPhotos.map(
@@ -718,9 +835,14 @@ export function LandingView() {
                                                 .join(
                                                     " ",
                                                 )}
-                                            aria-label={
-                                                `Mostrar fotografía ${index + 1}`
-                                            }
+                                            aria-label={t(
+                                                "landing.hero.showPhoto",
+                                                {
+                                                    number:
+                                                        index +
+                                                        1,
+                                                },
+                                            )}
                                             aria-current={
                                                 index ===
                                                 activeHeroIndex
@@ -740,11 +862,17 @@ export function LandingView() {
                         )}
 
 
+                    {/* =========================================
+                        Badge
+                    ========================================= */}
+
                     {currentHeroPhoto && (
                         <div className="portfolio-landing__hero-badge">
 
                             <span>
-                                Portfolio
+                                {t(
+                                    "landing.hero.badge",
+                                )}
                             </span>
 
 
@@ -790,18 +918,17 @@ export function LandingView() {
 
                 <div className="portfolio-landing__section-header">
 
-
                     <H2>
-                        Historias en el tiempo
+                        {t(
+                            "landing.calendar.title",
+                        )}
                     </H2>
 
 
                     <p>
-                        Un recorrido por eventos,
-                        lugares y momentos capturados
-                        en diferentes fechas, siempre
-                        con la misma actitud y pasión
-                        por la fotografía.
+                        {t(
+                            "landing.calendar.description",
+                        )}
                     </p>
 
                 </div>
@@ -827,22 +954,25 @@ export function LandingView() {
 
                 <div className="portfolio-landing__section-header">
 
-
                     <H2>
-                        Sesiones seleccionadas
+                        {t(
+                            "landing.selectedWork.title",
+                        )}
                     </H2>
 
 
                     <p>
-                        Una selección de mis sesiones
-                        de fotografía preferidas que
-                        representan mi estilo y pasión
-                        por capturar cada momento con
-                        precisión.
+                        {t(
+                            "landing.selectedWork.description",
+                        )}
                     </p>
 
                 </div>
 
+
+                {/* =============================================
+                    Loading
+                ============================================= */}
 
                 {selectedWorkLoading && (
                     <div className="portfolio-landing__selected-state">
@@ -859,12 +989,18 @@ export function LandingView() {
 
 
                         <span>
-                            Cargando sesiones...
+                            {t(
+                                "landing.selectedWork.loading",
+                            )}
                         </span>
 
                     </div>
                 )}
 
+
+                {/* =============================================
+                    Error
+                ============================================= */}
 
                 {!selectedWorkLoading &&
                     selectedWorkError && (
@@ -885,12 +1021,18 @@ export function LandingView() {
 
 
                             <span>
-                                {selectedWorkError}
+                                {t(
+                                    selectedWorkError,
+                                )}
                             </span>
 
                         </div>
                     )}
 
+
+                {/* =============================================
+                    Empty
+                ============================================= */}
 
                 {!selectedWorkLoading &&
                     !selectedWorkError &&
@@ -910,12 +1052,18 @@ export function LandingView() {
 
 
                             <span>
-                                Todavía no hay sesiones seleccionadas.
+                                {t(
+                                    "landing.selectedWork.empty",
+                                )}
                             </span>
 
                         </div>
                     )}
 
+
+                {/* =============================================
+                    Grid
+                ============================================= */}
 
                 {!selectedWorkLoading &&
                     !selectedWorkError &&
@@ -941,13 +1089,16 @@ export function LandingView() {
                                     const frontPage =
                                         event.front_page;
 
-
                                     if (
                                         !frontPage
                                     ) {
                                         return null;
                                     }
 
+                                    const eventTitle =
+                                        getEventTitle(
+                                            event,
+                                        );
 
                                     return (
                                         <button
@@ -956,9 +1107,13 @@ export function LandingView() {
                                             }
                                             type="button"
                                             className="portfolio-landing__selected-card"
-                                            aria-label={
-                                                `Abrir sesión ${event.title_esp}`
-                                            }
+                                            aria-label={t(
+                                                "landing.selectedWork.openSession",
+                                                {
+                                                    title:
+                                                    eventTitle,
+                                                },
+                                            )}
                                             onClick={() =>
                                                 navigate(
                                                     `/event/${event.id}`,
@@ -974,8 +1129,10 @@ export function LandingView() {
                                                     )
                                                 }
                                                 alt={
-                                                    frontPage.alt_esp?.trim() ||
-                                                    event.title_esp
+                                                    getEventImageAlt(
+                                                        event,
+                                                        frontPage,
+                                                    )
                                                 }
                                                 loading="lazy"
                                                 decoding="async"
@@ -998,7 +1155,7 @@ export function LandingView() {
 
                                                 <strong className="portfolio-landing__selected-title">
                                                     {
-                                                        event.title_esp
+                                                        eventTitle
                                                     }
                                                 </strong>
 
@@ -1021,7 +1178,9 @@ export function LandingView() {
                             >
 
                                 <span>
-                                    Ver todas las sesiones
+                                    {t(
+                                        "landing.selectedWork.viewAll",
+                                    )}
                                 </span>
 
 
@@ -1051,20 +1210,23 @@ export function LandingView() {
                 <div className="portfolio-landing__contact-header">
 
                     <span className="portfolio-landing__eyebrow">
-                        Contacto
+                        {t(
+                            "landing.contact.eyebrow",
+                        )}
                     </span>
 
 
                     <H2>
-                        ¿Tienes algo en mente?
+                        {t(
+                            "landing.contact.title",
+                        )}
                     </H2>
 
 
                     <p>
-                        Si tienes un evento, una sesión,
-                        una colaboración o cualquier
-                        proyecto en el que la fotografía
-                        tenga algo que contar, escríbeme.
+                        {t(
+                            "landing.contact.description",
+                        )}
                     </p>
 
                 </div>
@@ -1079,10 +1241,18 @@ export function LandingView() {
                     <div className="portfolio-landing__contact-form">
 
                         <ContactForm
-                            title="Cuéntame tu idea"
-                            subtitle="Déjame los detalles del proyecto y me pondré en contacto contigo."
-                            submitLabel="Enviar mensaje"
-                            loadingLabel="Enviando..."
+                            title={t(
+                                "landing.contact.form.title",
+                            )}
+                            subtitle={t(
+                                "landing.contact.form.subtitle",
+                            )}
+                            submitLabel={t(
+                                "landing.contact.form.submit",
+                            )}
+                            loadingLabel={t(
+                                "landing.contact.form.loading",
+                            )}
                             onSubmit={
                                 handleContactSubmit
                             }
@@ -1113,12 +1283,16 @@ export function LandingView() {
                             <div>
 
                                 <H3>
-                                    Mis redes sociales
+                                    {t(
+                                        "landing.contact.social.title",
+                                    )}
                                 </H3>
 
 
                                 <p>
-                                    También puedes contactarme a través de mis redes sociales
+                                    {t(
+                                        "landing.contact.social.description",
+                                    )}
                                 </p>
 
                             </div>
@@ -1141,7 +1315,9 @@ export function LandingView() {
 
 
                                 <span>
-                                    Cargando datos de contacto...
+                                    {t(
+                                        "landing.contact.social.loading",
+                                    )}
                                 </span>
 
                             </div>
@@ -1166,8 +1342,9 @@ export function LandingView() {
 
 
                                     <span>
-                                        No se ha podido cargar
-                                        el correo de contacto.
+                                        {t(
+                                            "landing.contact.social.emailError",
+                                        )}
                                     </span>
 
                                 </div>
@@ -1175,7 +1352,7 @@ export function LandingView() {
 
 
                         {/* =====================================
-                            Social
+                            Social links
                         ===================================== */}
 
                         {!socialLinksLoading &&
@@ -1193,7 +1370,6 @@ export function LandingView() {
                                                     getSocialIcon(
                                                         socialLink.lucide_icon,
                                                     );
-
 
                                                 return (
                                                     <a
@@ -1231,6 +1407,7 @@ export function LandingView() {
                                                 );
                                             },
                                         )}
+
                                     </div>
 
                                 </div>
@@ -1254,8 +1431,9 @@ export function LandingView() {
 
 
                                     <span>
-                                        No hay redes sociales
-                                        configuradas actualmente.
+                                        {t(
+                                            "landing.contact.social.empty",
+                                        )}
                                     </span>
 
                                 </div>
@@ -1280,8 +1458,9 @@ export function LandingView() {
 
 
                                     <span>
-                                        No se han podido cargar
-                                        las redes sociales.
+                                        {t(
+                                            "landing.contact.social.error",
+                                        )}
                                     </span>
 
                                 </div>
