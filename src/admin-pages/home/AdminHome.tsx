@@ -5,7 +5,7 @@ import {
     ShieldCheck,
     Tags,
     Image,
-    type LucideIcon, Star, Video,
+    type LucideIcon,  Video,
 } from "lucide-react";
 
 import {
@@ -82,19 +82,6 @@ const adminNavigation:
 
         icon:
         Image,
-    },
-    {
-        label:
-            "Gestionar trabajo seleccionado",
-
-        description:
-            "Gestiona los eventos que aparecerán como trabajos principales en la página de inicio",
-
-        href:
-            "/admin/carousel",
-
-        icon:
-        Star,
     },
     {
         label:

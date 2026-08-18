@@ -5,7 +5,6 @@ import {
     CircleAlert,
     Image,
     LoaderCircle,
-    Mail,
     Send,
     Share2,
     icons,
@@ -57,11 +56,6 @@ import {usePublicSocialLinks} from "../../hooks/social-links/usePublicSocialLink
 import {usePublicContactSettings} from "../../hooks/contact-settings/usePublicContactSettings.ts";
 
 
-/*
- * =========================================================
- * Selected work
- * =========================================================
- */
 
 interface SelectedWorkImage {
     id: number;
@@ -96,13 +90,6 @@ interface SelectedWorkEvent {
         null;
 }
 
-
-/*
- * =========================================================
- * API
- * =========================================================
- */
-
 const BACKEND_URL = (
     import.meta.env.VITE_API_URL ??
     "http://localhost:3018"
@@ -118,13 +105,6 @@ const API_URL =
 
 const SELECTED_WORK_LIMIT =
     6;
-
-
-/*
- * =========================================================
- * Selected work image
- * =========================================================
- */
 
 function getSelectedWorkImageUrl(
     imageUrl:
@@ -154,26 +134,6 @@ function getSelectedWorkImageUrl(
 }
 
 
-/*
- * =========================================================
- * Social icon
- * =========================================================
- *
- * lucide_icon viene directamente
- * de la base de datos.
- *
- * Ejemplos:
- *
- * Instagram
- * Youtube
- * Linkedin
- * Twitch
- * Github
- *
- * Si el nombre no existe en Lucide,
- * mostramos Share2 como fallback.
- */
-
 function getSocialIcon(
     iconName:
     string,
@@ -190,37 +150,15 @@ function getSocialIcon(
     );
 }
 
-
-/*
- * =========================================================
- * Hero
- * =========================================================
- */
-
 const HERO_INTERVAL =
     5000;
 
-
-/*
- * =========================================================
- * Component
- * =========================================================
- */
 
 export function LandingView() {
     const navigate =
         useNavigate();
 
-
-    /*
-     * =====================================================
-     * Contact settings
-     * =====================================================
-     */
-
     const {
-        settings:
-            contactSettings,
 
         loading:
             contactSettingsLoading,
@@ -230,12 +168,6 @@ export function LandingView() {
     } =
         usePublicContactSettings();
 
-
-    /*
-     * =====================================================
-     * Social links
-     * =====================================================
-     */
 
     const {
         socialLinks,
@@ -247,13 +179,6 @@ export function LandingView() {
             socialLinksError,
     } =
         usePublicSocialLinks();
-
-
-    /*
-     * =====================================================
-     * Hero
-     * =====================================================
-     */
 
     const {
         photos:
@@ -285,13 +210,6 @@ export function LandingView() {
             false,
         );
 
-
-    /*
-     * =====================================================
-     * Selected Work
-     * =====================================================
-     */
-
     const [
         selectedWork,
         setSelectedWork,
@@ -322,13 +240,6 @@ export function LandingView() {
         >(
             null,
         );
-
-
-    /*
-     * =====================================================
-     * Load selected work
-     * =====================================================
-     */
 
     useEffect(
         () => {
@@ -423,12 +334,6 @@ export function LandingView() {
     );
 
 
-    /*
-     * =====================================================
-     * Current hero
-     * =====================================================
-     */
-
     const activeHeroIndex =
         heroPhotos.length >
         0
@@ -442,12 +347,6 @@ export function LandingView() {
             activeHeroIndex
             ];
 
-
-    /*
-     * =====================================================
-     * Automatic carousel
-     * =====================================================
-     */
 
     useEffect(
         () => {
@@ -490,13 +389,6 @@ export function LandingView() {
             heroPaused,
         ],
     );
-
-
-    /*
-     * =====================================================
-     * Hero controls
-     * =====================================================
-     */
 
     function showPreviousHeroPhoto() {
         if (
@@ -552,13 +444,6 @@ export function LandingView() {
         );
     }
 
-
-    /*
-     * =====================================================
-     * Contact
-     * =====================================================
-     */
-
     function handleContactSubmit(
         values:
         ContactFormValues,
@@ -570,39 +455,13 @@ export function LandingView() {
     }
 
 
-    /*
-     * =====================================================
-     * Derived contact
-     * =====================================================
-     */
-
-    const contactEmail =
-        contactSettings?.email?.trim() ??
-        "";
-
-
-    const hasContactEmail =
-        contactEmail.length >
-        0;
-
-
     const contactDataLoading =
         contactSettingsLoading ||
         socialLinksLoading;
 
 
-    /*
-     * =====================================================
-     * Render
-     * =====================================================
-     */
-
     return (
         <main className="portfolio-landing">
-
-            {/* =================================================
-                Preferences
-            ================================================= */}
 
             <div
                 className="portfolio-landing__preferences"
@@ -615,18 +474,9 @@ export function LandingView() {
             </div>
 
 
-            {/* =================================================
-                Hero
-            ================================================= */}
-
             <section className="portfolio-landing__hero">
 
                 <div className="portfolio-landing__hero-content">
-
-                    <span className="portfolio-landing__eyebrow">
-                        Portfolio fotográfico
-                    </span>
-
 
                     <H1>
                         La acción no se repite
@@ -673,11 +523,6 @@ export function LandingView() {
                     </div>
 
                 </div>
-
-
-                {/* =================================================
-                    Hero carousel
-                ================================================= */}
 
                 <div
                     className="portfolio-landing__hero-image-wrapper"
@@ -945,10 +790,6 @@ export function LandingView() {
 
                 <div className="portfolio-landing__section-header">
 
-                    <span className="portfolio-landing__eyebrow">
-                        Calendario
-                    </span>
-
 
                     <H2>
                         Historias en el tiempo
@@ -985,10 +826,6 @@ export function LandingView() {
             >
 
                 <div className="portfolio-landing__section-header">
-
-                    <span className="portfolio-landing__eyebrow">
-                        Trabajo seleccionado
-                    </span>
 
 
                     <H2>
@@ -1276,16 +1113,12 @@ export function LandingView() {
                             <div>
 
                                 <H3>
-                                    Contacto directo
+                                    Mis redes sociales
                                 </H3>
 
 
                                 <p>
-                                    ¿Prefieres escribir
-                                    directamente? También
-                                    puedes contactar conmigo
-                                    por correo o encontrarme
-                                    en redes.
+                                    También puedes contactarme a través de mis redes sociales
                                 </p>
 
                             </div>
@@ -1313,49 +1146,6 @@ export function LandingView() {
 
                             </div>
                         )}
-
-
-                        {/* =====================================
-                            Email
-                        ===================================== */}
-
-                        {!contactSettingsLoading &&
-                            hasContactEmail && (
-                                <a
-                                    href={
-                                        `mailto:${contactEmail}`
-                                    }
-                                    className="portfolio-landing__contact-email"
-                                >
-
-                                    <span className="portfolio-landing__contact-email-icon">
-
-                                        <Mail
-                                            size={22}
-                                            strokeWidth={1.8}
-                                            aria-hidden="true"
-                                        />
-
-                                    </span>
-
-
-                                    <span className="portfolio-landing__contact-email-content">
-
-                                        <span>
-                                            Correo electrónico
-                                        </span>
-
-
-                                        <strong>
-                                            {
-                                                contactEmail
-                                            }
-                                        </strong>
-
-                                    </span>
-
-                                </a>
-                            )}
 
 
                         {/* =====================================
@@ -1392,11 +1182,6 @@ export function LandingView() {
                             socialLinks.length >
                             0 && (
                                 <div className="portfolio-landing__social">
-
-                                    <span className="portfolio-landing__social-label">
-                                        También en redes
-                                    </span>
-
 
                                     <div className="portfolio-landing__social-links">
 
@@ -1446,36 +1231,6 @@ export function LandingView() {
                                                 );
                                             },
                                         )}
-
-
-                                        {/* =================================
-                                            Email dentro de redes
-                                        ================================= */}
-
-                                        {hasContactEmail && (
-                                            <a
-                                                href={
-                                                    `mailto:${contactEmail}`
-                                                }
-                                                className="portfolio-landing__social-link"
-                                                aria-label="Correo electrónico"
-                                                title="Correo electrónico"
-                                            >
-
-                                                <Mail
-                                                    size={20}
-                                                    strokeWidth={1.9}
-                                                    aria-hidden="true"
-                                                />
-
-
-                                                <span>
-                                                    Email
-                                                </span>
-
-                                            </a>
-                                        )}
-
                                     </div>
 
                                 </div>

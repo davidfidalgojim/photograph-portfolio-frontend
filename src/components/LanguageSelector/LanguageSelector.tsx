@@ -48,9 +48,7 @@ export function LanguageSelector({
                                  }: LanguageSelectorProps) {
     const { i18n } = useTranslation();
 
-    const currentLanguage = normalizeLanguage(
-        i18n.resolvedLanguage ?? i18n.language,
-    );
+    const currentLanguage = normalizeLanguage(i18n.language);
 
     const activeLanguage =
         languages.find(
@@ -67,23 +65,29 @@ export function LanguageSelector({
     ) {
         const nextLanguageCode = event.currentTarget.value;
 
-        const nextLanguage = languages.find(
-            (language) => language.code === nextLanguageCode,
-        );
+        console.log("ANTES:", {
+            selected: nextLanguageCode,
+            language: i18n.language,
+            resolvedLanguage: i18n.resolvedLanguage,
+            languages: i18n.languages,
+        });
 
         try {
             await i18n.changeLanguage(nextLanguageCode);
 
-            document.documentElement.lang = nextLanguageCode;
-            document.documentElement.dir =
-                nextLanguage?.direction ?? "ltr";
+            console.log("DESPUÉS:", {
+                selected: nextLanguageCode,
+                language: i18n.language,
+                resolvedLanguage: i18n.resolvedLanguage,
+                languages: i18n.languages,
+            });
 
             window.localStorage.setItem(
                 "portfolio-language",
                 nextLanguageCode,
             );
         } catch (error) {
-            console.error("Unable to change language:", error);
+            console.error(error);
         }
     }
 

@@ -1,0 +1,66 @@
+{
+  "landing": {
+    "preferences": {
+      "ariaLabel": "Preferencias de idioma y apariencia"
+    },
+
+    "hero": {
+      "title": "La acción no se repite",
+      "description": "Deportes, motor, conciertos, personas y todo lo que ocurre en medio. Fotografío momentos que duran segundos para convertirlos en imágenes que permanecen.",
+      "viewPortfolio": "Ver portfolio",
+      "contact": "Contacto",
+
+      "loading": "Cargando fotografías...",
+      "empty": "No hay fotografías disponibles.",
+
+      "photoAlt": "Fotografía {{number}} del portfolio",
+      "previousPhoto": "Fotografía anterior",
+      "nextPhoto": "Siguiente fotografía",
+      "photosAriaLabel": "Fotografías del carrusel",
+      "showPhoto": "Mostrar fotografía {{number}}",
+
+      "badge": "Portfolio"
+    },
+
+    "calendar": {
+      "title": "Historias en el tiempo",
+      "description": "Un recorrido por eventos, lugares y momentos capturados en diferentes fechas, siempre con la misma actitud y pasión por la fotografía."
+    },
+
+    "selectedWork": {
+      "title": "Sesiones seleccionadas",
+      "description": "Una selección de mis sesiones de fotografía preferidas que representan mi estilo y pasión por capturar cada momento con precisión.",
+
+      "loading": "Cargando sesiones...",
+      "empty": "Todavía no hay sesiones seleccionadas.",
+      "openSession": "Abrir sesión {{title}}",
+      "viewAll": "Ver todas las sesiones",
+
+      "errors": {
+        "load": "No se han podido cargar las sesiones seleccionadas."
+      }
+    },
+
+    "contact": {
+      "eyebrow": "Contacto",
+      "title": "¿Tienes algo en mente?",
+      "description": "Si tienes un evento, una sesión, una colaboración o cualquier proyecto en el que la fotografía tenga algo que contar, escríbeme.",
+
+      "form": {
+        "title": "Cuéntame tu idea",
+        "subtitle": "Déjame los detalles del proyecto y me pondré en contacto contigo.",
+        "submit": "Enviar mensaje",
+        "loading": "Enviando..."
+      },
+
+      "social": {
+        "title": "Mis redes sociales",
+        "description": "También puedes contactarme a través de mis redes sociales",
+        "loading": "Cargando datos de contacto...",
+        "emailError": "No se ha podido cargar el correo de contacto.",
+        "empty": "No hay redes sociales configuradas actualmente.",
+        "error": "No se han podido cargar las redes sociales."
+      }
+    }
+  }
+}

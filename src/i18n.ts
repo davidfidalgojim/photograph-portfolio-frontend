@@ -1,35 +1,41 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import LanguageDetector from "i18next-browser-languagedetector";
 
-i18n
-    .use(LanguageDetector)
+import es from "./i18n/locales/es.json";
+import en from "./i18n/locales/en.json";
+import fr from "./i18n/locales/fr.json";
+
+const savedLanguage =
+    window.localStorage.getItem(
+        "portfolio-language",
+    ) ?? "es";
+
+void i18n
     .use(initReactI18next)
     .init({
-        lng: localStorage.getItem("language") || "es",
-        fallbackLng: "es",
-        debug: false,
-
-        detection: {
-            order: ["localStorage", "navigator"],
-            lookupLocalStorage: "language",
-            caches: ["localStorage"],
-        },
-
         resources: {
             es: {
-                translation: {
-                    title: "Photograph Portfolio",
-                    subtitle: "Portfolio fotográfico creativo y profesional.",
-                },
+                translation: es,
             },
+
             en: {
-                translation: {
-                    title: "Photograph Portfolio",
-                    subtitle: "Creative and professional photography portfolio.",
-                },
+                translation: en,
+            },
+
+            fr: {
+                translation: fr,
             },
         },
+
+        lng: savedLanguage,
+
+        fallbackLng: "es",
+
+        supportedLngs: [
+            "es",
+            "en",
+            "fr",
+        ],
 
         interpolation: {
             escapeValue: false,

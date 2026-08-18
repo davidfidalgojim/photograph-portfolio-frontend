@@ -1,0 +1,66 @@
+{
+  "landing": {
+    "preferences": {
+      "ariaLabel": "Language and appearance preferences"
+    },
+
+    "hero": {
+      "title": "The action never repeats",
+      "description": "Sports, motorsport, concerts, people and everything that happens in between. I photograph moments that last only seconds and turn them into images that remain.",
+      "viewPortfolio": "View portfolio",
+      "contact": "Contact",
+
+      "loading": "Loading photographs...",
+      "empty": "No photographs available.",
+
+      "photoAlt": "Portfolio photograph {{number}}",
+      "previousPhoto": "Previous photograph",
+      "nextPhoto": "Next photograph",
+      "photosAriaLabel": "Photo carousel",
+      "showPhoto": "Show photograph {{number}}",
+
+      "badge": "Portfolio"
+    },
+
+    "calendar": {
+      "title": "Stories through time",
+      "description": "A journey through events, places and moments captured on different dates, always with the same attitude and passion for photography."
+    },
+
+    "selectedWork": {
+      "title": "Selected sessions",
+      "description": "A selection of my favourite photography sessions that represent my style and passion for capturing every moment with precision.",
+
+      "loading": "Loading sessions...",
+      "empty": "There are no selected sessions yet.",
+      "openSession": "Open session {{title}}",
+      "viewAll": "View all sessions",
+
+      "errors": {
+        "load": "The selected sessions could not be loaded."
+      }
+    },
+
+    "contact": {
+      "eyebrow": "Contact",
+      "title": "Have something in mind?",
+      "description": "If you have an event, a session, a collaboration or any project where photography has something to tell, get in touch.",
+
+      "form": {
+        "title": "Tell me about your idea",
+        "subtitle": "Send me the details of your project and I will get back to you.",
+        "submit": "Send message",
+        "loading": "Sending..."
+      },
+
+      "social": {
+        "title": "My social networks",
+        "description": "You can also contact me through my social networks",
+        "loading": "Loading contact information...",
+        "emailError": "The contact email could not be loaded.",
+        "empty": "There are currently no social networks configured.",
+        "error": "The social networks could not be loaded."
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "landing": {
+    "preferences": {
+      "ariaLabel": "Préférences de langue et d'apparence"
+    },
+
+    "hero": {
+      "title": "L'action ne se répète jamais",
+      "description": "Sport, automobile, concerts, personnes et tout ce qui se passe entre les deux. Je photographie des instants qui ne durent que quelques secondes pour les transformer en images qui restent.",
+      "viewPortfolio": "Voir le portfolio",
+      "contact": "Contact",
+
+      "loading": "Chargement des photographies...",
+      "empty": "Aucune photographie disponible.",
+
+      "photoAlt": "Photographie {{number}} du portfolio",
+      "previousPhoto": "Photographie précédente",
+      "nextPhoto": "Photographie suivante",
+      "photosAriaLabel": "Carrousel de photographies",
+      "showPhoto": "Afficher la photographie {{number}}",
+
+      "badge": "Portfolio"
+    },
+
+    "calendar": {
+      "title": "Des histoires à travers le temps",
+      "description": "Un voyage à travers des événements, des lieux et des moments capturés à différentes dates, toujours avec la même attitude et la même passion pour la photographie."
+    },
+
+    "selectedWork": {
+      "title": "Séances sélectionnées",
+      "description": "Une sélection de mes séances photo préférées qui représentent mon style et ma passion pour capturer chaque instant avec précision.",
+
+      "loading": "Chargement des séances...",
+      "empty": "Il n'y a pas encore de séances sélectionnées.",
+      "openSession": "Ouvrir la séance {{title}}",
+      "viewAll": "Voir toutes les séances",
+
+      "errors": {
+        "load": "Impossible de charger les séances sélectionnées."
+      }
+    },
+
+    "contact": {
+      "eyebrow": "Contact",
+      "title": "Vous avez quelque chose en tête ?",
+      "description": "Si vous avez un événement, une séance, une collaboration ou tout autre projet dans lequel la photographie a quelque chose à raconter, contactez-moi.",
+
+      "form": {
+        "title": "Parlez-moi de votre idée",
+        "subtitle": "Envoyez-moi les détails de votre projet et je vous recontacterai.",
+        "submit": "Envoyer le message",
+        "loading": "Envoi..."
+      },
+
+      "social": {
+        "title": "Mes réseaux sociaux",
+        "description": "Vous pouvez également me contacter via mes réseaux sociaux",
+        "loading": "Chargement des coordonnées...",
+        "emailError": "Impossible de charger l'adresse e-mail de contact.",
+        "empty": "Aucun réseau social n'est actuellement configuré.",
+        "error": "Impossible de charger les réseaux sociaux."
+      }
+    }
+  }
+}
