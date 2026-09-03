@@ -4,19 +4,19 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        VITE_API_URL: https://api.challenger.etsisi.upm.es/api
-    container_name: challenger-front
+        VITE_API_URL: https://api.javierfidalgophoto.es/api
+
+    container_name: javier-frontend
     restart: unless-stopped
-    environment:
-      VIRTUAL_HOST: challenger.etsisi.upm.es
-      VIRTUAL_PORT: 80
-      LETSENCRYPT_HOST: challenger.etsisi.upm.es
-      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL}
+
     expose:
       - "80"
+
     networks:
-      - rproxy
+      web-proxy:
+        aliases:
+          - javier-frontend
 
 networks:
-  rproxy:
+  web-proxy:
     external: true
