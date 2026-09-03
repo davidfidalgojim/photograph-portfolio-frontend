@@ -1,7 +1,10 @@
 import {
     apiFetch,
 } from "../api.ts";
-import type {IEventImage} from "./IEventImage.interfaces.ts";
+
+import type { IEventImage } from "./IEventImage.interfaces.ts";
+
+export type { IEventImage } from "./IEventImage.interfaces.ts";
 
 
 /* =========================================================
