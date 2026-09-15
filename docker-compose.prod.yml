@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        VITE_API_URL: https://api.javierfidalgophoto.es/api
+        VITE_API_URL: https://api.javierfidalgophoto.es
 
     container_name: javier-frontend
     restart: unless-stopped
