@@ -44,7 +44,6 @@ import {
 
 import {
     ContactForm,
-    type ContactFormValues,
 } from "../../components/ContactForm/ContactForm.tsx";
 
 import {
@@ -462,17 +461,6 @@ export function LandingView() {
     ) {
         setHeroPhotoIndex(
             index,
-        );
-    }
-
-
-    function handleContactSubmit(
-        values:
-        ContactFormValues,
-    ) {
-        console.log(
-            "Contact form submitted:",
-            values,
         );
     }
 
@@ -1253,9 +1241,6 @@ export function LandingView() {
                             loadingLabel={t(
                                 "landing.contact.form.loading",
                             )}
-                            onSubmit={
-                                handleContactSubmit
-                            }
                         />
 
                     </div>
