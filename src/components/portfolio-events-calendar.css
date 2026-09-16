@@ -1,0 +1,413 @@
+.portfolio-year-calendar {
+    width: 100%;
+
+    /*
+     * Si tu web ya tiene una variable para el rosa,
+     * cambia --color-accent por la que uses tú.
+     */
+    --portfolio-calendar-accent:
+            var(
+                    --color-accent,
+                    #e8a0b5
+            );
+}
+
+
+/* =========================================================
+   Header
+========================================================= */
+
+.portfolio-year-calendar__header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 1rem;
+
+    margin-bottom: 2rem;
+}
+
+
+.portfolio-year-calendar__year {
+    border: 0;
+
+    background: transparent;
+    color: inherit;
+
+    font: inherit;
+
+    font-size:
+            clamp(
+                    1.7rem,
+                    3vw,
+                    2.5rem
+            );
+
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+
+.portfolio-year-calendar__navigation-button {
+    width: 2.5rem;
+    height: 2.5rem;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border:
+            1px solid
+            color-mix(
+                    in srgb,
+                    currentColor 20%,
+                    transparent
+            );
+
+    border-radius: 50%;
+
+    background: transparent;
+    color: inherit;
+
+    cursor: pointer;
+
+    transition:
+            background-color 160ms ease,
+            transform 160ms ease;
+}
+
+
+.portfolio-year-calendar__navigation-button:hover {
+    background:
+            color-mix(
+                    in srgb,
+                    currentColor 8%,
+                    transparent
+            );
+
+    transform:
+            translateY(
+                    -1px
+            );
+}
+
+
+/* =========================================================
+   Grid anual
+========================================================= */
+
+.portfolio-year-calendar__grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            4,
+            minmax(
+                    0,
+                    1fr
+            )
+        );
+
+    gap: 1.5rem;
+}
+
+
+/* =========================================================
+   Mes
+========================================================= */
+
+.portfolio-year-calendar__month {
+    min-width: 0;
+
+    padding: 1rem;
+
+    border:
+            1px solid
+            color-mix(
+                    in srgb,
+                    currentColor 15%,
+                    transparent
+            );
+
+    border-radius: 0.9rem;
+
+    background:
+            color-mix(
+                    in srgb,
+                    currentColor 2%,
+                    transparent
+            );
+}
+
+
+.portfolio-year-calendar__month-header {
+    margin-bottom: 0.8rem;
+
+    text-align: center;
+}
+
+
+.portfolio-year-calendar__month-header h3 {
+    margin: 0;
+
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   Días de la semana
+========================================================= */
+
+.portfolio-year-calendar__weekdays,
+.portfolio-year-calendar__days {
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            7,
+            minmax(
+                    0,
+                    1fr
+            )
+        );
+}
+
+
+.portfolio-year-calendar__weekdays {
+    margin-bottom: 0.3rem;
+}
+
+
+.portfolio-year-calendar__weekdays span {
+    text-align: center;
+
+    font-size: 0.68rem;
+    font-weight: 700;
+
+    opacity: 0.55;
+}
+
+
+/* =========================================================
+   Días
+========================================================= */
+
+.portfolio-year-calendar__day {
+    position: relative;
+
+    aspect-ratio: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+
+    padding: 0;
+
+    border: 0;
+    border-radius: 50%;
+
+    background: transparent;
+
+    color: inherit;
+
+    font: inherit;
+    font-size: 0.72rem;
+
+    cursor: default;
+
+    transition:
+            background-color 160ms ease,
+            color 160ms ease,
+            transform 160ms ease,
+            box-shadow 160ms ease;
+}
+
+
+.portfolio-year-calendar__day:disabled {
+    opacity: 1;
+}
+
+
+.portfolio-year-calendar__day--empty {
+    pointer-events: none;
+}
+
+
+/* =========================================================
+   Día actual
+========================================================= */
+
+.portfolio-year-calendar__day--today {
+    font-weight: 800;
+
+    outline:
+            1px solid
+            currentColor;
+
+    outline-offset:
+            -3px;
+}
+
+
+/* =========================================================
+   Día con sesión / evento
+========================================================= */
+
+.portfolio-year-calendar__day--event {
+    background:
+            var(--color-brand);
+
+    color:
+            var(--color-brand-contrast);
+
+    font-weight:
+            var(--font-weight-bold);
+
+    cursor: pointer;
+
+    box-shadow:
+            0 4px 14px
+            var(--color-brand-glow);
+
+    transition:
+            background-color
+            var(--transition-base),
+            transform
+            var(--transition-base),
+            box-shadow
+            var(--transition-base);
+}
+
+
+.portfolio-year-calendar__day--event:hover {
+    background:
+            var(--color-brand-hover);
+
+    transform:
+            scale(1.08);
+
+    box-shadow:
+            0 6px 18px
+            var(--color-brand-glow);
+}
+
+
+.portfolio-year-calendar__day--event:active {
+    background:
+            var(--color-brand-active);
+
+    transform:
+            scale(0.96);
+}
+
+
+/* =========================================================
+   Hoy + sesión
+========================================================= */
+
+.portfolio-year-calendar__day--today.portfolio-year-calendar__day--event {
+    outline:
+            2px solid
+            var(--color-brand-hover);
+
+    outline-offset:
+            2px;
+}
+
+
+/* Ya no necesitamos el punto */
+.portfolio-year-calendar__event-dot {
+    display: none;
+}
+
+
+/* =========================================================
+   Loading / error
+========================================================= */
+
+.portfolio-year-calendar__state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 9rem;
+
+    font-size: 0.75rem;
+
+    opacity: 0.6;
+}
+
+
+.portfolio-year-calendar__state--error {
+    opacity: 1;
+}
+
+
+/* =========================================================
+   Responsive
+========================================================= */
+
+@media (
+max-width: 1100px
+) {
+    .portfolio-year-calendar__grid {
+        grid-template-columns:
+            repeat(
+                3,
+                minmax(
+                        0,
+                        1fr
+                )
+            );
+    }
+}
+
+
+@media (
+max-width: 800px
+) {
+    .portfolio-year-calendar__grid {
+        grid-template-columns:
+            repeat(
+                2,
+                minmax(
+                        0,
+                        1fr
+                )
+            );
+    }
+}
+
+
+@media (
+max-width: 520px
+) {
+    .portfolio-year-calendar__header {
+        margin-bottom: 1.5rem;
+    }
+
+
+    .portfolio-year-calendar__grid {
+        grid-template-columns:
+            1fr;
+
+        gap: 1rem;
+    }
+
+
+    .portfolio-year-calendar__month {
+        width: 100%;
+        max-width: 22rem;
+
+        margin-inline: auto;
+    }
+
+
+    .portfolio-year-calendar__day {
+        font-size: 0.78rem;
+    }
+}

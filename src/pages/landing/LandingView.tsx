@@ -848,44 +848,6 @@ export function LandingView() {
 
                             </div>
                         )}
-
-
-                    {/* =========================================
-                        Badge
-                    ========================================= */}
-
-                    {currentHeroPhoto && (
-                        <div className="portfolio-landing__hero-badge">
-
-                            <span>
-                                {t(
-                                    "landing.hero.badge",
-                                )}
-                            </span>
-
-
-                            <strong>
-                                {String(
-                                    activeHeroIndex +
-                                    1,
-                                ).padStart(
-                                    2,
-                                    "0",
-                                )}
-
-                                {" / "}
-
-                                {String(
-                                    heroPhotos.length,
-                                ).padStart(
-                                    2,
-                                    "0",
-                                )}
-                            </strong>
-
-                        </div>
-                    )}
-
                 </div>
 
             </section>
