@@ -5,7 +5,7 @@ import {
     ShieldCheck,
     Tags,
     Image,
-    type LucideIcon,  Video,
+    type LucideIcon, Video, PackagePlus,
 } from "lucide-react";
 
 import {
@@ -55,6 +55,20 @@ const adminNavigation:
 
         icon:
         Tags,
+    },
+
+    {
+        label:
+            "Gestionar equipamiento",
+
+        description:
+            "Configura los equipamientos para las sesiones",
+
+        href:
+            "/admin/equipment",
+
+        icon:
+        PackagePlus,
     },
 
     {

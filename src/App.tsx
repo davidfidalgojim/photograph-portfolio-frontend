@@ -28,6 +28,9 @@ import {EventView} from "./pages/EventView/EventView.tsx";
 import {HeroAdminView} from "./admin-pages/hero-selector/hero-admin-view.tsx";
 import {EventsGalleryView} from "./pages/GalleryView/EventsGalleryView.tsx";
 import {ContactSettingsView} from "./admin-pages/contact-config/ContactSettingsView.tsx";
+import {EditEquipment} from "./admin-pages/equipment/EditEquipment.tsx";
+import {EquipmentAdmin} from "./admin-pages/equipment/EquipmentAdmin.tsx";
+import {CreateEquipment} from "./admin-pages/equipment/CreateEquipment.tsx";
 
 export default function App() {
     return (
@@ -111,6 +114,27 @@ export default function App() {
                     path="/admin/social-media"
                     element={
                         <ContactSettingsView />
+                    }
+                />
+
+                <Route
+                    path="/admin/equipment"
+                    element={
+                        <EquipmentAdmin />
+                    }
+                />
+
+                <Route
+                    path="/admin/equipment/create"
+                    element={
+                        <CreateEquipment />
+                    }
+                />
+
+                <Route
+                    path="/admin/equipment/:id/edit"
+                    element={
+                        <EditEquipment />
                     }
                 />
 
