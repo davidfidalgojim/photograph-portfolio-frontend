@@ -555,6 +555,13 @@ export function EditEvent() {
                                     category.id,
                             ) ??
                             [],
+
+                        equipment_ids:
+                            event.equipment?.map(
+                                (equipment) =>
+                                    equipment.id,
+                            ) ??
+                            [],
                     }}
                     existingImages={
                         images

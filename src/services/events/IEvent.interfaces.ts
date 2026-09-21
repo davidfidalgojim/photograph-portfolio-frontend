@@ -1,5 +1,15 @@
-import type {IEventImage} from "../event-image/event-images.service.ts";
-import type {ICategory} from "../category/ICategory.interfaces.ts";
+import type {
+    IEventImage,
+} from "../event-image/event-images.service.ts";
+
+import type {
+    ICategory,
+} from "../category/ICategory.interfaces.ts";
+
+import type {
+    IEquipment,
+} from "../equipment/IEquipment.interfaces.ts";
+
 
 export interface IEvent {
     id: number;
@@ -25,7 +35,21 @@ export interface IEvent {
 
     categories:
         ICategory[];
+
+    /*
+     * findOne y findAll cargan esta relación.
+     */
+    equipment:
+        IEquipment[];
+
+    /*
+     * findOne carga images, pero otros endpoints de eventos
+     * pueden no incluirlas, por eso la dejamos opcional.
+     */
+    images?:
+        IEventImage[];
 }
+
 
 export interface ICreateEventRequest {
     title_esp: string;
@@ -37,7 +61,14 @@ export interface ICreateEventRequest {
     event_date: string;
 
     location: string;
+
+    is_selected?: boolean;
+
+    category_ids?: number[];
+
+    equipment_ids?: number[];
 }
+
 
 export interface IUpdateEventRequest {
     title_esp?: string;
@@ -49,4 +80,10 @@ export interface IUpdateEventRequest {
     event_date?: string;
 
     location?: string;
+
+    is_selected?: boolean;
+
+    category_ids?: number[];
+
+    equipment_ids?: number[];
 }

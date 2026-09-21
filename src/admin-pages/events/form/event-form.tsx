@@ -6,6 +6,7 @@ import {
     Camera,
     Car,
     Check,
+    ChevronDown,
     CheckCircle2,
     CircleAlert,
     Flag,
@@ -21,6 +22,7 @@ import {
     Trophy,
     UserRound,
     Waves,
+    Wrench,
     X,
     type LucideIcon,
 } from "lucide-react";
@@ -47,6 +49,7 @@ import "./event-form.css";
 import type {EventFrontPageSelection} from "../../../services/events/IEventFrontPage.interfaces.ts";
 import type {IEventImage} from "../../../services/event-image/event-images.service.ts";
 import {usePortfolioCategories} from "../../../hooks/usePortfolioCategories.ts";
+import {useEquipment} from "../../../hooks/equipment/useEquipment.ts";
 
 export interface EventFormValues {
     title_esp: string;
@@ -67,6 +70,11 @@ export interface EventFormValues {
      * IDs de categorías que se enviarán al backend.
      */
     category_ids: number[];
+
+    /*
+     * IDs de equipamientos que se enviarán al backend.
+     */
+    equipment_ids: number[];
 }
 
 
@@ -124,6 +132,56 @@ function getCategoryIcon(
             normalized
             ] ??
         Tag
+    );
+}
+
+
+/*
+ * =========================================================
+ * Equipment helpers
+ * =========================================================
+ */
+
+function getEquipmentDisplayName(
+    item: unknown,
+): string {
+    const equipmentItem =
+        item as {
+            id?: number;
+            name?: string;
+            name_esp?: string;
+            name_eng?: string;
+            title?: string;
+            title_esp?: string;
+            title_eng?: string;
+        };
+
+    const spanishName =
+        equipmentItem.name_esp?.trim() ||
+        equipmentItem.title_esp?.trim() ||
+        "";
+
+    const englishName =
+        equipmentItem.name_eng?.trim() ||
+        equipmentItem.title_eng?.trim() ||
+        "";
+
+    if (
+        spanishName &&
+        englishName &&
+        spanishName !== englishName
+    ) {
+        return `${spanishName} — ${englishName}`;
+    }
+
+    return (
+        spanishName ||
+        englishName ||
+        equipmentItem.name?.trim() ||
+        equipmentItem.title?.trim() ||
+        (equipmentItem.id !== undefined
+            ? `Equipo #${equipmentItem.id}`
+            : "Equipo sin nombre")
     );
 }
 
@@ -262,6 +320,9 @@ const EMPTY_VALUES:
 
     category_ids:
         [],
+
+    equipment_ids:
+        [],
 };
 
 
@@ -399,6 +460,20 @@ export function EventForm({
         usePortfolioCategories();
 
 
+    const {
+        equipment,
+
+        loading:
+            equipmentLoading,
+
+        error:
+            equipmentError,
+
+        reloadEquipment,
+    } =
+        useEquipment();
+
+
     /*
      * =====================================================
      * Form values
@@ -409,9 +484,17 @@ export function EventForm({
         values,
         setValues,
     ] =
-        useState<EventFormValues>(
-            initialValues,
-        );
+        useState<EventFormValues>({
+            ...initialValues,
+
+            category_ids:
+                initialValues.category_ids ??
+                [],
+
+            equipment_ids:
+                initialValues.equipment_ids ??
+                [],
+        });
 
 
     const [
@@ -482,7 +565,8 @@ export function EventForm({
         Exclude<
             keyof EventFormValues,
             "is_selected" |
-            "category_ids"
+            "category_ids" |
+            "equipment_ids"
         >,
 
         value:
@@ -557,6 +641,99 @@ export function EventForm({
                             ],
                 };
             },
+        );
+    }
+
+
+    /*
+     * =====================================================
+     * Equipment
+     * =====================================================
+     */
+
+    function addEquipment(
+        equipmentId: number,
+    ) {
+        if (
+            loading ||
+            !Number.isFinite(
+                equipmentId,
+            )
+        ) {
+            return;
+        }
+
+
+        setValues(
+            (
+                current,
+            ) => {
+                if (
+                    current.equipment_ids.includes(
+                        equipmentId,
+                    )
+                ) {
+                    return current;
+                }
+
+
+                return {
+                    ...current,
+
+                    equipment_ids: [
+                        ...current.equipment_ids,
+                        equipmentId,
+                    ],
+                };
+            },
+        );
+    }
+
+
+    function removeEquipment(
+        equipmentId: number,
+    ) {
+        if (
+            loading
+        ) {
+            return;
+        }
+
+
+        setValues(
+            (
+                current,
+            ) => ({
+                ...current,
+
+                equipment_ids:
+                    current.equipment_ids.filter(
+                        (
+                            id,
+                        ) =>
+                            id !==
+                            equipmentId,
+                    ),
+            }),
+        );
+    }
+
+
+    function clearEquipment() {
+        if (
+            loading
+        ) {
+            return;
+        }
+
+
+        setValues(
+            (
+                current,
+            ) => ({
+                ...current,
+                equipment_ids: [],
+            }),
         );
     }
 
@@ -1020,6 +1197,9 @@ export function EventForm({
                  */
                 category_ids:
                 values.category_ids,
+
+                equipment_ids:
+                values.equipment_ids,
             },
 
             selectedImages,
@@ -1536,6 +1716,343 @@ export function EventForm({
 
                                 </div>
                             </>
+                        )}
+
+                </section>
+
+
+                {/* =================================================
+                    Equipamiento
+                ================================================= */}
+
+                <section className="eventForm__section">
+
+                    <div className="eventForm__sectionHeading">
+
+                        <h2>
+                            Equipamiento
+                        </h2>
+
+                        <p>
+                            Añade todo el equipamiento utilizado
+                            en esta sesión. Puedes seleccionar
+                            tantos elementos como necesites y
+                            eliminarlos individualmente después.
+                        </p>
+
+                    </div>
+
+
+                    {equipmentLoading && (
+                        <div className="eventForm__equipmentState">
+
+                            <LoaderCircle
+                                size={18}
+                                className="eventForm__imageSpinner"
+                                aria-hidden="true"
+                            />
+
+                            <span>
+                                Cargando equipamiento...
+                            </span>
+
+                        </div>
+                    )}
+
+
+                    {!equipmentLoading &&
+                        equipmentError && (
+                            <div
+                                className="eventForm__equipmentState eventForm__equipmentState--error"
+                                role="alert"
+                            >
+
+                                <div className="eventForm__equipmentStateContent">
+
+                                    <CircleAlert
+                                        size={18}
+                                        aria-hidden="true"
+                                    />
+
+                                    <span>
+                                        No se ha podido cargar el equipamiento.
+                                    </span>
+
+                                </div>
+
+
+                                <button
+                                    type="button"
+                                    className="eventForm__equipmentRetry"
+                                    disabled={
+                                        loading
+                                    }
+                                    onClick={() => {
+                                        void reloadEquipment();
+                                    }}
+                                >
+                                    Reintentar
+                                </button>
+
+                            </div>
+                        )}
+
+
+                    {!equipmentLoading &&
+                        !equipmentError &&
+                        equipment.length ===
+                        0 && (
+                            <div className="eventForm__equipmentState">
+
+                                <Wrench
+                                    size={18}
+                                    aria-hidden="true"
+                                />
+
+                                <span>
+                                    Todavía no hay equipamiento disponible.
+                                </span>
+
+                            </div>
+                        )}
+
+
+                    {!equipmentLoading &&
+                        !equipmentError &&
+                        equipment.length >
+                        0 && (
+                            <div className="eventForm__equipment">
+
+                                <div className="eventForm__equipmentPicker">
+
+                                    <label htmlFor="event_equipment">
+                                        Añadir equipamiento
+                                    </label>
+
+
+                                    <div className="eventForm__equipmentSelectWrap">
+
+                                        <select
+                                            id="event_equipment"
+                                            name="event_equipment"
+                                            value=""
+                                            disabled={
+                                                loading ||
+                                                values.equipment_ids.length ===
+                                                equipment.length
+                                            }
+                                            onChange={(event) => {
+                                                const equipmentId =
+                                                    Number(
+                                                        event.target.value,
+                                                    );
+
+                                                addEquipment(
+                                                    equipmentId,
+                                                );
+                                            }}
+                                        >
+
+                                            <option
+                                                value=""
+                                                disabled
+                                            >
+                                                {values.equipment_ids.length ===
+                                                equipment.length
+                                                    ? "Todo el equipamiento está seleccionado"
+                                                    : "Selecciona un equipamiento"}
+                                            </option>
+
+
+                                            {equipment.map(
+                                                (
+                                                    item,
+                                                ) => {
+                                                    const selected =
+                                                        values.equipment_ids.includes(
+                                                            item.id,
+                                                        );
+
+
+                                                    return (
+                                                        <option
+                                                            key={
+                                                                item.id
+                                                            }
+                                                            value={
+                                                                item.id
+                                                            }
+                                                            disabled={
+                                                                selected
+                                                            }
+                                                        >
+                                                            {getEquipmentDisplayName(
+                                                                item,
+                                                            )}
+                                                            {selected
+                                                                ? " — seleccionado"
+                                                                : ""}
+                                                        </option>
+                                                    );
+                                                },
+                                            )}
+
+                                        </select>
+
+
+                                        <ChevronDown
+                                            size={18}
+                                            className="eventForm__equipmentSelectIcon"
+                                            aria-hidden="true"
+                                        />
+
+                                    </div>
+
+
+                                    <span className="eventForm__equipmentHint">
+                                        El desplegable contiene todos los equipamientos.
+                                        Los que ya has añadido quedan marcados como seleccionados.
+                                    </span>
+
+                                </div>
+
+
+                                {values.equipment_ids.length ===
+                                0
+                                    ? (
+                                        <div className="eventForm__equipmentEmpty">
+
+                                            <Wrench
+                                                size={18}
+                                                aria-hidden="true"
+                                            />
+
+                                            <span>
+                                                No hay equipamiento seleccionado.
+                                            </span>
+
+                                        </div>
+                                    )
+                                    : (
+                                        <div className="eventForm__selectedEquipment">
+
+                                            <div className="eventForm__selectedEquipmentHeader">
+
+                                                <div>
+
+                                                    <strong>
+                                                        Equipamiento seleccionado
+                                                    </strong>
+
+                                                    <span>
+                                                        {values.equipment_ids.length}
+                                                        {" "}
+                                                        {values.equipment_ids.length ===
+                                                        1
+                                                            ? "elemento"
+                                                            : "elementos"}
+                                                    </span>
+
+                                                </div>
+
+
+                                                <button
+                                                    type="button"
+                                                    className="eventForm__clearEquipment"
+                                                    disabled={
+                                                        loading
+                                                    }
+                                                    onClick={
+                                                        clearEquipment
+                                                    }
+                                                >
+                                                    Quitar todos
+                                                </button>
+
+                                            </div>
+
+
+                                            <div className="eventForm__equipmentTags">
+
+                                                {values.equipment_ids.map(
+                                                    (
+                                                        equipmentId,
+                                                    ) => {
+                                                        const item =
+                                                            equipment.find(
+                                                                (
+                                                                    equipmentItem,
+                                                                ) =>
+                                                                    equipmentItem.id ===
+                                                                    equipmentId,
+                                                            );
+
+
+                                                        return (
+                                                            <div
+                                                                key={
+                                                                    equipmentId
+                                                                }
+                                                                className="eventForm__equipmentTag"
+                                                            >
+
+                                                                <span className="eventForm__equipmentTagIcon">
+
+                                                                    <Wrench
+                                                                        size={16}
+                                                                        strokeWidth={2}
+                                                                        aria-hidden="true"
+                                                                    />
+
+                                                                </span>
+
+
+                                                                <span className="eventForm__equipmentTagName">
+                                                                    {item
+                                                                        ? getEquipmentDisplayName(
+                                                                            item,
+                                                                        )
+                                                                        : `Equipo #${equipmentId}`}
+                                                                </span>
+
+
+                                                                <button
+                                                                    type="button"
+                                                                    className="eventForm__removeEquipment"
+                                                                    aria-label={`Quitar ${
+                                                                        item
+                                                                            ? getEquipmentDisplayName(
+                                                                                item,
+                                                                            )
+                                                                            : `equipo ${equipmentId}`
+                                                                    }`}
+                                                                    disabled={
+                                                                        loading
+                                                                    }
+                                                                    onClick={() =>
+                                                                        removeEquipment(
+                                                                            equipmentId,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <X
+                                                                        size={15}
+                                                                        strokeWidth={2.4}
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                </button>
+
+                                                            </div>
+                                                        );
+                                                    },
+                                                )}
+
+                                            </div>
+
+                                        </div>
+                                    )}
+
+                            </div>
                         )}
 
                 </section>

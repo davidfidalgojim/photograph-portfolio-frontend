@@ -8,8 +8,10 @@ import {
 } from "react-router-dom";
 
 import {
+    Aperture,
     ArrowLeft,
     CalendarDays,
+    Camera,
     Images,
     MapPin,
 } from "lucide-react";
@@ -34,6 +36,10 @@ import {
 import {
     useEventById,
 } from "../../hooks/events/useEventById.ts";
+
+import type {
+    IEquipment,
+} from "../../services/equipment/IEquipment.interfaces.ts";
 
 
 import "./event-view.css";
@@ -80,6 +86,91 @@ function formatEventDate(
     ).format(
         date,
     );
+}
+
+
+/*
+ * =========================
+ * Equipment helpers
+ * =========================
+ */
+
+function normalizeEquipmentType(
+    type: string,
+): string {
+    return type
+        .trim()
+        .normalize("NFD")
+        .replace(
+            /[\u0300-\u036f]/g,
+            "",
+        )
+        .replace(
+            /[\s_-]/g,
+            "",
+        )
+        .toLowerCase();
+}
+
+
+function isCamera(
+    equipment: IEquipment,
+): boolean {
+    const type =
+        normalizeEquipmentType(
+            equipment.type,
+        );
+
+    return [
+        "camera",
+        "camara",
+        "camerabody",
+        "body",
+    ].includes(
+        type,
+    );
+}
+
+
+function isLens(
+    equipment: IEquipment,
+): boolean {
+    const type =
+        normalizeEquipmentType(
+            equipment.type,
+        );
+
+    return [
+        "lens",
+        "lenses",
+        "objective",
+        "objectives",
+        "objetivo",
+        "objetivos",
+        "lente",
+        "lentes",
+    ].includes(
+        type,
+    );
+}
+
+
+function joinEquipmentNames(
+    equipment: IEquipment[],
+): string {
+    return equipment
+        .map(
+            (
+                item,
+            ) =>
+                item.name.trim(),
+        )
+        .filter(
+            Boolean,
+        )
+        .join(
+            ", ",
+        );
 }
 
 
@@ -309,6 +400,41 @@ export function EventView() {
     }
 
 
+    /*
+     * =========================
+     * Equipamiento
+     * =========================
+     */
+
+    const equipment =
+        event.equipment ??
+        [];
+
+
+    const cameras =
+        equipment.filter(
+            isCamera,
+        );
+
+
+    const lenses =
+        equipment.filter(
+            isLens,
+        );
+
+
+    const cameraNames =
+        joinEquipmentNames(
+            cameras,
+        );
+
+
+    const lensNames =
+        joinEquipmentNames(
+            lenses,
+        );
+
+
     return (
         <main className="portfolio-event-view">
 
@@ -468,6 +594,95 @@ export function EventView() {
                                             1
                                                 ? "fotografía"
                                                 : "fotografías"
+                                        }
+                                    </strong>
+
+                                </div>
+
+                            </div>
+                        )}
+
+
+                    {/* Cámara */}
+
+                    {cameras.length >
+                        0 && (
+                            <div
+                                className={[
+                                    "portfolio-event-view__meta-item",
+                                    "portfolio-event-view__meta-item--equipment",
+                                ].join(
+                                    " ",
+                                )}
+                            >
+
+                                <div className="portfolio-event-view__meta-icon">
+
+                                    <Camera
+                                        size={20}
+                                        strokeWidth={1.7}
+                                        aria-hidden="true"
+                                    />
+
+                                </div>
+
+
+                                <div className="portfolio-event-view__meta-content">
+
+                                    <span>
+                                        Cámara
+                                    </span>
+
+                                    <strong>
+                                        {
+                                            cameraNames
+                                        }
+                                    </strong>
+
+                                </div>
+
+                            </div>
+                        )}
+
+
+                    {/* Objetivo / Objetivos */}
+
+                    {lenses.length >
+                        0 && (
+                            <div
+                                className={[
+                                    "portfolio-event-view__meta-item",
+                                    "portfolio-event-view__meta-item--equipment",
+                                ].join(
+                                    " ",
+                                )}
+                            >
+
+                                <div className="portfolio-event-view__meta-icon">
+
+                                    <Aperture
+                                        size={20}
+                                        strokeWidth={1.7}
+                                        aria-hidden="true"
+                                    />
+
+                                </div>
+
+
+                                <div className="portfolio-event-view__meta-content">
+
+                                    <span>
+                                        {
+                                            lenses.length ===
+                                            1
+                                                ? "Objetivo"
+                                                : "Objetivos"
+                                        }
+                                    </span>
+
+                                    <strong>
+                                        {
+                                            lensNames
                                         }
                                     </strong>
 

@@ -811,6 +811,12 @@
     }
 
 
+    .portfolio-event-view__meta-item--equipment {
+        grid-column:
+                1 / -1;
+    }
+
+
     .portfolio-event-view__story {
         grid-template-columns:
             1fr;
