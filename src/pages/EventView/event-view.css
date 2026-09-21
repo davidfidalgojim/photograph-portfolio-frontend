@@ -167,7 +167,13 @@
         minmax(0, 1.45fr)
         minmax(18rem, 0.55fr);
 
-    align-items: end;
+    /*
+     * La columna de metadatos puede ser bastante más alta
+     * cuando hay cámara y objetivos. Centramos el bloque
+     * del título respecto a ella para evitar el gran hueco
+     * visual que producía align-items: end.
+     */
+    align-items: center;
 
     gap: var(--space-16);
 }
@@ -306,6 +312,29 @@
 
     line-height:
             var(--line-height-relaxed);
+}
+
+
+/* =========================================================
+   Equipment values
+   ========================================================= */
+
+.portfolio-event-view__equipment-list {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    gap: var(--space-1);
+}
+
+
+.portfolio-event-view__equipment-list strong {
+    display: block;
+
+    width: 100%;
 }
 
 

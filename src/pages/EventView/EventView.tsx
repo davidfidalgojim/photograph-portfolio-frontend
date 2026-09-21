@@ -181,12 +181,19 @@ export function EventView() {
         id: string;
     }>();
 
+    useEffect(
+        () => {
+            window.scrollTo({
+                top: 0,
+                left: 0,
+                behavior: "instant",
+            });
+        },
+        [
+            id,
+        ],
+    );
 
-    /*
-     * =========================
-     * Evento
-     * =========================
-     */
 
     const {
         event,
@@ -426,12 +433,6 @@ export function EventView() {
     const cameraNames =
         joinEquipmentNames(
             cameras,
-        );
-
-
-    const lensNames =
-        joinEquipmentNames(
-            lenses,
         );
 
 
@@ -680,11 +681,21 @@ export function EventView() {
                                         }
                                     </span>
 
-                                    <strong>
-                                        {
-                                            lensNames
-                                        }
-                                    </strong>
+                                    <div className="portfolio-event-view__equipment-list">
+                                        {lenses.map(
+                                            (lens) => (
+                                                <strong
+                                                    key={
+                                                        lens.id
+                                                    }
+                                                >
+                                                    {
+                                                        lens.name
+                                                    }
+                                                </strong>
+                                            ),
+                                        )}
+                                    </div>
 
                                 </div>
 
