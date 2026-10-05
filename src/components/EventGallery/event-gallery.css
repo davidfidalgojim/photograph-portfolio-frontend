@@ -118,9 +118,11 @@
             1px solid
             var(--color-border-soft);
 
-    border-radius: var(--radius-xl);
+    border-radius:
+            var(--radius-xl);
 
-    box-shadow: var(--shadow-sm);
+    box-shadow:
+            var(--shadow-sm);
 
     transition:
             border-color var(--transition-base),
@@ -130,16 +132,20 @@
 
 
 .eventGallery__item:hover {
-    border-color: var(--color-border-strong);
+    border-color:
+            var(--color-border-strong);
 
-    box-shadow: var(--shadow-md);
+    box-shadow:
+            var(--shadow-md);
 
-    transform: translateY(-2px);
+    transform:
+            translateY(-2px);
 }
 
 
 .eventGallery__item:active {
-    transform: translateY(0);
+    transform:
+            translateY(0);
 }
 
 
@@ -148,7 +154,8 @@
             2px solid
             var(--color-border-focus);
 
-    outline-offset: 3px;
+    outline-offset:
+            3px;
 }
 
 
@@ -172,9 +179,11 @@
 
 
 .eventGallery__item:hover img {
-    transform: scale(1.035);
+    transform:
+            scale(1.035);
 
-    filter: brightness(0.78);
+    filter:
+            brightness(0.78);
 }
 
 
@@ -204,10 +213,14 @@
                     rgba(0, 0, 0, 0.08)
             );
 
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-semibold);
+    font-size:
+            var(--font-size-xs);
 
-    pointer-events: none;
+    font-weight:
+            var(--font-weight-semibold);
+
+    pointer-events:
+            none;
 
     transition:
             opacity var(--transition-base);
@@ -239,6 +252,8 @@
     align-items: center;
     justify-content: center;
 
+    overflow: hidden;
+
     background:
             rgba(
                     5,
@@ -247,8 +262,11 @@
                     0.96
             );
 
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter:
+            blur(10px);
+
+    -webkit-backdrop-filter:
+            blur(10px);
 }
 
 
@@ -276,16 +294,16 @@
 
 
 /* =========================================================
-   Lightbox image wrapper + loading
+   Lightbox image area
    ========================================================= */
 
-.eventGallery__lightboxImageWrapper {
+.eventGallery__lightboxImageArea {
     position: relative;
 
     width: 100%;
 
     min-width: 0;
-    min-height: 0;
+    min-height: 16rem;
 
     flex: 1 1 auto;
 
@@ -293,16 +311,22 @@
     align-items: center;
     justify-content: center;
 
+    overflow: hidden;
+
     pointer-events: none;
 }
 
 
-.eventGallery__lightboxSpinner {
+/* =========================================================
+   Loading spinner
+   ========================================================= */
+
+.eventGallery__lightboxLoading {
     position: absolute;
 
     inset: 0;
 
-    z-index: 2;
+    z-index: 5;
 
     display: flex;
     align-items: center;
@@ -314,21 +338,33 @@
 }
 
 
-.eventGallery__lightboxSpinner svg {
+.eventGallery__lightboxLoading svg {
+    display: block;
+
+    filter:
+            drop-shadow(
+                    0 2px 8px
+                    rgba(0, 0, 0, 0.45)
+            );
+
     animation:
             eventGallerySpinner
-            0.8s
+            0.75s
             linear
             infinite;
 }
 
 
 @keyframes eventGallerySpinner {
-
-    to {
-        transform: rotate(360deg);
+    from {
+        transform:
+                rotate(0deg);
     }
 
+    to {
+        transform:
+                rotate(360deg);
+    }
 }
 
 
@@ -336,7 +372,11 @@
    Lightbox image
    ========================================================= */
 
-.eventGallery__lightboxContent img {
+.eventGallery__lightboxImage {
+    position: relative;
+
+    z-index: 1;
+
     width: auto;
     height: auto;
 
@@ -352,16 +392,20 @@
 
     object-fit: contain;
 
-    border-radius: var(--radius-md);
+    border-radius:
+            var(--radius-md);
 
-    box-shadow: var(--shadow-lg);
+    box-shadow:
+            var(--shadow-lg);
 
     opacity: 1;
 
     pointer-events: auto;
 
     transition:
-            opacity 180ms ease;
+            opacity
+            180ms
+            ease;
 }
 
 
@@ -375,11 +419,13 @@
    ========================================================= */
 
 .eventGallery__lightboxFooter {
+    flex: 0 0 auto;
+
+    min-height: 1.5rem;
+
     display: flex;
     align-items: center;
     justify-content: center;
-
-    min-height: 1.5rem;
 
     color:
             rgba(
@@ -389,23 +435,28 @@
                     0.72
             );
 
-    font-size: var(--font-size-xs);
+    font-size:
+            var(--font-size-xs);
 
-    pointer-events: auto;
+    pointer-events:
+            auto;
 }
 
 
 /* =========================================================
-   Lightbox close button
+   Close button
    ========================================================= */
 
 .eventGallery__lightboxClose {
     position: absolute;
 
-    top: var(--space-5);
-    right: var(--space-5);
+    top:
+            var(--space-5);
 
-    z-index: 2;
+    right:
+            var(--space-5);
+
+    z-index: 10;
 
     width: 3rem;
     height: 3rem;
@@ -437,7 +488,8 @@
                     0.12
             );
 
-    border-radius: var(--radius-full);
+    border-radius:
+            var(--radius-full);
 
     transition:
             background-color var(--transition-fast),
@@ -463,12 +515,14 @@
                     0.22
             );
 
-    transform: scale(1.04);
+    transform:
+            scale(1.04);
 }
 
 
 .eventGallery__lightboxClose:active {
-    transform: scale(0.97);
+    transform:
+            scale(0.97);
 }
 
 
@@ -482,7 +536,8 @@
                     0.9
             );
 
-    outline-offset: 3px;
+    outline-offset:
+            3px;
 }
 
 
@@ -495,7 +550,7 @@
 
     top: 50%;
 
-    z-index: 2;
+    z-index: 10;
 
     width: 3.5rem;
     height: 3.5rem;
@@ -527,9 +582,11 @@
                     0.12
             );
 
-    border-radius: var(--radius-full);
+    border-radius:
+            var(--radius-full);
 
-    transform: translateY(-50%);
+    transform:
+            translateY(-50%);
 
     transition:
             background-color var(--transition-fast),
@@ -574,17 +631,20 @@
                     0.9
             );
 
-    outline-offset: 3px;
+    outline-offset:
+            3px;
 }
 
 
 .eventGallery__lightboxNav--previous {
-    left: var(--space-5);
+    left:
+            var(--space-5);
 }
 
 
 .eventGallery__lightboxNav--next {
-    right: var(--space-5);
+    right:
+            var(--space-5);
 }
 
 
@@ -595,7 +655,8 @@
 @media (max-width: 960px) {
 
     .eventGallery {
-        gap: var(--space-6);
+        gap:
+                var(--space-6);
     }
 
 
@@ -609,7 +670,8 @@
 
 
     .eventGallery__item {
-        aspect-ratio: 4 / 3;
+        aspect-ratio:
+                4 / 3;
     }
 
 
@@ -621,12 +683,14 @@
 
 
     .eventGallery__lightboxNav--previous {
-        left: var(--space-4);
+        left:
+                var(--space-4);
     }
 
 
     .eventGallery__lightboxNav--next {
-        right: var(--space-4);
+        right:
+                var(--space-4);
     }
 
 }
@@ -639,22 +703,23 @@
 @media (max-width: 640px) {
 
     .eventGallery {
-        gap: var(--space-5);
+        gap:
+                var(--space-5);
     }
 
 
     .eventGallery__header {
-        align-items: flex-start;
-        flex-direction: column;
+        align-items:
+                flex-start;
 
-        gap: var(--space-2);
+        flex-direction:
+                column;
+
+        gap:
+                var(--space-2);
     }
 
 
-    /*
-     * Seguimos con dos columnas para
-     * evitar fotos gigantes en móvil.
-     */
     .eventGallery__grid {
         grid-template-columns:
             repeat(
@@ -662,33 +727,29 @@
                 minmax(0, 1fr)
             );
 
-        gap: var(--space-2);
+        gap:
+                var(--space-2);
     }
 
 
-    /*
-     * En móvil hacemos las miniaturas
-     * cuadradas para compactar todavía más.
-     */
     .eventGallery__item {
-        aspect-ratio: 1 / 1;
+        aspect-ratio:
+                1 / 1;
 
-        border-radius: var(--radius-lg);
+        border-radius:
+                var(--radius-lg);
+    }
+
+
+    .eventGallery__itemOverlay {
+        display:
+                none;
     }
 
 
     /*
-     * En móvil no hace falta mostrar
-     * el overlay de hover.
+     * Lightbox mobile
      */
-    .eventGallery__itemOverlay {
-        display: none;
-    }
-
-
-    /* =========================
-       Lightbox mobile
-       ========================= */
 
     .eventGallery__lightbox {
         padding:
@@ -699,12 +760,20 @@
 
 
     .eventGallery__lightboxContent {
-        gap: var(--space-3);
+        gap:
+                var(--space-3);
     }
 
 
-    .eventGallery__lightboxContent img {
-        max-width: 100%;
+    .eventGallery__lightboxImageArea {
+        min-height:
+                12rem;
+    }
+
+
+    .eventGallery__lightboxImage {
+        max-width:
+                100%;
 
         max-height:
                 calc(
@@ -712,40 +781,57 @@
                         10rem
                 );
 
-        border-radius: var(--radius-sm);
+        border-radius:
+                var(--radius-sm);
     }
 
 
     .eventGallery__lightboxClose {
-        top: var(--space-4);
-        right: var(--space-4);
+        top:
+                var(--space-4);
 
-        width: 2.75rem;
-        height: 2.75rem;
+        right:
+                var(--space-4);
+
+        width:
+                2.75rem;
+
+        height:
+                2.75rem;
     }
 
 
     /*
-     * En móvil ponemos las flechas abajo.
+     * Flechas abajo en móvil
      */
+
     .eventGallery__lightboxNav {
-        top: auto;
-        bottom: var(--space-4);
+        top:
+                auto;
 
-        width: 3rem;
-        height: 3rem;
+        bottom:
+                var(--space-4);
 
-        transform: none;
+        width:
+                3rem;
+
+        height:
+                3rem;
+
+        transform:
+                none;
     }
 
 
     .eventGallery__lightboxNav:hover {
-        transform: none;
+        transform:
+                none;
     }
 
 
     .eventGallery__lightboxNav:active {
-        transform: scale(0.96);
+        transform:
+                scale(0.96);
     }
 
 
@@ -776,18 +862,23 @@
 @media (max-width: 400px) {
 
     .eventGallery__grid {
-        gap: var(--space-2);
+        gap:
+                var(--space-2);
     }
 
 
     .eventGallery__item {
-        border-radius: var(--radius-md);
+        border-radius:
+                var(--radius-md);
     }
 
 
     .eventGallery__lightbox {
-        padding-right: var(--space-2);
-        padding-left: var(--space-2);
+        padding-right:
+                var(--space-2);
+
+        padding-left:
+                var(--space-2);
     }
 
 }
@@ -799,13 +890,19 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-    .eventGallery__lightboxImage {
-        transition: none;
+    .eventGallery__item,
+    .eventGallery__item img,
+    .eventGallery__lightboxImage,
+    .eventGallery__lightboxClose,
+    .eventGallery__lightboxNav {
+        transition:
+                none;
     }
 
 
-    .eventGallery__lightboxSpinner svg {
-        animation-duration: 1.4s;
+    .eventGallery__lightboxLoading svg {
+        animation-duration:
+                1.5s;
     }
 
 }

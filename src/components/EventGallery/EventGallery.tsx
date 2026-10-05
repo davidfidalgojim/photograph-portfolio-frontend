@@ -8,11 +8,15 @@ import {
 
 import {
     useEffect,
+    useRef,
     useState,
 } from "react";
 
 import "./event-gallery.css";
-import type {IEventImage} from "../../services/event-image/IEventImage.interfaces.ts";
+
+import type {
+    IEventImage,
+} from "../../services/event-image/IEventImage.interfaces.ts";
 
 
 interface EventGalleryProps {
@@ -23,20 +27,17 @@ interface EventGalleryProps {
 
 
 /*
- * Partimos de la URL original:
- *
- * .../image/upload/v1234/portfolio/events/4/xxx.jpg
- *
- * y añadimos las transformaciones
- * de Cloudinary después de /upload/.
+ * =========================================================
+ * Cloudinary
+ * =========================================================
  */
+
 function getCloudinaryImageUrl(
     secureUrl: string,
     width: number,
 ): string {
     const marker =
         "/image/upload/";
-
 
     if (
         !secureUrl.includes(
@@ -46,14 +47,18 @@ function getCloudinaryImageUrl(
         return secureUrl;
     }
 
-
     return secureUrl.replace(
         marker,
-
         `${marker}f_auto,q_auto,c_limit,w_${width}/`,
     );
 }
 
+
+/*
+ * =========================================================
+ * Component
+ * =========================================================
+ */
 
 export function EventGallery({
                                  images,
@@ -62,22 +67,34 @@ export function EventGallery({
     const [
         selectedIndex,
         setSelectedIndex,
-    ] = useState<number | null>(
-        null,
-    );
-
+    ] =
+        useState<number | null>(
+            null,
+        );
 
     const [
         imageLoading,
         setImageLoading,
-    ] = useState(
-        false,
-    );
+    ] =
+        useState(
+            false,
+        );
+
+
+    const loadingTimeoutRef =
+        useRef<number | null>(
+            null,
+        );
 
 
     const hasImages =
         images.length >
         0;
+
+
+    const isLightboxOpen =
+        selectedIndex !==
+        null;
 
 
     const selectedImage =
@@ -88,310 +105,403 @@ export function EventGallery({
             : null;
 
 
-    const closeLightbox =
-        () => {
-            setSelectedIndex(
-                null,
-            );
-
-            setImageLoading(
-                false,
-            );
-        };
-
-
-    const showPrevious =
-        () => {
-            setSelectedIndex(
-                (
-                    current,
-                ) => {
-                    if (
-                        current ===
-                        null
-                    ) {
-                        return null;
-                    }
-
-
-                    return (
-                            current -
-                            1 +
-                            images.length
-                        ) %
-                        images.length;
-                },
-            );
-        };
-
-
-    const showNext =
-        () => {
-            setSelectedIndex(
-                (
-                    current,
-                ) => {
-                    if (
-                        current ===
-                        null
-                    ) {
-                        return null;
-                    }
-
-
-                    return (
-                            current +
-                            1
-                        ) %
-                        images.length;
-                },
-            );
-        };
-
-
     /*
-     * Cada vez que cambia la fotografía seleccionada,
-     * mostramos el spinner hasta que la imagen termina de cargar.
+     * =========================================================
+     * Loading helpers
+     * =========================================================
      */
-    useEffect(() => {
+
+    function clearLoadingTimeout() {
         if (
-            selectedIndex ===
+            loadingTimeoutRef.current ===
             null
         ) {
             return;
         }
 
-        const previousOverflow =
-            document.body.style
-                .overflow;
-
-        document.body.style
-            .overflow =
-            "hidden";
-
-        const handleKeyDown = (
-            event: KeyboardEvent,
-        ) => {
-            if (
-                event.key ===
-                "Escape"
-            ) {
-                setSelectedIndex(
-                    null,
-                );
-
-                return;
-            }
-
-            if (
-                event.key ===
-                "ArrowLeft"
-            ) {
-                setImageLoading(
-                    true,
-                );
-
-                setSelectedIndex(
-                    (
-                        current,
-                    ) => {
-                        if (
-                            current ===
-                            null
-                        ) {
-                            return null;
-                        }
-
-                        return (
-                                current -
-                                1 +
-                                images.length
-                            ) %
-                            images.length;
-                    },
-                );
-
-                return;
-            }
-
-            if (
-                event.key ===
-                "ArrowRight"
-            ) {
-                setImageLoading(
-                    true,
-                );
-
-                setSelectedIndex(
-                    (
-                        current,
-                    ) => {
-                        if (
-                            current ===
-                            null
-                        ) {
-                            return null;
-                        }
-
-                        return (
-                                current +
-                                1
-                            ) %
-                            images.length;
-                    },
-                );
-            }
-        };
-
-        window.addEventListener(
-            "keydown",
-            handleKeyDown,
+        window.clearTimeout(
+            loadingTimeoutRef.current,
         );
 
-        return () => {
-            document.body.style
-                .overflow =
-                previousOverflow;
+        loadingTimeoutRef.current =
+            null;
+    }
 
-            window.removeEventListener(
-                "keydown",
-                handleKeyDown,
+
+    function startImageLoading() {
+        clearLoadingTimeout();
+
+        setImageLoading(
+            true,
+        );
+    }
+
+
+    function finishImageLoading() {
+        clearLoadingTimeout();
+
+        /*
+         * Dejamos unos milisegundos para que
+         * el cambio visual sea perceptible.
+         *
+         * Si prefieres que desaparezca inmediatamente,
+         * cambia 150 por 0.
+         */
+
+        loadingTimeoutRef.current =
+            window.setTimeout(
+                () => {
+                    setImageLoading(
+                        false,
+                    );
+
+                    loadingTimeoutRef.current =
+                        null;
+                },
+                150,
             );
-        };
-    }, [
-        images.length,
-        selectedIndex,
-    ]);
+    }
 
 
     /*
-     * Teclado + bloquear scroll
-     * cuando el lightbox está abierto.
+     * =========================================================
+     * Open / Close
+     * =========================================================
      */
-    useEffect(() => {
+
+    function openLightbox(
+        index: number,
+    ) {
+        startImageLoading();
+
+        setSelectedIndex(
+            index,
+        );
+    }
+
+
+    function closeLightbox() {
+        clearLoadingTimeout();
+
+        setImageLoading(
+            false,
+        );
+
+        setSelectedIndex(
+            null,
+        );
+    }
+
+
+    /*
+     * =========================================================
+     * Navigation
+     * =========================================================
+     */
+
+    function showPrevious() {
         if (
-            selectedIndex ===
-            null
+            images.length <=
+            1
         ) {
             return;
         }
 
+        startImageLoading();
 
-        const previousOverflow =
-            document.body.style
-                .overflow;
+        setSelectedIndex(
+            (
+                current,
+            ) => {
+                if (
+                    current ===
+                    null
+                ) {
+                    return null;
+                }
 
-
-        document.body.style
-            .overflow =
-            "hidden";
-
-
-        const handleKeyDown = (
-            event: KeyboardEvent,
-        ) => {
-            if (
-                event.key ===
-                "Escape"
-            ) {
-                setSelectedIndex(
-                    null,
-                );
-
-                return;
-            }
-
-
-            if (
-                event.key ===
-                "ArrowLeft"
-            ) {
-                setSelectedIndex(
-                    (
-                        current,
-                    ) => {
-                        if (
-                            current ===
-                            null
-                        ) {
-                            return null;
-                        }
-
-
-                        return (
-                                current -
-                                1 +
-                                images.length
-                            ) %
-                            images.length;
-                    },
-                );
-
-                return;
-            }
-
-
-            if (
-                event.key ===
-                "ArrowRight"
-            ) {
-                setSelectedIndex(
-                    (
-                        current,
-                    ) => {
-                        if (
-                            current ===
-                            null
-                        ) {
-                            return null;
-                        }
-
-
-                        return (
-                                current +
-                                1
-                            ) %
-                            images.length;
-                    },
-                );
-            }
-        };
-
-
-        window.addEventListener(
-            "keydown",
-            handleKeyDown,
+                return (
+                        current -
+                        1 +
+                        images.length
+                    ) %
+                    images.length;
+            },
         );
+    }
 
 
-        return () => {
-            document.body.style
-                .overflow =
-                previousOverflow;
+    function showNext() {
+        if (
+            images.length <=
+            1
+        ) {
+            return;
+        }
+
+        startImageLoading();
+
+        setSelectedIndex(
+            (
+                current,
+            ) => {
+                if (
+                    current ===
+                    null
+                ) {
+                    return null;
+                }
+
+                return (
+                        current +
+                        1
+                    ) %
+                    images.length;
+            },
+        );
+    }
 
 
-            window.removeEventListener(
+    /*
+     * =========================================================
+     * Bloquear scroll mientras el lightbox está abierto
+     * =========================================================
+     */
+
+    useEffect(
+        () => {
+            if (
+                !isLightboxOpen
+            ) {
+                return;
+            }
+
+            const body =
+                document.body;
+
+            const previousOverflow =
+                body.style.overflow;
+
+            const previousPaddingRight =
+                body.style.paddingRight;
+
+            const scrollbarWidth =
+                window.innerWidth -
+                document.documentElement
+                    .clientWidth;
+
+            body.style.overflow =
+                "hidden";
+
+            if (
+                scrollbarWidth >
+                0
+            ) {
+                body.style.paddingRight =
+                    `${scrollbarWidth}px`;
+            }
+
+            return () => {
+                body.style.overflow =
+                    previousOverflow;
+
+                body.style.paddingRight =
+                    previousPaddingRight;
+            };
+        },
+        [
+            isLightboxOpen,
+        ],
+    );
+
+
+    /*
+     * =========================================================
+     * Keyboard
+     * =========================================================
+     */
+
+    useEffect(
+        () => {
+            if (
+                !isLightboxOpen
+            ) {
+                return;
+            }
+
+            function handleKeyDown(
+                event: KeyboardEvent,
+            ) {
+                if (
+                    event.key ===
+                    "Escape"
+                ) {
+                    clearLoadingTimeout();
+
+                    setImageLoading(
+                        false,
+                    );
+
+                    setSelectedIndex(
+                        null,
+                    );
+
+                    return;
+                }
+
+
+                if (
+                    event.key ===
+                    "ArrowLeft"
+                ) {
+                    event.preventDefault();
+
+                    if (
+                        images.length <=
+                        1
+                    ) {
+                        return;
+                    }
+
+                    clearLoadingTimeout();
+
+                    setImageLoading(
+                        true,
+                    );
+
+                    setSelectedIndex(
+                        (
+                            current,
+                        ) => {
+                            if (
+                                current ===
+                                null
+                            ) {
+                                return null;
+                            }
+
+                            return (
+                                    current -
+                                    1 +
+                                    images.length
+                                ) %
+                                images.length;
+                        },
+                    );
+
+                    return;
+                }
+
+
+                if (
+                    event.key ===
+                    "ArrowRight"
+                ) {
+                    event.preventDefault();
+
+                    if (
+                        images.length <=
+                        1
+                    ) {
+                        return;
+                    }
+
+                    clearLoadingTimeout();
+
+                    setImageLoading(
+                        true,
+                    );
+
+                    setSelectedIndex(
+                        (
+                            current,
+                        ) => {
+                            if (
+                                current ===
+                                null
+                            ) {
+                                return null;
+                            }
+
+                            return (
+                                    current +
+                                    1
+                                ) %
+                                images.length;
+                        },
+                    );
+                }
+            }
+
+
+            window.addEventListener(
                 "keydown",
                 handleKeyDown,
             );
-        };
-    }, [
-        images.length,
-        selectedIndex,
-    ]);
 
 
-    if (!hasImages) {
+            return () => {
+                window.removeEventListener(
+                    "keydown",
+                    handleKeyDown,
+                );
+            };
+        },
+        [
+            images.length,
+            isLightboxOpen,
+        ],
+    );
+
+
+    /*
+     * =========================================================
+     * Cleanup
+     * =========================================================
+     */
+
+    useEffect(
+        () => {
+            return () => {
+                if (
+                    loadingTimeoutRef.current !==
+                    null
+                ) {
+                    window.clearTimeout(
+                        loadingTimeoutRef.current,
+                    );
+                }
+            };
+        },
+        [],
+    );
+
+
+    /*
+     * =========================================================
+     * Empty
+     * =========================================================
+     */
+
+    if (
+        !hasImages
+    ) {
         return null;
     }
 
 
+    /*
+     * =========================================================
+     * Render
+     * =========================================================
+     */
+
     return (
         <section className="eventGallery">
 
-            {/* =========================
+            {/* =================================================
                 Header
-            ========================= */}
+            ================================================= */}
 
             <div className="eventGallery__header">
 
@@ -406,6 +516,7 @@ export function EventGallery({
                         />
 
                         Galería
+
                     </span>
 
 
@@ -417,19 +528,24 @@ export function EventGallery({
 
 
                 <span className="eventGallery__count">
+
                     {images.length}
+
                     {" "}
-                    {images.length === 1
+
+                    {images.length ===
+                    1
                         ? "fotografía"
                         : "fotografías"}
+
                 </span>
 
             </div>
 
 
-            {/* =========================
+            {/* =================================================
                 Gallery
-            ========================= */}
+            ================================================= */}
 
             <div className="eventGallery__grid">
 
@@ -439,9 +555,9 @@ export function EventGallery({
                         index,
                     ) => {
                         const alt =
-                            image.alt_esp?.trim() ||
+                            image.alt_esp
+                                ?.trim() ||
                             `${eventTitle} · Fotografía ${index + 1}`;
-
 
                         return (
                             <button
@@ -451,7 +567,7 @@ export function EventGallery({
                                 type="button"
                                 className="eventGallery__item"
                                 onClick={() =>
-                                    setSelectedIndex(
+                                    openLightbox(
                                         index,
                                     )
                                 }
@@ -459,6 +575,7 @@ export function EventGallery({
                                     `Ampliar ${alt}`
                                 }
                             >
+
                                 <img
                                     src={
                                         getCloudinaryImageUrl(
@@ -502,9 +619,9 @@ export function EventGallery({
             </div>
 
 
-            {/* =========================
+            {/* =================================================
                 Lightbox
-            ========================= */}
+            ================================================= */}
 
             {selectedImage &&
                 selectedIndex !==
@@ -539,10 +656,12 @@ export function EventGallery({
                             aria-label="Cerrar fotografía"
                             title="Cerrar"
                         >
+
                             <X
                                 size={24}
                                 aria-hidden="true"
                             />
+
                         </button>
 
 
@@ -563,31 +682,36 @@ export function EventGallery({
                                     }
                                     aria-label="Fotografía anterior"
                                 >
+
                                     <ChevronLeft
                                         size={30}
                                         aria-hidden="true"
                                     />
+
                                 </button>
                             )}
 
 
-                        {/* Image */}
+                        {/* Content */}
 
                         <div className="eventGallery__lightboxContent">
 
-                            <div className="eventGallery__lightboxImageWrapper">
+                            <div className="eventGallery__lightboxImageArea">
 
                                 {imageLoading && (
                                     <div
-                                        className="eventGallery__lightboxSpinner"
+                                        className="eventGallery__lightboxLoading"
                                         role="status"
+                                        aria-live="polite"
                                         aria-label="Cargando fotografía"
                                     >
+
                                         <LoaderCircle
-                                            size={38}
+                                            size={44}
                                             strokeWidth={1.8}
                                             aria-hidden="true"
                                         />
+
                                     </div>
                                 )}
 
@@ -621,15 +745,11 @@ export function EventGallery({
                                             ?.trim() ||
                                         `${eventTitle} · Fotografía ${selectedIndex + 1}`
                                     }
-                                    onLoad={() =>
-                                        setImageLoading(
-                                            false,
-                                        )
+                                    onLoad={
+                                        finishImageLoading
                                     }
-                                    onError={() =>
-                                        setImageLoading(
-                                            false,
-                                        )
+                                    onError={
+                                        finishImageLoading
                                     }
                                 />
 
@@ -639,16 +759,22 @@ export function EventGallery({
                             <div className="eventGallery__lightboxFooter">
 
                                 <span>
+
                                     {
                                         selectedIndex +
                                         1
                                     }
+
                                     {" "}
+
                                     /
+
                                     {" "}
+
                                     {
                                         images.length
                                     }
+
                                 </span>
 
                             </div>
@@ -673,10 +799,12 @@ export function EventGallery({
                                     }
                                     aria-label="Fotografía siguiente"
                                 >
+
                                     <ChevronRight
                                         size={30}
                                         aria-hidden="true"
                                     />
+
                                 </button>
                             )}
 
