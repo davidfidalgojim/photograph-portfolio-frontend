@@ -192,7 +192,7 @@
 
 
 .portfolio-event-view__hero-main h1 {
-    max-width: 15ch;
+    max-width: 18ch;
 
     margin: 0;
 
@@ -200,14 +200,17 @@
 
     font-size:
             clamp(
-                    3rem,
-                    7vw,
-                    6.5rem
+                    2.5rem,
+                    5vw,
+                    4.8rem
             );
 
-    line-height: 0.95;
+    line-height: 1;
 
-    letter-spacing: -0.055em;
+    letter-spacing: -0.045em;
+
+    text-align: justify;
+    text-align-last: left;
 }
 
 
@@ -912,15 +915,16 @@
 
 
     .portfolio-event-view__hero-main h1 {
-        max-width:
-                none;
+        max-width: none;
 
         font-size:
                 clamp(
-                        2.6rem,
-                        13vw,
-                        4.3rem
+                        2.2rem,
+                        10vw,
+                        3.5rem
                 );
+
+        text-align: left;
     }
 
 

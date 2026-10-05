@@ -2,6 +2,7 @@ import {
     ChevronLeft,
     ChevronRight,
     Images,
+    LoaderCircle,
     X,
 } from "lucide-react";
 
@@ -66,6 +67,14 @@ export function EventGallery({
     );
 
 
+    const [
+        imageLoading,
+        setImageLoading,
+    ] = useState(
+        false,
+    );
+
+
     const hasImages =
         images.length >
         0;
@@ -83,6 +92,10 @@ export function EventGallery({
         () => {
             setSelectedIndex(
                 null,
+            );
+
+            setImageLoading(
+                false,
             );
         };
 
@@ -134,6 +147,121 @@ export function EventGallery({
                 },
             );
         };
+
+
+    /*
+     * Cada vez que cambia la fotografía seleccionada,
+     * mostramos el spinner hasta que la imagen termina de cargar.
+     */
+    useEffect(() => {
+        if (
+            selectedIndex ===
+            null
+        ) {
+            return;
+        }
+
+        const previousOverflow =
+            document.body.style
+                .overflow;
+
+        document.body.style
+            .overflow =
+            "hidden";
+
+        const handleKeyDown = (
+            event: KeyboardEvent,
+        ) => {
+            if (
+                event.key ===
+                "Escape"
+            ) {
+                setSelectedIndex(
+                    null,
+                );
+
+                return;
+            }
+
+            if (
+                event.key ===
+                "ArrowLeft"
+            ) {
+                setImageLoading(
+                    true,
+                );
+
+                setSelectedIndex(
+                    (
+                        current,
+                    ) => {
+                        if (
+                            current ===
+                            null
+                        ) {
+                            return null;
+                        }
+
+                        return (
+                                current -
+                                1 +
+                                images.length
+                            ) %
+                            images.length;
+                    },
+                );
+
+                return;
+            }
+
+            if (
+                event.key ===
+                "ArrowRight"
+            ) {
+                setImageLoading(
+                    true,
+                );
+
+                setSelectedIndex(
+                    (
+                        current,
+                    ) => {
+                        if (
+                            current ===
+                            null
+                        ) {
+                            return null;
+                        }
+
+                        return (
+                                current +
+                                1
+                            ) %
+                            images.length;
+                    },
+                );
+            }
+        };
+
+        window.addEventListener(
+            "keydown",
+            handleKeyDown,
+        );
+
+        return () => {
+            document.body.style
+                .overflow =
+                previousOverflow;
+
+            window.removeEventListener(
+                "keydown",
+                handleKeyDown,
+            );
+        };
+    }, [
+        images.length,
+        selectedIndex,
+    ]);
 
 
     /*
@@ -447,20 +575,65 @@ export function EventGallery({
 
                         <div className="eventGallery__lightboxContent">
 
-                            <img
-                                src={
-                                    getCloudinaryImageUrl(
-                                        selectedImage.secure_url,
-                                        2200,
-                                    )
-                                }
-                                alt={
-                                    selectedImage
-                                        .alt_esp
-                                        ?.trim() ||
-                                    `${eventTitle} · Fotografía ${selectedIndex + 1}`
-                                }
-                            />
+                            <div className="eventGallery__lightboxImageWrapper">
+
+                                {imageLoading && (
+                                    <div
+                                        className="eventGallery__lightboxSpinner"
+                                        role="status"
+                                        aria-label="Cargando fotografía"
+                                    >
+                                        <LoaderCircle
+                                            size={38}
+                                            strokeWidth={1.8}
+                                            aria-hidden="true"
+                                        />
+                                    </div>
+                                )}
+
+
+                                <img
+                                    key={
+                                        selectedImage.id
+                                    }
+                                    className={[
+                                        "eventGallery__lightboxImage",
+
+                                        imageLoading
+                                            ? "eventGallery__lightboxImage--loading"
+                                            : "",
+                                    ]
+                                        .filter(
+                                            Boolean,
+                                        )
+                                        .join(
+                                            " ",
+                                        )}
+                                    src={
+                                        getCloudinaryImageUrl(
+                                            selectedImage.secure_url,
+                                            2200,
+                                        )
+                                    }
+                                    alt={
+                                        selectedImage
+                                            .alt_esp
+                                            ?.trim() ||
+                                        `${eventTitle} · Fotografía ${selectedIndex + 1}`
+                                    }
+                                    onLoad={() =>
+                                        setImageLoading(
+                                            false,
+                                        )
+                                    }
+                                    onError={() =>
+                                        setImageLoading(
+                                            false,
+                                        )
+                                    }
+                                />
+
+                            </div>
 
 
                             <div className="eventGallery__lightboxFooter">
