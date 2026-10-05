@@ -1332,98 +1332,57 @@ export function EventForm({
                     </div>
 
 
+                    <div className="eventForm__markdownHelp">
+
+                        <strong>
+                            Formato disponible
+                        </strong>
+
+                        <div className="eventForm__markdownHelpGrid">
+
+            <span>
+                <code>**texto**</code>
+                <span>Negrita</span>
+            </span>
+
+                            <span>
+                <code>*texto*</code>
+                <span>Cursiva</span>
+            </span>
+
+                            <span>
+                <code>__texto__</code>
+                <span>Subrayado</span>
+            </span>
+
+                            <span>
+                <code>~~texto~~</code>
+                <span>Tachado</span>
+            </span>
+
+                            <span>
+                <code>==texto==</code>
+                <span>Resaltado</span>
+            </span>
+
+                            <span>
+                <code>`texto`</code>
+                <span>Código</span>
+            </span>
+
+                        </div>
+
+                        <p>
+                            Deja una línea en blanco para crear
+                            un nuevo párrafo.
+                        </p>
+
+                    </div>
+
+
                     <div className="eventForm__twoColumns">
 
-                        <div className="eventForm__textareaField">
-
-                            <label htmlFor="description_esp">
-                                Descripción en español
-                            </label>
-
-                            <textarea
-                                id="description_esp"
-                                name="description_esp"
-                                placeholder="Describe el evento..."
-                                value={
-                                    values.description_esp
-                                }
-                                disabled={
-                                    loading
-                                }
-                                aria-invalid={
-                                    errors.description_esp
-                                        ? "true"
-                                        : undefined
-                                }
-                                onChange={
-                                    (
-                                        event,
-                                    ) =>
-                                        handleChange(
-                                            "description_esp",
-                                            event.target.value,
-                                        )
-                                }
-                            />
-
-                            {errors.description_esp && (
-                                <span
-                                    className="eventForm__fieldError"
-                                    role="alert"
-                                >
-                                    {
-                                        errors.description_esp
-                                    }
-                                </span>
-                            )}
-
-                        </div>
-
-
-                        <div className="eventForm__textareaField">
-
-                            <label htmlFor="description_eng">
-                                Descripción en inglés
-                            </label>
-
-                            <textarea
-                                id="description_eng"
-                                name="description_eng"
-                                placeholder="Describe the event..."
-                                value={
-                                    values.description_eng
-                                }
-                                disabled={
-                                    loading
-                                }
-                                aria-invalid={
-                                    errors.description_eng
-                                        ? "true"
-                                        : undefined
-                                }
-                                onChange={
-                                    (
-                                        event,
-                                    ) =>
-                                        handleChange(
-                                            "description_eng",
-                                            event.target.value,
-                                        )
-                                }
-                            />
-
-                            {errors.description_eng && (
-                                <span
-                                    className="eventForm__fieldError"
-                                    role="alert"
-                                >
-                                    {
-                                        errors.description_eng
-                                    }
-                                </span>
-                            )}
-
-                        </div>
+                        {/* textareas */}
 
                     </div>
 

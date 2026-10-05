@@ -1,4 +1,5 @@
 import {
+    type ReactNode,
     useEffect,
 } from "react";
 
@@ -37,14 +38,22 @@ import {
     useEventById,
 } from "../../hooks/events/useEventById.ts";
 
+import {
+    useEventImages,
+} from "../../hooks/useEventImages.ts";
+
 import type {
     IEquipment,
 } from "../../services/equipment/IEquipment.interfaces.ts";
 
-
 import "./event-view.css";
-import {useEventImages} from "../../hooks/useEventImages.ts";
 
+
+/*
+ * =========================================================
+ * Date
+ * =========================================================
+ */
 
 function formatEventDate(
     value: string,
@@ -55,12 +64,10 @@ function formatEventDate(
             10,
         );
 
-
     const date =
         new Date(
             `${normalizedDate}T00:00:00`,
         );
-
 
     if (
         Number.isNaN(
@@ -69,7 +76,6 @@ function formatEventDate(
     ) {
         return value;
     }
-
 
     return new Intl.DateTimeFormat(
         "es-ES",
@@ -90,9 +96,9 @@ function formatEventDate(
 
 
 /*
- * =========================
+ * =========================================================
  * Equipment helpers
- * =========================
+ * =========================================================
  */
 
 function normalizeEquipmentType(
@@ -100,7 +106,9 @@ function normalizeEquipmentType(
 ): string {
     return type
         .trim()
-        .normalize("NFD")
+        .normalize(
+            "NFD",
+        )
         .replace(
             /[\u0300-\u036f]/g,
             "",
@@ -174,19 +182,258 @@ function joinEquipmentNames(
 }
 
 
+/*
+ * =========================================================
+ * Mini Markdown
+ * =========================================================
+ *
+ * **texto**  -> negrita
+ * __texto__  -> subrayado
+ * *texto*    -> cursiva
+ * ~~texto~~  -> tachado
+ * ==texto==  -> resaltado
+ * `texto`    -> código
+ */
+
+function renderInlineMarkdown(
+    value: string,
+): ReactNode[] {
+    const parts =
+        value.split(
+            /(\*\*.+?\*\*|__.+?__|~~.+?~~|==.+?==|`.+?`|\*.+?\*)/g,
+        );
+
+    return parts.map(
+        (
+            part,
+            index,
+        ) => {
+            if (
+                part.startsWith(
+                    "**",
+                ) &&
+                part.endsWith(
+                    "**",
+                )
+            ) {
+                return (
+                    <strong key={index}>
+                        {
+                            part.slice(
+                                2,
+                                -2,
+                            )
+                        }
+                    </strong>
+                );
+            }
+
+            if (
+                part.startsWith(
+                    "__",
+                ) &&
+                part.endsWith(
+                    "__",
+                )
+            ) {
+                return (
+                    <u key={index}>
+                        {
+                            part.slice(
+                                2,
+                                -2,
+                            )
+                        }
+                    </u>
+                );
+            }
+
+            if (
+                part.startsWith(
+                    "~~",
+                ) &&
+                part.endsWith(
+                    "~~",
+                )
+            ) {
+                return (
+                    <s key={index}>
+                        {
+                            part.slice(
+                                2,
+                                -2,
+                            )
+                        }
+                    </s>
+                );
+            }
+
+            if (
+                part.startsWith(
+                    "==",
+                ) &&
+                part.endsWith(
+                    "==",
+                )
+            ) {
+                return (
+                    <mark key={index}>
+                        {
+                            part.slice(
+                                2,
+                                -2,
+                            )
+                        }
+                    </mark>
+                );
+            }
+
+            if (
+                part.startsWith(
+                    "`",
+                ) &&
+                part.endsWith(
+                    "`",
+                )
+            ) {
+                return (
+                    <code key={index}>
+                        {
+                            part.slice(
+                                1,
+                                -1,
+                            )
+                        }
+                    </code>
+                );
+            }
+
+            if (
+                part.startsWith(
+                    "*",
+                ) &&
+                part.endsWith(
+                    "*",
+                )
+            ) {
+                return (
+                    <em key={index}>
+                        {
+                            part.slice(
+                                1,
+                                -1,
+                            )
+                        }
+                    </em>
+                );
+            }
+
+            return part;
+        },
+    );
+}
+
+
+/*
+ * =========================================================
+ * Markdown description
+ * =========================================================
+ */
+
+function renderDescription(
+    value: string,
+): ReactNode[] {
+    return value
+        .split(
+            /\n{2,}/,
+        )
+        .filter(
+            (
+                paragraph,
+            ) =>
+                paragraph.trim()
+                    .length >
+                0,
+        )
+        .map(
+            (
+                paragraph,
+                paragraphIndex,
+            ) => {
+                const lines =
+                    paragraph.split(
+                        "\n",
+                    );
+
+                return (
+                    <p
+                        key={
+                            paragraphIndex
+                        }
+                    >
+                        {lines.map(
+                            (
+                                line,
+                                lineIndex,
+                            ) => (
+                                <span
+                                    key={
+                                        lineIndex
+                                    }
+                                >
+                                    {
+                                        renderInlineMarkdown(
+                                            line,
+                                        )
+                                    }
+
+                                    {lineIndex <
+                                        lines.length -
+                                        1 && (
+                                            <br />
+                                        )}
+                                </span>
+                            ),
+                        )}
+                    </p>
+                );
+            },
+        );
+}
+
+
+/*
+ * =========================================================
+ * Component
+ * =========================================================
+ */
+
 export function EventView() {
     const {
         id,
-    } = useParams<{
-        id: string;
-    }>();
+    } =
+        useParams<{
+            id: string;
+        }>();
+
+
+    /*
+     * =====================================================
+     * Scroll top
+     * =====================================================
+     */
 
     useEffect(
         () => {
             window.scrollTo({
-                top: 0,
-                left: 0,
-                behavior: "instant",
+                top:
+                    0,
+
+                left:
+                    0,
+
+                behavior:
+                    "instant",
             });
         },
         [
@@ -195,32 +442,45 @@ export function EventView() {
     );
 
 
+    /*
+     * =====================================================
+     * Event
+     * =====================================================
+     */
+
     const {
         event,
+
         loading:
             eventLoading,
+
         error:
             eventError,
-    } = useEventById(
-        id ?? "",
-    );
+    } =
+        useEventById(
+            id ??
+            "",
+        );
 
 
     /*
-     * =========================
-     * Fotografías
-     * =========================
+     * =====================================================
+     * Images
+     * =====================================================
      */
 
     const {
         images,
+
         loading:
             imagesLoading,
+
         error:
             imagesError,
-    } = useEventImages(
-        id,
-    );
+    } =
+        useEventImages(
+            id,
+        );
 
 
     const hasEventError =
@@ -236,25 +496,24 @@ export function EventView() {
 
 
     /*
-     * =========================
+     * =====================================================
      * Document title
-     * =========================
+     * =====================================================
      */
 
     useEffect(
         () => {
-            if (!event) {
+            if (
+                !event
+            ) {
                 return;
             }
-
 
             const previousTitle =
                 document.title;
 
-
             document.title =
                 `${event.title_esp} | Portfolio`;
-
 
             return () => {
                 document.title =
@@ -268,12 +527,14 @@ export function EventView() {
 
 
     /*
-     * =========================
+     * =====================================================
      * Loading
-     * =========================
+     * =====================================================
      */
 
-    if (eventLoading) {
+    if (
+        eventLoading
+    ) {
         return (
             <main className="portfolio-event-view">
 
@@ -283,6 +544,7 @@ export function EventView() {
                         to="/"
                         className="portfolio-event-view__back"
                     >
+
                         <ArrowLeft
                             size={18}
                             strokeWidth={1.8}
@@ -292,6 +554,7 @@ export function EventView() {
                         <span>
                             Volver
                         </span>
+
                     </Link>
 
 
@@ -315,11 +578,9 @@ export function EventView() {
                         Reportaje fotográfico
                     </span>
 
-
                     <H1>
                         Cargando evento...
                     </H1>
-
 
                     <p>
                         Estamos preparando el reportaje
@@ -334,9 +595,9 @@ export function EventView() {
 
 
     /*
-     * =========================
-     * Error / Not found
-     * =========================
+     * =====================================================
+     * Error
+     * =====================================================
      */
 
     if (
@@ -352,6 +613,7 @@ export function EventView() {
                         to="/"
                         className="portfolio-event-view__back"
                     >
+
                         <ArrowLeft
                             size={18}
                             strokeWidth={1.8}
@@ -361,6 +623,7 @@ export function EventView() {
                         <span>
                             Volver
                         </span>
+
                     </Link>
 
 
@@ -381,17 +644,14 @@ export function EventView() {
                         Evento
                     </span>
 
-
                     <H1>
                         No hemos encontrado este reportaje
                     </H1>
-
 
                     <p>
                         El evento que estás buscando no
                         existe o no ha podido cargarse.
                     </p>
-
 
                     <Link
                         to="/"
@@ -408,9 +668,9 @@ export function EventView() {
 
 
     /*
-     * =========================
-     * Equipamiento
-     * =========================
+     * =====================================================
+     * Equipment
+     * =====================================================
      */
 
     const equipment =
@@ -436,6 +696,12 @@ export function EventView() {
         );
 
 
+    /*
+     * =====================================================
+     * Render
+     * =====================================================
+     */
+
     return (
         <main className="portfolio-event-view">
 
@@ -449,6 +715,7 @@ export function EventView() {
                     to="/"
                     className="portfolio-event-view__back"
                 >
+
                     <ArrowLeft
                         size={18}
                         strokeWidth={1.8}
@@ -458,6 +725,7 @@ export function EventView() {
                     <span>
                         Volver
                     </span>
+
                 </Link>
 
 
@@ -483,7 +751,6 @@ export function EventView() {
                     <span className="portfolio-event-view__eyebrow">
                         Reportaje fotográfico
                     </span>
-
 
                     <H1>
                         {
@@ -518,9 +785,11 @@ export function EventView() {
                             </span>
 
                             <strong>
-                                {formatEventDate(
-                                    event.event_date,
-                                )}
+                                {
+                                    formatEventDate(
+                                        event.event_date,
+                                    )
+                                }
                             </strong>
 
                         </div>
@@ -560,7 +829,7 @@ export function EventView() {
                     </div>
 
 
-                    {/* Número de fotos */}
+                    {/* Fotografías */}
 
                     {!imagesLoading &&
                         !hasImagesError &&
@@ -581,21 +850,25 @@ export function EventView() {
 
                                 <div className="portfolio-event-view__meta-content">
 
-                                    <span>
-                                        Galería
-                                    </span>
+                                <span>
+                                    Galería
+                                </span>
 
                                     <strong>
+
                                         {
                                             images.length
                                         }
+
                                         {" "}
+
                                         {
                                             images.length ===
                                             1
                                                 ? "fotografía"
                                                 : "fotografías"
                                         }
+
                                     </strong>
 
                                 </div>
@@ -630,9 +903,9 @@ export function EventView() {
 
                                 <div className="portfolio-event-view__meta-content">
 
-                                    <span>
-                                        Cámara
-                                    </span>
+                                <span>
+                                    Cámara
+                                </span>
 
                                     <strong>
                                         {
@@ -646,7 +919,7 @@ export function EventView() {
                         )}
 
 
-                    {/* Objetivo / Objetivos */}
+                    {/* Objetivos */}
 
                     {lenses.length >
                         0 && (
@@ -672,18 +945,22 @@ export function EventView() {
 
                                 <div className="portfolio-event-view__meta-content">
 
-                                    <span>
-                                        {
-                                            lenses.length ===
-                                            1
-                                                ? "Objetivo"
-                                                : "Objetivos"
-                                        }
-                                    </span>
+                                <span>
+                                    {
+                                        lenses.length ===
+                                        1
+                                            ? "Objetivo"
+                                            : "Objetivos"
+                                    }
+                                </span>
+
 
                                     <div className="portfolio-event-view__equipment-list">
+
                                         {lenses.map(
-                                            (lens) => (
+                                            (
+                                                lens,
+                                            ) => (
                                                 <strong
                                                     key={
                                                         lens.id
@@ -695,6 +972,7 @@ export function EventView() {
                                                 </strong>
                                             ),
                                         )}
+
                                     </div>
 
                                 </div>
@@ -729,7 +1007,6 @@ export function EventView() {
                         La historia
                     </span>
 
-
                     <H2>
                         Sobre el reportaje
                     </H2>
@@ -739,11 +1016,11 @@ export function EventView() {
 
                 <div className="portfolio-event-view__story-content">
 
-                    <p>
-                        {
-                            event.description_esp
-                        }
-                    </p>
+                    {
+                        renderDescription(
+                            event.description_esp,
+                        )
+                    }
 
                 </div>
 
@@ -755,8 +1032,6 @@ export function EventView() {
             ================================================= */}
 
             <section className="portfolio-event-view__gallery">
-
-                {/* Loading */}
 
                 {imagesLoading && (
                     <div
@@ -788,8 +1063,6 @@ export function EventView() {
                 )}
 
 
-                {/* Error */}
-
                 {!imagesLoading &&
                     hasImagesError && (
                         <div
@@ -817,17 +1090,15 @@ export function EventView() {
                                 </strong>
 
                                 <span>
-                                    Las fotografías no están
-                                    disponibles en este momento.
-                                </span>
+                                Las fotografías no están
+                                disponibles en este momento.
+                            </span>
 
                             </div>
 
                         </div>
                     )}
 
-
-                {/* Gallery */}
 
                 {!imagesLoading &&
                     !hasImagesError &&
@@ -856,6 +1127,7 @@ export function EventView() {
                     to="/"
                     className="portfolio-event-view__back-bottom"
                 >
+
                     <ArrowLeft
                         size={18}
                         strokeWidth={1.8}
@@ -865,6 +1137,7 @@ export function EventView() {
                     <span>
                         Volver al portfolio
                     </span>
+
                 </Link>
 
             </footer>
