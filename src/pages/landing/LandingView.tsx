@@ -113,11 +113,11 @@ const API_URL =
 
 
 const SELECTED_WORK_LIMIT =
-    6;
+    10000;
 
 
 const HERO_INTERVAL =
-    5000;
+    2500;
 
 
 function getSelectedWorkImageUrl(
