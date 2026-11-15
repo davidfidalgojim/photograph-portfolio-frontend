@@ -1,0 +1,328 @@
+.latestReports {
+  width: 100%;
+  padding: 28px 0 40px;
+  background: var(--color-bg);
+
+  &__container {
+    width: 100%;
+    max-width: 1920px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 3.75vw, 64px);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--color-heading);
+    font-family: var(--font-family-display);
+    font-size: clamp(22px, 1.65vw, 28px);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    text-transform: uppercase;
+  }
+
+  &__viewAll {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text);
+    font-size: 10px;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.1em;
+    line-height: 1;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition:
+            color var(--transition-base),
+            transform var(--transition-base);
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    &:hover {
+      color: var(--color-brand);
+      transform: translateX(3px);
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-soft);
+    border-radius: var(--radius-sm);
+    transition:
+            border-color var(--transition-base),
+            transform var(--transition-base),
+            box-shadow var(--transition-base);
+
+    &:hover {
+      border-color: var(--color-border-strong);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+
+      .latestReports__image {
+        transform: scale(1.04);
+      }
+
+      .latestReports__readMore {
+        color: var(--color-brand);
+      }
+    }
+  }
+
+  &__imageLink {
+    display: block;
+    text-decoration: none;
+  }
+
+  &__imageWrapper {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1.55 / 1;
+    background: var(--color-bg-soft);
+  }
+
+  &__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--transition-image);
+  }
+
+  &__imageOverlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+                    180deg,
+                    rgba(0, 0, 0, 0.04) 0%,
+                    rgba(0, 0, 0, 0.1) 45%,
+                    rgba(0, 0, 0, 0.36) 100%
+    );
+    pointer-events: none;
+  }
+
+  &__date {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    padding: 0 8px;
+    color: #ffffff;
+    background: rgba(7, 10, 14, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-transform: uppercase;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  &__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 14px 16px;
+  }
+
+  &__cardTitle {
+    margin: 0;
+
+    a {
+      color: var(--color-heading);
+      font-size: 15px;
+      font-weight: var(--font-weight-bold);
+      line-height: 1.35;
+      text-decoration: none;
+      transition: color var(--transition-base);
+
+      &:hover {
+        color: var(--color-brand);
+      }
+    }
+  }
+
+  &__excerpt {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    line-height: 1.55;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+
+  &__readMore {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    color: var(--color-text);
+    font-size: 10px;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition:
+            color var(--transition-base),
+            transform var(--transition-base);
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    &:hover {
+      color: var(--color-brand);
+      transform: translateX(3px);
+    }
+  }
+}
+
+@media (max-width: 1200px) {
+  .latestReports {
+    &__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .latestReports {
+    padding: 24px 0 32px;
+
+    &__container {
+      padding: 0 20px;
+    }
+
+    &__header {
+      margin-bottom: 14px;
+    }
+
+    &__title {
+      font-size: 23px;
+    }
+
+    &__viewAll {
+      font-size: 9px;
+    }
+
+    &__grid {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-bottom: 6px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    &__card {
+      flex: 0 0 min(82vw, 320px);
+      scroll-snap-align: start;
+    }
+
+    &__cardTitle a {
+      font-size: 14px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .latestReports {
+    padding: 22px 0 28px;
+
+    &__container {
+      padding: 0 16px;
+    }
+
+    &__title {
+      font-size: 21px;
+    }
+
+    &__viewAll {
+      gap: 6px;
+      font-size: 8.5px;
+    }
+
+    &__grid {
+      gap: 10px;
+    }
+
+    &__card {
+      flex-basis: 86vw;
+      max-width: 300px;
+    }
+
+    &__imageWrapper {
+      aspect-ratio: 1.5 / 1;
+    }
+
+    &__content {
+      padding: 12px 12px 14px;
+      gap: 8px;
+    }
+
+    &__cardTitle a {
+      font-size: 13px;
+    }
+
+    &__excerpt {
+      font-size: 11px;
+    }
+
+    &__readMore {
+      font-size: 9px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .latestReports {
+    &__card,
+    &__image,
+    &__readMore,
+    &__viewAll,
+    &__cardTitle a {
+      transition: none;
+    }
+
+    &__grid {
+      scroll-behavior: auto;
+    }
+  }
+}

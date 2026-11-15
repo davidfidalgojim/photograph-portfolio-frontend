@@ -1,113 +1,242 @@
+
+import {
+    useEffect,
+    useRef,
+    useState,
+    type ChangeEvent,
+    type DragEvent,
+    type FormEvent,
+} from "react";
+
 import {
     ArrowLeft,
     Check,
-    CircleHelp,
-    icons,
+    ImagePlus,
     Save,
-    Shapes,
-    type LucideIcon,
+    Trash2,
+    UploadCloud,
 } from "lucide-react";
-import {
-    type FormEvent,
-    useMemo,
-    useState,
-} from "react";
 
-import "./category-form.css";
-import {Input} from "../../../components/Input/Input.tsx";
-import {AdminButton} from "../../../components/Button/AdminButton.tsx";
+import "./category-form.scss";
+import {Input} from "../../../newComponentes/Input/Input.tsx";
+import type {ICategory, ICreateCategoryRequest} from "../../../services/categories/ICategory.interfaces.ts";
+import {AdminButton} from "../../../newComponentes/Button/AdminButton.tsx";
 
-export interface CategoryFormValues {
-    name_esp: string;
-    name_eng: string;
-    lucide_icon: string;
+export type CategoryFormValues =
+    Required<ICreateCategoryRequest>;
+
+export interface CategoryFormSubmitValues {
+    values: CategoryFormValues;
+    coverFile: File | null;
 }
 
 interface CategoryFormProps {
     mode: "create" | "edit";
-
-    initialValues?: CategoryFormValues;
-
+    category?: ICategory;
     loading?: boolean;
-
     serverError?: string | null;
-
     onSubmit: (
-        values: CategoryFormValues,
+        data: CategoryFormSubmitValues
     ) => void | Promise<void>;
-
     onCancel: () => void;
 }
 
 interface CategoryFormErrors {
     name_esp?: string;
     name_eng?: string;
-    lucide_icon?: string;
+    cover?: string;
 }
 
-const EMPTY_VALUES: CategoryFormValues = {
+const INITIAL_VALUES: CategoryFormValues = {
     name_esp: "",
     name_eng: "",
-    lucide_icon: "",
+    isOnLanding: false,
 };
 
-const LUCIDE_GUIDE_URL =
-    "/documents/guia_nombre_icono_lucide.pdf";
+const ALLOWED_TYPES = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/avif",
+];
+
+const MAX_FILE_SIZE = 15 * 1024 * 1024;
 
 export function CategoryForm({
                                  mode,
-                                 initialValues = EMPTY_VALUES,
+                                 category,
                                  loading = false,
-                                 serverError,
+                                 serverError = null,
                                  onSubmit,
                                  onCancel,
                              }: CategoryFormProps) {
-    const [
-        values,
-        setValues,
-    ] = useState<CategoryFormValues>(
-        initialValues,
+    const [values, setValues] = useState<CategoryFormValues>(
+        () =>
+            category
+                ? {
+                    name_esp: category.name_esp,
+                    name_eng: category.name_eng,
+                    isOnLanding: category.isOnLanding,
+                }
+                : { ...INITIAL_VALUES }
     );
 
-    const [
-        errors,
-        setErrors,
-    ] = useState<CategoryFormErrors>({});
+    const [errors, setErrors] =
+        useState<CategoryFormErrors>({});
 
-    const SelectedIcon = useMemo(() => {
-        const iconName =
-            values.lucide_icon.trim();
+    const [coverFile, setCoverFile] =
+        useState<File | null>(null);
 
-        if (!iconName) {
-            return Shapes;
+    const [previewUrl, setPreviewUrl] =
+        useState<string | null>(null);
+
+    const [dragging, setDragging] = useState(false);
+
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        if (!coverFile) {
+            setPreviewUrl(null);
+            return;
         }
 
-        const Icon =
-            icons[
-                iconName as keyof typeof icons
-                ] as LucideIcon | undefined;
+        const url = URL.createObjectURL(coverFile);
 
-        return Icon ?? Shapes;
-    }, [values.lucide_icon]);
+        setPreviewUrl(url);
 
-    const iconExists = useMemo(() => {
-        const iconName =
-            values.lucide_icon.trim();
+        return () => {
+            URL.revokeObjectURL(url);
+        };
+    }, [coverFile]);
 
-        if (!iconName) {
-            return false;
+    const currentCover =
+        previewUrl ?? category?.coverImageUrl ?? null;
+
+    const hasExistingCover =
+        Boolean(category?.coverImageUrl);
+
+    const isEdit = mode === "edit";
+
+    function updateName(
+        field: "name_esp" | "name_eng",
+        value: string
+    ) {
+        setValues((current) => ({
+            ...current,
+            [field]: value,
+        }));
+
+        setErrors((current) => ({
+            ...current,
+            [field]: undefined,
+        }));
+    }
+
+    function validateFile(file: File): string | null {
+        if (!ALLOWED_TYPES.includes(file.type)) {
+            return "Utiliza una imagen JPEG, PNG, WebP o AVIF.";
         }
 
-        return Boolean(
-            icons[
-                iconName as keyof typeof icons
-                ],
-        );
-    }, [values.lucide_icon]);
+        if (file.size > MAX_FILE_SIZE) {
+            return "La fotografía no puede superar los 15 MB.";
+        }
 
-    const validate = () => {
-        const nextErrors: CategoryFormErrors =
-            {};
+        return null;
+    }
+
+    function selectFile(file: File | null) {
+        if (!file || loading) return;
+
+        const fileError = validateFile(file);
+
+        if (fileError) {
+            setErrors((current) => ({
+                ...current,
+                cover: fileError,
+            }));
+
+            return;
+        }
+
+        setCoverFile(file);
+
+        setErrors((current) => ({
+            ...current,
+            cover: undefined,
+        }));
+    }
+
+    function handleFileChange(
+        event: ChangeEvent<HTMLInputElement>
+    ) {
+        selectFile(event.target.files?.[0] ?? null);
+
+        event.target.value = "";
+    }
+
+    function handleDrop(event: DragEvent<HTMLDivElement>) {
+        event.preventDefault();
+
+        setDragging(false);
+
+        if (loading) return;
+
+        selectFile(event.dataTransfer.files?.[0] ?? null);
+    }
+
+    function handleDragOver(event: DragEvent<HTMLDivElement>) {
+        event.preventDefault();
+
+        if (!loading) {
+            setDragging(true);
+        }
+    }
+
+    function handleDragLeave(event: DragEvent<HTMLDivElement>) {
+        if (
+            !event.currentTarget.contains(
+                event.relatedTarget as Node | null
+            )
+        ) {
+            setDragging(false);
+        }
+    }
+
+    function discardSelectedFile() {
+        setCoverFile(null);
+
+        setErrors((current) => ({
+            ...current,
+            cover: undefined,
+        }));
+
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
+    }
+
+    function toggleLanding() {
+        if (loading) return;
+
+        setValues((current) => ({
+            ...current,
+            isOnLanding: !current.isOnLanding,
+        }));
+
+        setErrors((current) => ({
+            ...current,
+            cover: undefined,
+        }));
+    }
+
+    async function handleSubmit(
+        event: FormEvent<HTMLFormElement>
+    ) {
+        event.preventDefault();
+
+        if (loading) return;
+
+        const nextErrors: CategoryFormErrors = {};
 
         if (!values.name_esp.trim()) {
             nextErrors.name_esp =
@@ -119,192 +248,297 @@ export function CategoryForm({
                 "El nombre en inglés es obligatorio.";
         }
 
-        if (!values.lucide_icon.trim()) {
-            nextErrors.lucide_icon =
-                "Debes indicar un icono de Lucide.";
-        } else if (!iconExists) {
-            nextErrors.lucide_icon =
-                "No existe ningún icono de Lucide con ese nombre.";
+        if (
+            values.isOnLanding &&
+            !coverFile &&
+            !hasExistingCover
+        ) {
+            nextErrors.cover =
+                "Debes añadir una portada para mostrar la categoría en la landing.";
         }
 
         setErrors(nextErrors);
 
-        return (
-            Object.keys(nextErrors).length ===
-            0
-        );
-    };
-
-    const handleChange = (
-        field: keyof CategoryFormValues,
-        value: string,
-    ) => {
-        setValues((current) => ({
-            ...current,
-            [field]: value,
-        }));
-
-        setErrors((current) => ({
-            ...current,
-            [field]: undefined,
-        }));
-    };
-
-    const handleSubmit = async (
-        event: FormEvent<HTMLFormElement>,
-    ) => {
-        event.preventDefault();
-
-        if (!validate() || loading) {
+        if (Object.keys(nextErrors).length > 0) {
             return;
         }
 
         await onSubmit({
-            name_esp:
-                values.name_esp.trim(),
-
-            name_eng:
-                values.name_eng.trim(),
-
-            lucide_icon:
-                values.lucide_icon.trim(),
+            values: {
+                name_esp: values.name_esp.trim(),
+                name_eng: values.name_eng.trim(),
+                isOnLanding: values.isOnLanding,
+            },
+            coverFile,
         });
-    };
-
-    const isEdit =
-        mode === "edit";
+    }
 
     return (
         <form
             className="categoryForm"
             onSubmit={handleSubmit}
             noValidate
+            aria-busy={loading}
         >
-            <div className="categoryForm__fields">
+            <section className="categoryForm__panel">
+                <div className="categoryForm__panelHeader">
+                    <div className="categoryForm__panelHeading">
+            <span className="categoryForm__step">
+              01
+            </span>
+
+                        <div>
+                            <h2>Información de la categoría</h2>
+
+                            <p>
+                                Los nombres que aparecerán en tu portfolio.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
                 <div className="categoryForm__namesGrid">
                     <Input
-                        id="name_esp"
+                        id="category-name-esp"
                         name="name_esp"
+                        type="text"
                         label="Nombre en español"
-                        placeholder="Ej. Algoritmos"
+                        placeholder="Ej. Camiones y circuitos"
                         value={values.name_esp}
-                        onChange={(event) =>
-                            handleChange(
-                                "name_esp",
-                                event.target.value,
-                            )
-                        }
                         error={errors.name_esp}
                         disabled={loading}
                         autoComplete="off"
                         maxLength={100}
+                        required
+                        onChange={(event) =>
+                            updateName(
+                                "name_esp",
+                                event.target.value
+                            )
+                        }
                     />
 
                     <Input
-                        id="name_eng"
+                        id="category-name-eng"
                         name="name_eng"
+                        type="text"
                         label="Nombre en inglés"
-                        placeholder="Ej. Algorithms"
+                        placeholder="Ej. Trucks and circuits"
                         value={values.name_eng}
-                        onChange={(event) =>
-                            handleChange(
-                                "name_eng",
-                                event.target.value,
-                            )
-                        }
                         error={errors.name_eng}
                         disabled={loading}
                         autoComplete="off"
                         maxLength={100}
+                        required
+                        onChange={(event) =>
+                            updateName(
+                                "name_eng",
+                                event.target.value
+                            )
+                        }
                     />
                 </div>
+            </section>
 
-                <div className="categoryForm__iconSection">
-                    <div className="categoryForm__iconInput">
-                        <a
-                            className="categoryForm__iconHelp"
-                            href={LUCIDE_GUIDE_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Abrir guía de iconos Lucide en una nueva pestaña"
-                            title="Ver guía de iconos Lucide"
-                        >
-                            <CircleHelp
-                                size={18}
-                                strokeWidth={2}
-                                aria-hidden="true"
-                            />
-                        </a>
+            <section className="categoryForm__panel">
+                <div className="categoryForm__panelHeader">
+                    <div className="categoryForm__panelHeading">
+            <span className="categoryForm__step">
+              02
+            </span>
 
-                        <Input
-                            id="lucide_icon"
-                            name="lucide_icon"
-                            label="Icono de Lucide"
-                            placeholder="Ej. Code2"
-                            value={
-                                values.lucide_icon
-                            }
-                            onChange={(event) =>
-                                handleChange(
-                                    "lucide_icon",
-                                    event.target.value,
-                                )
-                            }
-                            error={
-                                errors.lucide_icon
-                            }
-                            hint="Introduce el nombre exacto de un icono de lucide-react. En caso de no saber como hacerlo, pulsa el icono de ayuda (?) de arriba"
-                            disabled={loading}
-                            autoComplete="off"
-                            maxLength={100}
-                        />
-                    </div>
+                        <div>
+                            <h2>Fotografía de portada</h2>
 
-                    <div className="categoryForm__iconPreview">
-                        <span className="categoryForm__previewLabel">
-                            Vista previa
-                        </span>
-
-                        <div
-                            className={`categoryForm__preview ${
-                                iconExists
-                                    ? "categoryForm__preview--valid"
-                                    : ""
-                            }`}
-                        >
-                            <span className="categoryForm__previewIcon">
-                                <SelectedIcon
-                                    size={25}
-                                    strokeWidth={1.9}
-                                    aria-hidden="true"
-                                />
-                            </span>
-
-                            <div className="categoryForm__previewInfo">
-                                <strong>
-                                    {values.lucide_icon.trim() ||
-                                        "Sin icono"}
-                                </strong>
-
-                                <span>
-                                    {iconExists
-                                        ? "Icono válido"
-                                        : "Introduce un icono válido"}
-                                </span>
-                            </div>
-
-                            {iconExists && (
-                                <Check
-                                    className="categoryForm__previewCheck"
-                                    size={18}
-                                    strokeWidth={2.2}
-                                    aria-hidden="true"
-                                />
-                            )}
+                            <p>
+                                Imagen que representará esta categoría
+                                en la página principal.
+                            </p>
                         </div>
                     </div>
                 </div>
-            </div>
+
+                <div className="categoryForm__coverLayout">
+                    <div className="categoryForm__coverPreview">
+                        {currentCover ? (
+                            <img
+                                src={currentCover}
+                                alt={`Portada de ${values.name_esp || "la categoría"}`}
+                            />
+                        ) : (
+                            <div className="categoryForm__coverPlaceholder">
+                                <ImagePlus
+                                    size={31}
+                                    strokeWidth={1.5}
+                                    aria-hidden="true"
+                                />
+
+                                <span>Sin portada</span>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="categoryForm__coverSettings">
+                        <div className="categoryForm__coverInfo">
+                            <strong>
+                                {coverFile
+                                    ? "Nueva fotografía seleccionada"
+                                    : hasExistingCover
+                                        ? "Fotografía actual"
+                                        : "Añade una fotografía"}
+                            </strong>
+
+                            <p>
+                                Para conseguir un buen resultado,
+                                utiliza una fotografía vertical
+                                de 900 × 1200 píxeles.
+                            </p>
+                        </div>
+
+                        <div
+                            className={[
+                                "categoryForm__dropzone",
+                                dragging
+                                    ? "categoryForm__dropzone--active"
+                                    : "",
+                                loading
+                                    ? "categoryForm__dropzone--disabled"
+                                    : "",
+                            ]
+                                .filter(Boolean)
+                                .join(" ")}
+                            onDragOver={handleDragOver}
+                            onDragLeave={handleDragLeave}
+                            onDrop={handleDrop}
+                        >
+              <span className="categoryForm__dropIcon">
+                <UploadCloud
+                    size={24}
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                />
+              </span>
+
+                            <strong>
+                                Arrastra aquí tu fotografía
+                            </strong>
+
+                            <span>
+                O selecciónala desde tu dispositivo
+              </span>
+
+                            <button
+                                type="button"
+                                className="categoryForm__chooseButton"
+                                disabled={loading}
+                                onClick={() =>
+                                    fileInputRef.current?.click()
+                                }
+                            >
+                                Seleccionar fotografía
+                            </button>
+
+                            <span className="categoryForm__fileHint">
+                JPG, PNG, WebP o AVIF · Máximo 15 MB
+              </span>
+                        </div>
+
+                        <input
+                            ref={fileInputRef}
+                            id="category-cover-file"
+                            className="categoryForm__fileInput"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,image/avif"
+                            tabIndex={-1}
+                            disabled={loading}
+                            onChange={handleFileChange}
+                        />
+
+                        {coverFile && (
+                            <div className="categoryForm__selectedFile">
+                                <div className="categoryForm__selectedFileInfo">
+                                    <Check
+                                        size={16}
+                                        aria-hidden="true"
+                                    />
+
+                                    <span>{coverFile.name}</span>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    aria-label="Descartar fotografía seleccionada"
+                                    disabled={loading}
+                                    onClick={discardSelectedFile}
+                                >
+                                    <Trash2
+                                        size={16}
+                                        strokeWidth={1.8}
+                                        aria-hidden="true"
+                                    />
+                                </button>
+                            </div>
+                        )}
+
+                        {errors.cover && (
+                            <p
+                                className="categoryForm__fieldError"
+                                role="alert"
+                            >
+                                {errors.cover}
+                            </p>
+                        )}
+                    </div>
+                </div>
+            </section>
+
+            <section className="categoryForm__panel">
+                <div className="categoryForm__panelHeader">
+                    <div className="categoryForm__panelHeading">
+            <span className="categoryForm__step">
+              03
+            </span>
+
+                        <div>
+                            <h2>Visibilidad</h2>
+
+                            <p>
+                                Configura su aparición en la página principal.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <label className="categoryForm__visibility">
+          <span className="categoryForm__visibilityText">
+            <strong>
+              Mostrar en la landing
+            </strong>
+
+            <span>
+              La categoría aparecerá en la sección
+              de categorías destacadas.
+            </span>
+          </span>
+
+                    <input
+                        type="checkbox"
+                        checked={values.isOnLanding}
+                        disabled={loading}
+                        onChange={toggleLanding}
+                    />
+
+                    <span
+                        className="categoryForm__switch"
+                        aria-hidden="true"
+                    />
+                </label>
+
+                <p className="categoryForm__visibilityNote">
+                    Las categorías no destacadas seguirán
+                    disponibles para clasificar reportajes.
+                </p>
+            </section>
 
             {serverError && (
                 <div
@@ -312,12 +546,10 @@ export function CategoryForm({
                     role="alert"
                 >
                     <strong>
-                        No se ha podido guardar la categoría
+                        No se han podido guardar los cambios
                     </strong>
 
-                    <span>
-                        {serverError}
-                    </span>
+                    <span>{serverError}</span>
                 </div>
             )}
 
@@ -326,8 +558,8 @@ export function CategoryForm({
                     type="button"
                     variant="secondary"
                     icon={ArrowLeft}
-                    onClick={onCancel}
                     disabled={loading}
+                    onClick={onCancel}
                 >
                     Cancelar
                 </AdminButton>
@@ -335,11 +567,7 @@ export function CategoryForm({
                 <AdminButton
                     type="submit"
                     variant="primary"
-                    icon={
-                        isEdit
-                            ? Save
-                            : Shapes
-                    }
+                    icon={Save}
                     loading={loading}
                 >
                     {isEdit

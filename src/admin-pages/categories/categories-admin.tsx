@@ -1,540 +1,378 @@
-import {
-    ArrowLeft,
-    FolderPlus,
-    icons,
-    Pencil,
-    RefreshCcw,
-    Shapes,
-    Trash2,
-    type LucideIcon,
-} from "lucide-react";
 
 import {
     useCallback,
-    useMemo,
+    useEffect,
     useState,
 } from "react";
 
 import {
-    useNavigate,
-} from "react-router-dom";
+    ArrowLeft,
+    CircleAlert,
+    FolderPlus,
+    Image as ImageIcon,
+    Pencil,
+    RefreshCcw,
+    Trash2,
+} from "lucide-react";
 
-import "./categories-admin.css";
+import { useNavigate } from "react-router-dom";
 
+import { AdminButton } from "../../newComponentes/Button/AdminButton";
+import { Alert } from "../../newComponentes/Alert/Alert";
+
+import "./categories-admin.scss";
 import {
-    useCategories,
-} from "../../hooks/useCategories.ts";
-
-import {
-    useDeleteCategory,
-} from "../../hooks/useDeleteCategory.ts";
-
-import type {
-    ICategory,
-} from "../../services/categories/ICategory.interfaces.ts";
-
-import {
-    AdminTable,
-    type AdminTableColumn,
-} from "../../components/Table/adminTable.tsx";
-
-import {
-    AdminButton,
-} from "../../components/Button/AdminButton.tsx";
-
-import {
-    Alert,
-} from "../../components/Alert/Alert.tsx";
-
-
-function CategoryLucideIcon({
-                                name,
-                            }: {
-    name: string;
-}) {
-    const Icon =
-        icons[
-            name as keyof typeof icons
-            ] as LucideIcon | undefined;
-
-    const ResolvedIcon =
-        Icon ?? Shapes;
-
-    return (
-        <span
-            className="categoriesAdmin__categoryIcon"
-            title={name}
-        >
-            <ResolvedIcon
-                size={19}
-                strokeWidth={1.9}
-                aria-hidden="true"
-            />
-        </span>
-    );
-}
-
-
-function getErrorMessage(
-    error: unknown,
-): string {
-    if (error instanceof Error) {
-        return error.message;
-    }
-
-    if (typeof error === "string") {
-        return error;
-    }
-
-    return "Ha ocurrido un error inesperado.";
-}
-
+    type Category,
+    deleteCategory,
+    getCategories,
+    updateCategory
+} from "../../services/categories/categoryService.ts";
 
 export function CategoriesAdmin() {
     const navigate = useNavigate();
 
-    const [
-        categoryToDelete,
-        setCategoryToDelete,
-    ] = useState<ICategory | null>(
-        null,
-    );
+    const [categories, setCategories] =
+        useState<Category[]>([]);
 
-    const {
-        categories,
-        loading,
-        error: categoriesError,
-        reloadCategories,
-    } = useCategories();
+    const [loading, setLoading] = useState(true);
 
-    const {
-        deleteCategory,
-        deletingId,
-        error: deleteError,
-        clearError: clearDeleteError,
-    } = useDeleteCategory();
+    const [error, setError] =
+        useState<string | null>(null);
 
-    const hasCategoriesError =
-        Boolean(categoriesError);
+    const [actionError, setActionError] =
+        useState<string | null>(null);
 
-    const hasDeleteError =
-        Boolean(deleteError);
+    const [busyId, setBusyId] =
+        useState<number | null>(null);
 
+    const [categoryToDelete, setCategoryToDelete] =
+        useState<Category | null>(null);
 
-    const openDeleteAlert =
-        useCallback(
-            (
-                category: ICategory,
-            ) => {
-                clearDeleteError();
+    const [deleting, setDeleting] = useState(false);
 
-                setCategoryToDelete(
-                    category,
-                );
-            },
-            [
-                clearDeleteError,
-            ],
-        );
+    const loadCategories = useCallback(async (
+        signal?: AbortSignal
+    ) => {
+        setLoading(true);
+        setError(null);
 
+        try {
+            const data = await getCategories(signal);
 
-    const closeDeleteAlert =
-        useCallback(() => {
-            if (deletingId !== null) {
-                return;
+            if (!signal?.aborted) {
+                setCategories(data);
             }
+        } catch (err) {
+            if (signal?.aborted) return;
+
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "No se pudieron cargar las categorías."
+            );
+        } finally {
+            if (!signal?.aborted) {
+                setLoading(false);
+            }
+        }
+    }, []);
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        void loadCategories(controller.signal);
+
+        return () => {
+            controller.abort();
+        };
+    }, [loadCategories]);
+
+    async function handleToggleLanding(
+        category: Category
+    ) {
+        if (busyId !== null || deleting) return;
+
+        if (
+            !category.isOnLanding &&
+            !category.coverImageUrl
+        ) {
+            setActionError(
+                `Antes de destacar «${category.name_esp}», añade una fotografía de portada desde la edición.`
+            );
+            return;
+        }
+
+        setBusyId(category.id);
+        setActionError(null);
+
+        try {
+            const updated = await updateCategory(
+                category.id,
+                {
+                    isOnLanding: !category.isOnLanding,
+                }
+            );
+
+            setCategories((current) =>
+                current.map((item) =>
+                    item.id === updated.id
+                        ? updated
+                        : item
+                )
+            );
+        } catch (err) {
+            setActionError(
+                err instanceof Error
+                    ? err.message
+                    : "No se ha podido cambiar la visibilidad."
+            );
+        } finally {
+            setBusyId(null);
+        }
+    }
+
+    function openDelete(category: Category) {
+        if (busyId !== null || deleting) return;
+
+        setActionError(null);
+        setCategoryToDelete(category);
+    }
+
+    function closeDelete() {
+        if (deleting) return;
+
+        setCategoryToDelete(null);
+    }
+
+    async function confirmDelete() {
+        if (!categoryToDelete || deleting) return;
+
+        const categoryId = categoryToDelete.id;
+
+        setDeleting(true);
+        setActionError(null);
+
+        try {
+            await deleteCategory(categoryId);
+
+            setCategories((current) =>
+                current.filter((item) =>
+                    item.id !== categoryId
+                )
+            );
 
             setCategoryToDelete(null);
-            clearDeleteError();
-        }, [
-            deletingId,
-            clearDeleteError,
-        ]);
+        } catch (err) {
+            setActionError(
+                err instanceof Error
+                    ? err.message
+                    : "No se ha podido eliminar la categoría."
+            );
+        } finally {
+            setDeleting(false);
+        }
+    }
 
+    const landingCount =
+        categories.filter(
+            (category) => category.isOnLanding
+        ).length;
 
-    const handleConfirmDelete =
-        useCallback(async () => {
-            if (
-                !categoryToDelete ||
-                deletingId !== null
-            ) {
-                return;
-            }
-
-            clearDeleteError();
-
-            try {
-                await deleteCategory(
-                    categoryToDelete.id,
-                );
-
-                setCategoryToDelete(
-                    null,
-                );
-
-                await reloadCategories();
-            } catch {
-                /*
-                 * useDeleteCategory almacena
-                 * automáticamente el error.
-                 *
-                 * Mantenemos el Alert abierto
-                 * para mostrarlo al usuario.
-                 */
-            }
-        }, [
-            categoryToDelete,
-            deletingId,
-            clearDeleteError,
-            deleteCategory,
-            reloadCategories,
-        ]);
-
-
-    const columns =
-        useMemo<
-            AdminTableColumn<ICategory>[]
-        >(
-            () => [
-                {
-                    id: "id",
-                    header: "ID",
-                    width: "72px",
-
-                    render: (
-                        category: ICategory,
-                    ) => (
-                        <span className="adminTable__id">
-                            #{category.id}
-                        </span>
-                    ),
-                },
-
-                {
-                    id: "icon",
-                    header: "Icono",
-                    width: "90px",
-                    align: "center",
-
-                    render: (
-                        category: ICategory,
-                    ) => (
-                        <div className="categoriesAdmin__iconCell">
-                            <CategoryLucideIcon
-                                name={
-                                    category.lucide_icon
-                                }
-                            />
-                        </div>
-                    ),
-                },
-
-                {
-                    id: "spanish",
-                    header:
-                        "Nombre en español",
-
-                    render: (
-                        category: ICategory,
-                    ) => (
-                        <div className="categoriesAdmin__name">
-                            <strong className="adminTable__primaryText">
-                                {
-                                    category.name_esp
-                                }
-                            </strong>
-
-                            <span className="categoriesAdmin__language">
-                                ES
-                            </span>
-                        </div>
-                    ),
-                },
-
-                {
-                    id: "english",
-                    header:
-                        "Nombre en inglés",
-
-                    render: (
-                        category: ICategory,
-                    ) => (
-                        <div className="categoriesAdmin__name">
-                            <strong className="adminTable__primaryText">
-                                {
-                                    category.name_eng
-                                }
-                            </strong>
-
-                            <span className="categoriesAdmin__language">
-                                EN
-                            </span>
-                        </div>
-                    ),
-                },
-
-                {
-                    id: "lucideName",
-                    header:
-                        "Icono Lucide",
-
-                    hideOnTablet: true,
-
-                    render: (
-                        category: ICategory,
-                    ) => (
-                        <code className="categoriesAdmin__iconName">
-                            {
-                                category.lucide_icon
-                            }
-                        </code>
-                    ),
-                },
-
-                {
-                    id: "actions",
-                    header: "Acciones",
-                    width: "130px",
-                    align: "right",
-
-                    render: (
-                        category: ICategory,
-                    ) => (
-                        <div className="categoriesAdmin__rowActions">
-                            <AdminButton
-                                variant="secondary"
-                                size="sm"
-                                icon={Pencil}
-                                aria-label={
-                                    `Editar ${category.name_esp}`
-                                }
-                                title={
-                                    `Editar ${category.name_esp}`
-                                }
-                                onClick={() =>
-                                    navigate(
-                                        `/admin/categories/${category.id}/edit`,
-                                    )
-                                }
-                            />
-
-                            <AdminButton
-                                variant="danger"
-                                size="sm"
-                                icon={Trash2}
-                                loading={
-                                    deletingId ===
-                                    category.id
-                                }
-                                disabled={
-                                    deletingId !== null &&
-                                    deletingId !==
-                                    category.id
-                                }
-                                aria-label={
-                                    `Eliminar ${category.name_esp}`
-                                }
-                                title={
-                                    `Eliminar ${category.name_esp}`
-                                }
-                                onClick={() =>
-                                    openDeleteAlert(
-                                        category,
-                                    )
-                                }
-                            />
-                        </div>
-                    ),
-                },
-            ],
-            [
-                deletingId,
-                navigate,
-                openDeleteAlert,
-            ],
-        );
-
+    const coverCount =
+        categories.filter(
+            (category) => Boolean(category.coverImageUrl)
+        ).length;
 
     return (
         <>
             <Alert
-                isOpen={
-                    categoryToDelete !==
-                    null
-                }
+                isOpen={categoryToDelete !== null}
                 variant="danger"
                 title="Eliminar categoría"
                 description={
                     categoryToDelete
-                        ? `¿Seguro que quieres eliminar la categoría «${categoryToDelete.name_esp}»? Esta acción no se puede deshacer.`
+                        ? `¿Seguro que quieres eliminar «${categoryToDelete.name_esp}»? Esta acción no se puede deshacer.`
                         : undefined
                 }
                 confirmLabel="Eliminar categoría"
                 cancelLabel="Cancelar"
                 showCancel
-                loading={
-                    categoryToDelete !==
-                    null &&
-                    deletingId ===
-                    categoryToDelete.id
-                }
-                closeOnOverlayClick={
-                    deletingId === null
-                }
-                onCancel={
-                    closeDeleteAlert
-                }
-                onConfirm={
-                    handleConfirmDelete
-                }
+                loading={deleting}
+                closeOnOverlayClick={!deleting}
+                onCancel={closeDelete}
+                onConfirm={() => {
+                    void confirmDelete();
+                }}
             >
-                {hasDeleteError && (
-                    <div className="categoriesAdmin__deleteAlertError">
-                        {getErrorMessage(
-                            deleteError,
-                        )}
-                    </div>
+                {actionError && categoryToDelete && (
+                    <p className="categoriesAdmin__alertError">
+                        {actionError}
+                    </p>
                 )}
             </Alert>
 
-
             <main className="categoriesAdmin">
                 <div className="categoriesAdmin__container">
-
                     <div className="categoriesAdmin__back">
                         <AdminButton
-                            variant="secondary"
+                            variant="ghost"
                             icon={ArrowLeft}
-                            onClick={() =>
-                                navigate("/admin")
-                            }
+                            onClick={() => navigate("/admin")}
                         >
-                            Volver al menú principal
+                            Volver al panel
                         </AdminButton>
                     </div>
 
-
                     <header className="categoriesAdmin__header">
-                        <div className="categoriesAdmin__heading">
-                            <span className="categoriesAdmin__eyebrow">
-                                Administración
-                            </span>
+                        <div>
+              <span className="categoriesAdmin__eyebrow">
+                ADMINISTRACIÓN / CONTENIDO
+              </span>
 
                             <h1 className="categoriesAdmin__title">
                                 Categorías
                             </h1>
 
                             <p className="categoriesAdmin__description">
-                                Gestiona las categorías
-                                disponibles para los
-                                eventos de la plataforma.
+                                Organiza las categorías de tus reportajes,
+                                selecciona sus fotografías de portada
+                                y decide cuáles aparecen en la landing.
                             </p>
                         </div>
 
-                        <div
-                            className="categoriesAdmin__headerIcon"
-                            aria-hidden="true"
-                        >
-                            <Shapes
-                                size={25}
-                                strokeWidth={1.9}
-                            />
+                        <div className="categoriesAdmin__headerActions">
+                            <AdminButton
+                                variant="secondary"
+                                icon={RefreshCcw}
+                                loading={loading}
+                                onClick={() =>
+                                    void loadCategories()
+                                }
+                            >
+                                Actualizar
+                            </AdminButton>
+
+                            <AdminButton
+                                variant="primary"
+                                icon={FolderPlus}
+                                onClick={() =>
+                                    navigate("/admin/categories/create")
+                                }
+                            >
+                                Nueva categoría
+                            </AdminButton>
                         </div>
                     </header>
 
+                    {!loading && !error && (
+                        <div className="categoriesAdmin__stats">
+                            <div className="categoriesAdmin__stat">
+                                <span>CATEGORÍAS</span>
+                                <strong>{categories.length}</strong>
+                            </div>
 
-                    <nav
-                        className="categoriesAdmin__navigation"
-                        aria-label="Opciones de categorías"
-                    >
-                        <AdminButton
-                            variant="primary"
-                            icon={FolderPlus}
-                            onClick={() =>
-                                navigate(
-                                    "/admin/categories/create",
-                                )
-                            }
+                            <div className="categoriesAdmin__stat">
+                                <span>EN LA LANDING</span>
+                                <strong>{landingCount}</strong>
+                            </div>
+
+                            <div className="categoriesAdmin__stat">
+                                <span>CON PORTADA</span>
+                                <strong>{coverCount}</strong>
+                            </div>
+                        </div>
+                    )}
+
+                    {actionError && !categoryToDelete && (
+                        <div
+                            className="categoriesAdmin__message"
+                            role="alert"
                         >
-                            Crear categoría
-                        </AdminButton>
+                            <CircleAlert
+                                size={19}
+                                aria-hidden="true"
+                            />
 
-                        <AdminButton
-                            variant="secondary"
-                            icon={RefreshCcw}
-                            loading={loading}
-                            onClick={() =>
-                                void reloadCategories()
-                            }
-                        >
-                            Recargar categorías
-                        </AdminButton>
-                    </nav>
+                            <span>{actionError}</span>
 
+                            <button
+                                type="button"
+                                aria-label="Cerrar mensaje"
+                                onClick={() =>
+                                    setActionError(null)
+                                }
+                            >
+                                ×
+                            </button>
+                        </div>
+                    )}
 
                     <section
                         className="categoriesAdmin__content"
-                        aria-labelledby="categories-list-title"
+                        aria-labelledby="categories-admin-list"
                     >
-                        <div className="categoriesAdmin__sectionHeader">
+                        <div className="categoriesAdmin__sectionHeading">
                             <div>
-                                <h2
-                                    id="categories-list-title"
-                                    className="categoriesAdmin__sectionTitle"
-                                >
+                                <h2 id="categories-admin-list">
                                     Categorías registradas
                                 </h2>
 
-                                <p className="categoriesAdmin__sectionDescription">
-                                    Consulta, edita o elimina las categorías
-                                    disponibles. Una vez creadas las categorías,
-                                    los usuarios podrán filtrar los eventos en
-                                    función de las categorías creadas.
+                                <p>
+                                    Consulta sus portadas, modifica su
+                                    visibilidad o edita sus datos.
                                 </p>
                             </div>
 
-                            {!loading &&
-                                !hasCategoriesError && (
-                                    <span className="categoriesAdmin__counter">
-                                        {
-                                            categories.length
-                                        }
-
-                                        {categories.length ===
-                                        1
-                                            ? " categoría"
-                                            : " categorías"}
-                                    </span>
-                                )}
+                            {!loading && !error && (
+                                <span className="categoriesAdmin__counter">
+                  {categories.length}{" "}
+                                    {categories.length === 1
+                                        ? "categoría"
+                                        : "categorías"}
+                </span>
+                            )}
                         </div>
 
-
-                        {hasCategoriesError && (
+                        {loading && (
                             <div
-                                className="categoriesAdmin__error"
+                                className="categoriesAdmin__state"
+                                role="status"
+                            >
+                                <RefreshCcw
+                                    size={25}
+                                    className="categoriesAdmin__spinner"
+                                    aria-hidden="true"
+                                />
+
+                                <strong>Cargando categorías</strong>
+
+                                <span>
+                  Obteniendo los registros del portfolio.
+                </span>
+                            </div>
+                        )}
+
+                        {!loading && error && (
+                            <div
+                                className="categoriesAdmin__state"
                                 role="alert"
                             >
-                                <div className="categoriesAdmin__errorContent">
-                                    <strong>
-                                        No se han podido
-                                        cargar las categorías
-                                    </strong>
+                                <CircleAlert
+                                    size={27}
+                                    aria-hidden="true"
+                                />
 
-                                    <span>
-                                        {getErrorMessage(
-                                            categoriesError,
-                                        )}
-                                    </span>
-                                </div>
+                                <strong>
+                                    No se han podido cargar las categorías
+                                </strong>
+
+                                <span>{error}</span>
 
                                 <AdminButton
                                     variant="secondary"
-                                    size="sm"
-                                    icon={
-                                        RefreshCcw
-                                    }
+                                    icon={RefreshCcw}
                                     onClick={() =>
-                                        void reloadCategories()
+                                        void loadCategories()
                                     }
                                 >
                                     Reintentar
@@ -542,32 +380,162 @@ export function CategoriesAdmin() {
                             </div>
                         )}
 
+                        {!loading &&
+                            !error &&
+                            categories.length === 0 && (
+                                <div className="categoriesAdmin__state">
+                                    <ImageIcon
+                                        size={35}
+                                        strokeWidth={1.5}
+                                        aria-hidden="true"
+                                    />
 
-                        {!hasCategoriesError && (
-                            <AdminTable<ICategory>
-                                columns={
-                                    columns
-                                }
-                                data={
-                                    categories
-                                }
-                                getRowKey={(
-                                    category:
-                                    ICategory,
-                                ) =>
-                                    category.id
-                                }
-                                loading={
-                                    loading
-                                }
-                                emptyIcon={
-                                    Shapes
-                                }
-                                emptyTitle="No hay categorías"
-                                emptyDescription="Todavía no se ha creado ninguna categoría. Utiliza «Crear categoría» para añadir la primera."
-                                ariaLabel="Listado de categorías"
-                            />
-                        )}
+                                    <strong>
+                                        Todavía no hay categorías
+                                    </strong>
+
+                                    <span>
+                    Crea tu primera categoría para
+                    organizar los reportajes del portfolio.
+                  </span>
+
+                                    <AdminButton
+                                        variant="primary"
+                                        icon={FolderPlus}
+                                        onClick={() =>
+                                            navigate(
+                                                "/admin/categories/create"
+                                            )
+                                        }
+                                    >
+                                        Crear categoría
+                                    </AdminButton>
+                                </div>
+                            )}
+
+                        {!loading &&
+                            !error &&
+                            categories.length > 0 && (
+                                <div className="categoriesAdmin__tableWrapper">
+                                    <table className="categoriesAdmin__table">
+                                        <thead>
+                                        <tr>
+                                            <th scope="col">PORTADA</th>
+                                            <th scope="col">CATEGORÍA</th>
+                                            <th scope="col">INGLÉS</th>
+                                            <th scope="col">LANDING</th>
+                                            <th scope="col">ACCIONES</th>
+                                        </tr>
+                                        </thead>
+
+                                        <tbody>
+                                        {categories.map((category) => (
+                                            <tr key={category.id}>
+                                                <td>
+                                                    <div className="categoriesAdmin__cover">
+                                                        {category.coverImageUrl ? (
+                                                            <img
+                                                                src={category.coverImageUrl}
+                                                                alt={`Portada de ${category.name_esp}`}
+                                                                loading="lazy"
+                                                            />
+                                                        ) : (
+                                                            <ImageIcon
+                                                                size={23}
+                                                                strokeWidth={1.5}
+                                                                aria-hidden="true"
+                                                            />
+                                                        )}
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    <div className="categoriesAdmin__name">
+                                                        <strong>
+                                                            {category.name_esp}
+                                                        </strong>
+
+                                                        <span>
+                                ID #{category.id}
+                              </span>
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                            <span className="categoriesAdmin__english">
+                              {category.name_eng}
+                            </span>
+                                                </td>
+
+                                                <td>
+                                                    <label className="categoriesAdmin__visibility">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={
+                                                                category.isOnLanding
+                                                            }
+                                                            disabled={
+                                                                busyId !== null ||
+                                                                deleting
+                                                            }
+                                                            aria-label={`Mostrar ${category.name_esp} en la landing`}
+                                                            onChange={() =>
+                                                                void handleToggleLanding(
+                                                                    category
+                                                                )
+                                                            }
+                                                        />
+
+                                                        <span
+                                                            className="categoriesAdmin__visibilitySwitch"
+                                                            aria-hidden="true"
+                                                        />
+
+                                                        <span className="categoriesAdmin__visibilityLabel">
+                                {category.isOnLanding
+                                    ? "Visible"
+                                    : "Oculta"}
+                              </span>
+                                                    </label>
+                                                </td>
+
+                                                <td>
+                                                    <div className="categoriesAdmin__rowActions">
+                                                        <AdminButton
+                                                            variant="secondary"
+                                                            size="sm"
+                                                            icon={Pencil}
+                                                            aria-label={`Editar ${category.name_esp}`}
+                                                            title={`Editar ${category.name_esp}`}
+                                                            onClick={() =>
+                                                                navigate(
+                                                                    `/admin/categories/${category.id}/edit`
+                                                                )
+                                                            }
+                                                        />
+
+                                                        <AdminButton
+                                                            variant="danger"
+                                                            size="sm"
+                                                            icon={Trash2}
+                                                            aria-label={`Eliminar ${category.name_esp}`}
+                                                            title={`Eliminar ${category.name_esp}`}
+                                                            disabled={
+                                                                busyId !== null ||
+                                                                deleting
+                                                            }
+                                                            onClick={() =>
+                                                                openDelete(category)
+                                                            }
+                                                        />
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
                     </section>
                 </div>
             </main>

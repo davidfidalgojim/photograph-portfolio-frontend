@@ -1,119 +1,152 @@
+
+import {
+    useCallback,
+    useEffect,
+    useState,
+} from "react";
+
 import {
     CircleAlert,
     LoaderCircle,
     Pencil,
+    RefreshCcw,
 } from "lucide-react";
+
 import {
+    useLocation,
     useNavigate,
     useParams,
 } from "react-router-dom";
 
+import { AdminButton } from "../../newComponentes/Button/AdminButton";
+
+import "./CategoryFormPage.scss";
 import {
-    AdminButton,
-} from "../../components/Button/AdminButton.tsx";
+    type Category,
+    getCategoryById,
+    updateCategory,
+    uploadCategoryCover
+} from "../../services/categories/categoryService.ts";
+import {CategoryForm, type CategoryFormSubmitValues} from "./form/category-form.tsx";
 
-import {
-    useCategoryById,
-} from "../../hooks/useCategoryById.ts";
-
-import {
-    useUpdateCategory,
-} from "../../hooks/useUpdateCategory.ts";
-
-
-import "./category-form-page.css";
-import {CategoryForm, type CategoryFormValues} from "./form/category-form.tsx";
-
-function getErrorMessage(
-    error: unknown,
-): string | null {
-    if (!error) {
-        return null;
-    }
-
-    if (error instanceof Error) {
-        return error.message;
-    }
-
-    if (typeof error === "string") {
-        return error;
-    }
-
-    return "Ha ocurrido un error inesperado.";
+interface LocationState {
+    creationWarning?: string;
 }
 
 export function EditCategory() {
-    const { id } =
-        useParams<{ id: string }>();
+    const { id } = useParams<{ id: string }>();
+    const navigate = useNavigate();
+    const location = useLocation();
 
-    const navigate =
-        useNavigate();
+    const initialWarning =
+        (location.state as LocationState | null)
+            ?.creationWarning ?? null;
 
-    const {
-        category,
-        loading: loadingCategory,
-        error: categoryError,
-        reloadCategory,
-    } = useCategoryById(id);
+    const categoryId = Number(id);
 
-    const {
-        updateCategory,
-        loading: updating,
-        error: updateError,
-        clearError:
-            clearUpdateError,
-    } = useUpdateCategory();
+    const [category, setCategory] =
+        useState<Category | null>(null);
 
-    const handleSubmit = async (
-        values: CategoryFormValues,
+    const [loading, setLoading] = useState(true);
+    const [updating, setUpdating] = useState(false);
+
+    const [error, setError] =
+        useState<string | null>(null);
+
+    const [saveError, setSaveError] =
+        useState<string | null>(initialWarning);
+
+    const loadCategory = useCallback(async (
+        signal?: AbortSignal
     ) => {
-        if (!id) {
+        if (!Number.isInteger(categoryId) || categoryId <= 0) {
+            setError("El identificador de categoría no es válido.");
+            setLoading(false);
             return;
         }
 
-        clearUpdateError();
+        setLoading(true);
+        setError(null);
 
         try {
-            const updatedCategory =
-                await updateCategory(
-                    id,
-                    values,
-                );
+            const data = await getCategoryById(
+                categoryId,
+                signal
+            );
 
-            if (!updatedCategory) {
-                return;
+            if (!signal?.aborted) {
+                setCategory(data);
+            }
+        } catch (err) {
+            if (signal?.aborted) return;
+
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "No se ha podido cargar la categoría."
+            );
+        } finally {
+            if (!signal?.aborted) {
+                setLoading(false);
+            }
+        }
+    }, [categoryId]);
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        void loadCategory(controller.signal);
+
+        return () => {
+            controller.abort();
+        };
+    }, [loadCategory]);
+
+    async function handleSubmit({
+                                    values,
+                                    coverFile,
+                                }: CategoryFormSubmitValues) {
+        if (!category || updating) return;
+
+        setUpdating(true);
+        setSaveError(null);
+
+        try {
+            if (coverFile) {
+                await uploadCategoryCover(
+                    category.id,
+                    coverFile
+                );
             }
 
-            navigate(
-                "/admin/categories",
-            );
-        } catch {
-            /*
-             * El hook ya almacena el error.
-             */
-        }
-    };
+            await updateCategory(category.id, values);
 
-    if (loadingCategory) {
+            navigate("/admin/categories");
+        } catch (err) {
+            setSaveError(
+                err instanceof Error
+                    ? err.message
+                    : "No se han podido guardar los cambios."
+            );
+        } finally {
+            setUpdating(false);
+        }
+    }
+
+    if (loading) {
         return (
             <main className="categoryFormPage">
                 <div className="categoryFormPage__container">
                     <div className="categoryFormPage__state">
-                        <span
-                            className="categoryFormPage__stateIcon categoryFormPage__stateIcon--spin"
+                        <LoaderCircle
+                            size={29}
+                            className="categoryFormPage__spinner"
                             aria-hidden="true"
-                        >
-                            <LoaderCircle
-                                size={24}
-                                strokeWidth={2}
-                            />
-                        </span>
+                        />
 
-                        <h1 className="categoryFormPage__stateTitle">
-                            Cargando categoría
-                        </h1>
+                        <h1>Cargando categoría</h1>
 
-                        <p className="categoryFormPage__stateText">
+                        <p>
                             Estamos obteniendo la información
                             de la categoría.
                         </p>
@@ -123,54 +156,45 @@ export function EditCategory() {
         );
     }
 
-    if (
-        categoryError ||
-        !category
-    ) {
+    if (error || !category) {
         return (
             <main className="categoryFormPage">
                 <div className="categoryFormPage__container">
                     <div className="categoryFormPage__state">
-                        <span
-                            className="categoryFormPage__stateIcon"
+                        <CircleAlert
+                            size={31}
                             aria-hidden="true"
-                        >
-                            <CircleAlert
-                                size={24}
-                                strokeWidth={2}
-                            />
-                        </span>
+                        />
 
-                        <h1 className="categoryFormPage__stateTitle">
+                        <h1>
                             No se ha podido cargar la categoría
                         </h1>
 
-                        <p className="categoryFormPage__stateText">
-                            {getErrorMessage(
-                                    categoryError,
-                                ) ??
-                                "La categoría solicitada no existe o no está disponible."}
+                        <p>
+                            {error ??
+                                "La categoría no está disponible."}
                         </p>
 
-                        <AdminButton
-                            variant="secondary"
-                            onClick={() =>
-                                void reloadCategory()
-                            }
-                        >
-                            Reintentar
-                        </AdminButton>
+                        <div className="categoryFormPage__stateActions">
+                            <AdminButton
+                                variant="secondary"
+                                icon={RefreshCcw}
+                                onClick={() =>
+                                    void loadCategory()
+                                }
+                            >
+                                Reintentar
+                            </AdminButton>
 
-                        <AdminButton
-                            variant="ghost"
-                            onClick={() =>
-                                navigate(
-                                    "/admin/categories",
-                                )
-                            }
-                        >
-                            Volver a categorías
-                        </AdminButton>
+                            <AdminButton
+                                variant="ghost"
+                                onClick={() =>
+                                    navigate("/admin/categories")
+                                }
+                            >
+                                Volver a categorías
+                            </AdminButton>
+                        </div>
                     </div>
                 </div>
             </main>
@@ -181,61 +205,40 @@ export function EditCategory() {
         <main className="categoryFormPage">
             <div className="categoryFormPage__container">
                 <header className="categoryFormPage__header">
-                    <div className="categoryFormPage__heading">
-                        <span className="categoryFormPage__eyebrow">
-                            Administración · Categorías
-                        </span>
+                    <div>
+            <span className="categoryFormPage__eyebrow">
+              ADMINISTRACIÓN / CATEGORÍAS
+            </span>
 
                         <h1 className="categoryFormPage__title">
                             Editar categoría
                         </h1>
 
                         <p className="categoryFormPage__description">
-                            Modifica los datos de la categoría{" "}
-                            <strong>
-                                {category.name_esp}
-                            </strong>
-                            .
+                            Modifica los datos, la portada y la
+                            visibilidad de{" "}
+                            <strong>{category.name_esp}</strong>.
                         </p>
                     </div>
 
-                    <span
-                        className="categoryFormPage__headerIcon"
-                        aria-hidden="true"
-                    >
-                        <Pencil
-                            size={23}
-                            strokeWidth={1.9}
-                        />
-                    </span>
+                    <span className="categoryFormPage__headerIcon">
+            <Pencil
+                size={23}
+                strokeWidth={1.8}
+                aria-hidden="true"
+            />
+          </span>
                 </header>
 
                 <CategoryForm
                     key={category.id}
                     mode="edit"
-                    initialValues={{
-                        name_esp:
-                        category.name_esp,
-
-                        name_eng:
-                        category.name_eng,
-
-                        lucide_icon:
-                        category.lucide_icon,
-                    }}
+                    category={category}
                     loading={updating}
-                    serverError={
-                        getErrorMessage(
-                            updateError,
-                        )
-                    }
-                    onSubmit={
-                        handleSubmit
-                    }
+                    serverError={saveError}
+                    onSubmit={handleSubmit}
                     onCancel={() =>
-                        navigate(
-                            "/admin/categories",
-                        )
+                        navigate("/admin/categories")
                     }
                 />
             </div>

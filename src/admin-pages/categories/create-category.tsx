@@ -1,114 +1,115 @@
-import {
-    FolderPlus,
-} from "lucide-react";
-import {
-    useNavigate,
-} from "react-router-dom";
 
-import {
-    useCreateCategory,
-} from "../../hooks/useCreateCategory.ts";
+import { useState } from "react";
+import { FolderPlus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
-import "./category-form-page.css";
-import {CategoryForm, type CategoryFormValues} from "./form/category-form.tsx";
-
-function getErrorMessage(
-    error: unknown,
-): string | null {
-    if (!error) {
-        return null;
-    }
-
-    if (error instanceof Error) {
-        return error.message;
-    }
-
-    if (typeof error === "string") {
-        return error;
-    }
-
-    return "No se ha podido crear la categoría.";
-}
+import "./CategoryFormPage.scss";
+import {createCategory, updateCategory, uploadCategoryCover} from "../../services/categories/categoryService.ts";
+import {CategoryForm, type CategoryFormSubmitValues} from "./form/category-form.tsx";
 
 export function CreateCategory() {
     const navigate = useNavigate();
 
-    const {
-        createCategory,
-        loading,
-        error,
-        clearError,
-    } = useCreateCategory();
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
-    const handleSubmit = async (
-        values: CategoryFormValues,
-    ) => {
-        clearError();
+    async function handleSubmit({
+                                    values,
+                                    coverFile,
+                                }: CategoryFormSubmitValues) {
+        if (loading) return;
+
+        setLoading(true);
+        setError(null);
+
+        let createdId: number | null = null;
 
         try {
-            const category =
-                await createCategory(values);
+            const category = await createCategory({
+                ...values,
+                isOnLanding: coverFile
+                    ? false
+                    : values.isOnLanding,
+            });
 
-            if (!category) {
+            createdId = category.id;
+
+            if (coverFile) {
+                await uploadCategoryCover(
+                    category.id,
+                    coverFile
+                );
+            }
+
+            if (coverFile && values.isOnLanding) {
+                await updateCategory(category.id, {
+                    isOnLanding: true,
+                });
+            }
+
+            navigate("/admin/categories");
+        } catch (err) {
+            const message =
+                err instanceof Error
+                    ? err.message
+                    : "No se ha podido crear la categoría.";
+
+            if (createdId !== null) {
+                navigate(
+                    `/admin/categories/${createdId}/edit`,
+                    {
+                        replace: true,
+                        state: {
+                            creationWarning:
+                                `La categoría se ha creado, pero no se ha completado la configuración de su portada o publicación. ${message}`,
+                        },
+                    }
+                );
                 return;
             }
 
-            navigate(
-                "/admin/categories",
-            );
-        } catch {
-            /*
-             * El hook ya almacena el error.
-             */
+            setError(message);
+        } finally {
+            setLoading(false);
         }
-    };
+    }
 
     return (
         <main className="categoryFormPage">
             <div className="categoryFormPage__container">
                 <header className="categoryFormPage__header">
-                    <div className="categoryFormPage__heading">
-                        <span className="categoryFormPage__eyebrow">
-                            Administración · Categorías
-                        </span>
+                    <div>
+            <span className="categoryFormPage__eyebrow">
+              ADMINISTRACIÓN / CATEGORÍAS
+            </span>
 
                         <h1 className="categoryFormPage__title">
                             Crear categoría
                         </h1>
 
                         <p className="categoryFormPage__description">
-                            Añade una nueva categoría indicando
-                            sus nombres en español e inglés y el
-                            icono de Lucide que la representará.
+                            Añade una nueva categoría, configura
+                            su fotografía y decide si quieres
+                            mostrarla en la página principal.
                         </p>
                     </div>
 
-                    <span
-                        className="categoryFormPage__headerIcon"
-                        aria-hidden="true"
-                    >
-                        <FolderPlus
-                            size={24}
-                            strokeWidth={1.9}
-                        />
-                    </span>
+                    <span className="categoryFormPage__headerIcon">
+            <FolderPlus
+                size={24}
+                strokeWidth={1.8}
+                aria-hidden="true"
+            />
+          </span>
                 </header>
 
                 <CategoryForm
                     mode="create"
                     loading={loading}
-                    serverError={
-                        getErrorMessage(
-                            error,
-                        )
-                    }
-                    onSubmit={
-                        handleSubmit
-                    }
+                    serverError={error}
+                    onSubmit={handleSubmit}
                     onCancel={() =>
-                        navigate(
-                            "/admin/categories",
-                        )
+                        navigate("/admin/categories")
                     }
                 />
             </div>
