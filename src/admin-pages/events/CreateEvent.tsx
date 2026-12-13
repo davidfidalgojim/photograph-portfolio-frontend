@@ -1,9 +1,11 @@
+import {updateEventRequest} from "../../services/events/events.service";
 import type {ICreateEventRequest} from "../../services/events/IEvent.interfaces";
 import {
     CalendarPlus,
 } from "lucide-react";
 
 import {
+    useRef,
     useState,
 } from "react";
 
@@ -21,6 +23,7 @@ import {
 
 import {
     uploadEventImagesRequest,
+    type EventImageUploadProgress,
 } from "../../services/event-image/event-images.service.ts";
 
 import type {
@@ -111,115 +114,43 @@ export function CreateEvent() {
         );
 
 
-    const loading =
-        creatingEvent ||
-        uploadingImages ||
-        savingFrontPage;
-
+    const createdId = useRef<number | null>(null);
+    const uploads = useRef<EventImageUploadProgress>(new WeakMap());
+    const submitting = useRef(false);
+    const loading = creatingEvent || uploadingImages || savingFrontPage;
 
     const handleSubmit = async (
-        values:
-        ICreateEventRequest,
-
-        images:
-        File[],
-
-        frontPage:
-        EventFrontPageSelection,
+        values: ICreateEventRequest,
+        images: File[],
+        frontPage: EventFrontPageSelection,
     ) => {
+        if (submitting.current) return;
+        submitting.current = true;
         clearError();
-
-
-        setUploadError(
-            null,
-        );
-
+        setUploadError(null);
+        setUploadingImages(true);
 
         try {
-            /*
-             * values contiene:
-             *
-             * {
-             *   ...
-             *   is_selected: true,
-             *   category_ids: [1, 4]
-             * }
-             */
-
-            const createdEvent =
-                await createEvent(
-                    values,
-                );
-
-
-            let uploadedImages:
-                IEventImage[] =
-                [];
-
-
-            if (
-                images.length >
-                0
-            ) {
-                setUploadingImages(
-                    true,
-                );
-
-
-                uploadedImages =
-                    await uploadEventImagesRequest(
-                        createdEvent.id,
-                        images,
-                    );
-
-
-                setUploadingImages(
-                    false,
-                );
+            if (createdId.current === null) {
+                createdId.current = (await createEvent(values)).id;
+            } else {
+                await updateEventRequest(createdId.current, values);
             }
 
+            const eventId = createdId.current;
+            const uploadedImages: IEventImage[] = await uploadEventImagesRequest(eventId, images, uploads.current);
+            if (frontPage) await applyFrontPage({eventId, selection: frontPage, uploadedImages});
 
-            if (
-                frontPage !==
-                null
-            ) {
-                await applyFrontPage({
-                    eventId:
-                    createdEvent.id,
-
-                    selection:
-                    frontPage,
-
-                    uploadedImages,
-                });
-            }
-
-
-            navigate(
-                "/admin/events",
-            );
-        } catch (
-            requestError
-            ) {
-            console.error(
-                "Error creando el evento:",
-                requestError,
-            );
-
-
-            setUploadError(
-                requestError instanceof
-                Error
-                    ? requestError.message
-                    : "No se ha podido crear el evento.",
-            );
+            navigate("/admin/events");
+        } catch (error) {
+            const message = getErrorMessage(error) ?? "No se pudo guardar el evento.";
+            setUploadError(createdId.current === null ? message :
+                `El reportaje #${createdId.current} ya está creado. ${message} Vuelve a guardar para continuar con el mismo reportaje.`);
         } finally {
-            setUploadingImages(
-                false,
-            );
+            submitting.current = false;
+            setUploadingImages(false);
         }
     };
-
 
     const serverError =
         getErrorMessage(

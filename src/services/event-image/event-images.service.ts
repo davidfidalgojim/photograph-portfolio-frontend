@@ -829,588 +829,100 @@ export function saveEventImageRequest(
  * =========================================================
  */
 
-export async function uploadEventImageRequest(
-    eventId: number | string,
-
-    file: File,
-
-    signature: ICloudinaryUploadSignature,
-): Promise<IEventImage> {
-    /*
-     * =====================================
-     * 1. COMPRIMIMOS ANTES DE SUBIR
-     * =====================================
-     */
-
-    const compressedFile =
-        await compressImageBeforeUpload(
-            file,
-        );
-
-
-    /*
-     * Comprobación definitiva.
-     *
-     * Si esto no es WebP,
-     * NO hacemos la subida.
-     */
-    if (
-        compressedFile.type !==
-        "image/webp"
-    ) {
-        throw new Error(
-            `Se ha cancelado la subida de "${file.name}" porque el archivo resultante no es WebP.`,
-        );
-    }
-
-
-    console.log(
-        "========================================",
-    );
-
-    console.log(
-        "ARCHIVO QUE SE ENVIARÁ A CLOUDINARY",
-    );
-
-    console.log(
-        {
-            originalName:
-            file.name,
-
-            uploadName:
-            compressedFile.name,
-
-            type:
-            compressedFile.type,
-
-            bytes:
-            compressedFile.size,
-
-            size:
-                formatBytes(
-                    compressedFile.size,
-                ),
-        },
-    );
-
-
-    /*
-     * =====================================
-     * 2. FORMDATA
-     * =====================================
-     */
-
-    const formData =
-        new FormData();
-
-
-    /*
-     * MUY IMPORTANTE:
-     *
-     * Enviamos compressedFile.
-     *
-     * NO enviamos file.
-     */
-    formData.append(
-        "file",
-
-        compressedFile,
-
-        compressedFile.name,
-    );
-
-
-    if (signature.local) {
-        const uploaded=await apiFetch<ICloudinaryUploadResponse>(`/uploads/events/${eventId}`,{method:"POST",body:formData});
-        return saveEventImageRequest(eventId,uploaded);
-    }
-
-    formData.append(
-        "api_key",
-
-        signature.apiKey,
-    );
-
-
-    formData.append(
-        "timestamp",
-
-        String(
-            signature.timestamp,
-        ),
-    );
-
-
-    formData.append(
-        "signature",
-
-        signature.signature,
-    );
-
-
-    formData.append(
-        "folder",
-
-        signature.folder,
-    );
-
-
-    /*
-     * NO mandamos:
-     *
-     * transformation
-     *
-     * format
-     *
-     * porque React ya ha generado
-     * el archivo WebP final.
-     */
-
-
-    /*
-     * Debug de los campos que
-     * realmente mandamos.
-     */
-    console.log(
-        "Parámetros enviados a Cloudinary:",
-        {
-            api_key:
-            signature.apiKey,
-
-            timestamp:
-            signature.timestamp,
-
-            folder:
-            signature.folder,
-
-            filename:
-            compressedFile.name,
-
-            mimeType:
-            compressedFile.type,
-
-            bytes:
-            compressedFile.size,
-        },
-    );
-
-
-    /*
-     * =====================================
-     * 3. SUBIDA DIRECTA A CLOUDINARY
-     * =====================================
-     */
-
-    const response =
-        await fetch(
-            `https://api.cloudinary.com/v1_1/${signature.cloudName}/image/upload`,
-
-            {
-                method:
-                    "POST",
-
-                body:
-                formData,
-            },
-        );
-
-
-    /*
-     * =====================================
-     * 4. ERROR CLOUDINARY
-     * =====================================
-     */
-
-    if (
-        !response.ok
-    ) {
-        const responseText =
-            await response.text();
-
-
-        console.error(
-            "Error de Cloudinary:",
-            responseText,
-        );
-
-
-        throw new Error(
-            `No se ha podido subir "${file.name}" a Cloudinary.`,
-        );
-    }
-
-
-    /*
-     * =====================================
-     * 5. RESPUESTA CLOUDINARY
-     * =====================================
-     */
-
-    const uploaded =
-        (
-            await response.json()
-        ) as ICloudinaryUploadResponse;
-
-
-    console.log(
-        "========================================",
-    );
-
-    console.log(
-        "CLOUDINARY HA ALMACENADO",
-    );
-
-    console.log(
-        {
-            asset_id:
-            uploaded.asset_id,
-
-            public_id:
-            uploaded.public_id,
-
-            format:
-            uploaded.format,
-
-            bytes:
-            uploaded.bytes,
-
-            size:
-                formatBytes(
-                    uploaded.bytes,
-                ),
-
-            width:
-            uploaded.width,
-
-            height:
-            uploaded.height,
-
-            secure_url:
-            uploaded.secure_url,
-        },
-    );
-
-
-    /*
-     * Esto debería decir:
-     *
-     * webp
-     */
-    if (
-        uploaded.format.toLowerCase() !==
-        "webp"
-    ) {
-        console.error(
-            "ATENCIÓN: Cloudinary NO ha almacenado WebP.",
-            {
-                expected:
-                    "webp",
-
-                received:
-                uploaded.format,
-            },
-        );
-
-
-        throw new Error(
-            `Cloudinary ha almacenado "${uploaded.format}" en vez de WebP.`,
-        );
-    }
-
-
-    /*
-     * =====================================
-     * 6. GUARDAMOS EN NUESTRA BD
-     * =====================================
-     */
-
-    return saveEventImageRequest(
-        eventId,
-
-        uploaded,
-    );
+interface ImageUploadProgress {
+    uploaded?: ICloudinaryUploadResponse;
+    saved?: IEventImage;
 }
 
+export type EventImageUploadProgress = WeakMap<File, ImageUploadProgress>;
 
-/* =========================================================
- * SUBIR VARIAS IMÁGENES
- * =========================================================
- */
+async function uploadToStorage(
+    eventId: number | string,
+    file: File,
+    signature: ICloudinaryUploadSignature,
+): Promise<ICloudinaryUploadResponse> {
+    const compressed = await compressImageBeforeUpload(file);
+    if (compressed.type !== "image/webp") {
+        throw new Error("No se pudo convertir a WebP.");
+    }
+
+    const formData = new FormData();
+    formData.append("file", compressed);
+    if (signature.local) {
+        return apiFetch<ICloudinaryUploadResponse>(`/uploads/events/${eventId}`, {
+            method: "POST",
+            body: formData,
+        });
+    }
+
+    formData.append("api_key", signature.apiKey);
+    formData.append("timestamp", String(signature.timestamp));
+    formData.append("signature", signature.signature);
+    formData.append("folder", signature.folder);
+
+    const response = await fetch(`https://api.cloudinary.com/v1_1/${signature.cloudName}/image/upload`, {
+        method: "POST",
+        body: formData,
+    });
+    if (!response.ok) {
+        const payload = await response.json().catch(() => null);
+        const reason = typeof payload?.error?.message === "string" ? ` ${payload.error.message}` : "";
+        throw new Error(`Cloudinary respondió con HTTP ${response.status}.${reason}`);
+    }
+
+    return response.json();
+}
+
+function uploadErrorMessage(error: unknown) {
+    return error instanceof Error ? error.message : "Error desconocido.";
+}
 
 export async function uploadEventImagesRequest(
     eventId: number | string,
     files: File[],
+    progress: EventImageUploadProgress = new WeakMap(),
 ): Promise<IEventImage[]> {
-    /*
-     * =========================================================
-     * Empty
-     * =========================================================
-     */
+    const results: IEventImage[] = new Array(files.length);
+    const queue = files.map((file, index) => {
+        const previous = progress.get(file) ?? {};
+        progress.set(file, previous);
+        if (previous.saved) results[index] = previous.saved;
+        return {file, index, previous};
+    }).filter(({previous}) => !previous.saved);
 
-    if (
-        files.length ===
-        0
-    ) {
-        return [];
+    for (const {file, previous} of queue) {
+        if (!previous.uploaded) validateImageFile(file);
     }
 
+    const signature = queue.some(({previous}) => !previous.uploaded)
+        ? await getEventImageUploadSignatureRequest(eventId)
+        : undefined;
+    const failures: string[] = [];
 
-    /*
-     * =========================================================
-     * Validation
-     * =========================================================
-     *
-     * Validamos todas las imágenes antes
-     * de comenzar cualquier subida.
-     *
-     * Así evitamos subir parte del lote
-     * y descubrir después que una imagen
-     * no era válida.
-     */
-
-    for (
-        const file
-        of files
-        ) {
-        validateImageFile(
-            file,
-        );
-    }
-
-
-    /*
-     * =========================================================
-     * Cloudinary signature
-     * =========================================================
-     *
-     * Obtenemos una única firma para
-     * todo el lote de fotografías.
-     */
-
-    const signature =
-        await getEventImageUploadSignatureRequest(
-            eventId,
-        );
-
-
-    /*
-     * =========================================================
-     * Upload queue
-     * =========================================================
-     *
-     * Guardamos el índice original.
-     *
-     * Esto es MUY importante para la portada.
-     *
-     * Ejemplo:
-     *
-     * files[0] -> foto1.jpg
-     * files[1] -> foto2.jpg
-     * files[2] -> foto3.jpg <- portada
-     *
-     * Aunque foto3 termine de subir antes,
-     * su resultado seguirá colocándose
-     * en uploadedImages[2].
-     */
-
-    const queue =
-        files.map(
-            (
-                file,
-                index,
-            ) => ({
-                file,
-                index,
-            }),
-        );
-
-
-    /*
-     * =========================================================
-     * Ordered results
-     * =========================================================
-     *
-     * Reservamos exactamente el mismo
-     * número de posiciones que files[].
-     */
-
-    const uploadedImages:
-        Array<
-            IEventImage |
-            undefined
-        > =
-        new Array(
-            files.length,
-        );
-
-
-    /*
-     * =========================================================
-     * Worker
-     * =========================================================
-     */
-
-    async function worker():
-        Promise<void> {
-        while (
-            queue.length >
-            0
-            ) {
-            /*
-             * Sacamos el siguiente elemento
-             * pendiente de la cola.
-             */
-
-            const item =
-                queue.shift();
-
-
-            if (
-                !item
-            ) {
-                return;
+    async function worker() {
+        let item = queue.shift();
+        while (item) {
+            const {file, index, previous} = item;
+            try {
+                if (!previous.uploaded && signature) {
+                    previous.uploaded = await uploadToStorage(eventId, file, signature);
+                }
+                if (!previous.uploaded) throw new Error("No se recibió el resultado de la subida.");
+                previous.saved = await saveEventImageRequest(eventId, previous.uploaded);
+                results[index] = previous.saved;
+            } catch (error) {
+                const stage = previous.uploaded ? "asociar al reportaje" : "subir";
+                failures.push(`No se pudo ${stage} «${file.name}». ${uploadErrorMessage(error)}`);
             }
-
-
-            const {
-                file,
-                index,
-            } =
-                item;
-
-
-            console.log(
-                `Procesando imagen ${index + 1}/${files.length}:`,
-                file.name,
-            );
-
-
-            /*
-             * Subimos:
-             *
-             * 1. fichero a Cloudinary
-             * 2. metadata a nuestro backend
-             *
-             * uploadEventImageRequest debe devolver
-             * el IEventImage creado en BD.
-             */
-
-            const uploadedImage =
-                await uploadEventImageRequest(
-                    eventId,
-                    file,
-                    signature,
-                );
-
-
-            /*
-             * CRÍTICO:
-             *
-             * No hacemos push().
-             *
-             * Guardamos utilizando el índice
-             * original del File[].
-             *
-             * De esta forma el resultado final
-             * mantiene siempre el mismo orden.
-             */
-
-            uploadedImages[
-                index
-                ] =
-                uploadedImage;
+            item = queue.shift();
         }
     }
 
-
-    /*
-     * =========================================================
-     * Concurrent workers
-     * =========================================================
-     *
-     * Procesamos varias imágenes a la vez
-     * para que lotes grandes no tarden tanto.
-     *
-     * MAX_CONCURRENT_UPLOADS debería ser,
-     * por ejemplo:
-     *
-     * const MAX_CONCURRENT_UPLOADS = 4;
-     */
-
-    const workerCount =
-        Math.min(
-            MAX_CONCURRENT_UPLOADS,
-            files.length,
-        );
-
-
-    await Promise.all(
-        Array.from(
-            {
-                length:
-                workerCount,
-            },
-
-            () =>
-                worker(),
-        ),
-    );
-
-
-    /*
-     * =========================================================
-     * Verify result
-     * =========================================================
-     *
-     * Filtrar undefined NO cambia
-     * el orden del array.
-     */
-
-    const result =
-        uploadedImages.filter(
-            (
-                image,
-            ): image is IEventImage =>
-                image !==
-                undefined,
-        );
-
-
-    /*
-     * Si falta una imagen, algo ha fallado
-     * durante la subida y no deberíamos
-     * continuar con la selección de portada.
-     */
-
-    if (
-        result.length !==
-        files.length
-    ) {
-        throw new Error(
-            `Se seleccionaron ${files.length} imágenes pero solo se han subido ${result.length}.`,
-        );
+    await Promise.all(Array.from({length: Math.min(MAX_CONCURRENT_UPLOADS, queue.length)}, worker));
+    if (failures.length) {
+        const saved = files.length - failures.length;
+        throw new Error(`${saved} de ${files.length} fotos guardadas. ${failures.join(" ")}`);
     }
 
-
-    /*
-     * =========================================================
-     * Return
-     * =========================================================
-     *
-     * result mantiene exactamente el orden
-     * original de files[].
-     *
-     * Por tanto:
-     *
-     * files[2]
-     *
-     * corresponde siempre con:
-     *
-     * result[2]
-     *
-     * y podemos utilizar fileIndex para
-     * seleccionar correctamente la portada.
-     */
-
-    return result;
+    return results;
 }

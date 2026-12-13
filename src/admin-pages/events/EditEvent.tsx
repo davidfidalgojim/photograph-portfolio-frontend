@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 
 import {
+    useRef,
     useState,
 } from "react";
 
@@ -36,6 +37,7 @@ import {
 
 import {
     uploadEventImagesRequest,
+    type EventImageUploadProgress,
 } from "../../services/event-image/event-images.service.ts";
 
 import type {
@@ -195,6 +197,8 @@ export function EditEvent() {
         );
 
 
+    const uploads = useRef<EventImageUploadProgress>(new WeakMap());
+
     const loading =
         updating ||
         uploadingImages ||
@@ -285,6 +289,7 @@ export function EditEvent() {
                     await uploadEventImagesRequest(
                         eventId,
                         newImages,
+                        uploads.current,
                     );
 
 

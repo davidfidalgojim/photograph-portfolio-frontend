@@ -1013,6 +1013,9 @@ export function EventForm({
      * =====================================================
      */
 
+    const useFirstNewImageAsCover =
+        frontPage === null && initialFrontPageId === null && selectedImages.length > 0;
+
     const validate =
         () => {
             const nextErrors:
@@ -1074,6 +1077,7 @@ export function EventForm({
 
             if (
                 values.is_selected &&
+                !useFirstNewImageAsCover &&
                 frontPage ===
                 null
             ) {
@@ -1116,9 +1120,9 @@ export function EventForm({
         }
 
 
-        let frontPageSelection:
-            EventFrontPageSelection =
-            null;
+        let frontPageSelection: EventFrontPageSelection = useFirstNewImageAsCover
+            ? {type: "new", fileIndex: 0}
+            : null;
 
 
         if (
