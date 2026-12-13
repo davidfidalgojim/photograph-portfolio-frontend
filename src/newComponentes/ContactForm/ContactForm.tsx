@@ -201,14 +201,6 @@ export function ContactForm({
                 aria-busy={isSubmitting}
             >
                 <div className="portfolio-contact-form__header">
-                    <div className="portfolio-contact-form__headerTop">
-                        <span className="portfolio-contact-form__headerLine" />
-
-                        <span className="portfolio-contact-form__eyebrow">
-              ENVÍA TU PROPUESTA
-            </span>
-                    </div>
-
                     <h3 className="portfolio-contact-form__title">
                         {title}
                     </h3>

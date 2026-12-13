@@ -1,3 +1,4 @@
+import { MAX_IMAGE_UPLOAD_BYTES } from "../../../services/image-upload-limits";
 
 import {
     useEffect,
@@ -60,7 +61,6 @@ const ALLOWED_TYPES = [
     "image/avif",
 ];
 
-const MAX_FILE_SIZE = 15 * 1024 * 1024;
 
 export function CategoryForm({
                                  mode,
@@ -126,8 +126,8 @@ export function CategoryForm({
             return "Utiliza una imagen JPEG, PNG, WebP o AVIF.";
         }
 
-        if (file.size > MAX_FILE_SIZE) {
-            return "La fotografía no puede superar los 15 MB.";
+        if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+            return "La fotografía no puede superar los 30 MB.";
         }
 
         return null;
@@ -430,7 +430,7 @@ export function CategoryForm({
                             </button>
 
                             <span className="categoryForm__fileHint">
-                JPG, PNG, WebP o AVIF · Máximo 15 MB
+                JPG, PNG, WebP o AVIF · Máximo 30 MB
               </span>
                         </div>
 

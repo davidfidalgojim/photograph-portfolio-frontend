@@ -230,6 +230,7 @@
     }
 
     &__visibility {
+        position: relative;
         display: inline-flex;
         align-items: center;
         gap: 11px;
@@ -480,3 +481,19 @@
         }
     }
 }
+
+.categoriesAdmin__orderControls {
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+}
+.categoriesAdmin__grip {
+    display: grid;
+    place-items: center;
+    width: 1.4rem;
+    color: var(--staff-accent, #bb9af8);
+}
+.categoriesAdmin__grip[draggable=true] { cursor: grab; }
+.categoriesAdmin__grip[draggable=true]:active { cursor: grabbing; }
+.categoriesAdmin__table tr[data-dragged=true] { opacity: .5; }
+.categoriesAdmin__table tr[data-drop=true] { background: #2e2440; }

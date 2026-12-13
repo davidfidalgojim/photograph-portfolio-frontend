@@ -1,11 +1,10 @@
 import FeaturedLayout from "./FeaturedLayout";
-import CategoryOrder from "./CategoryOrder";
 import {Link} from "react-router-dom";
 import {Resource} from "../newComponents/Resource";
 import {getDashboard} from "../newServices/admin";
 import "../newPages/editorial.css";
 
-const titles={overview:"Resumen",collage:"Collage de la landing","category-order":"Orden de categorías"};
+const titles={overview:"Resumen",collage:"Collage de la landing"};
 
 export default function EditorialDashboard({section="overview"}:{section?:keyof typeof titles}) {
     return <main className="jf-site"><div className="jf-content">
@@ -26,6 +25,5 @@ export default function EditorialDashboard({section="overview"}:{section?:keyof 
                 </div>
             </>}
             {section==="collage" && <FeaturedLayout events={events}/>}
-            {section==="category-order" && <CategoryOrder categories={categories}/>}
         </>}</Resource></div></main>;
 }

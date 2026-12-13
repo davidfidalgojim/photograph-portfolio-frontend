@@ -6,12 +6,16 @@ import {
 } from "react";
 
 import {
+    ArrowDown,
     ArrowLeft,
+    ArrowUp,
     CircleAlert,
     FolderPlus,
+    GripVertical,
     Image as ImageIcon,
     Pencil,
     RefreshCcw,
+    Save,
     Trash2,
 } from "lucide-react";
 
@@ -20,6 +24,7 @@ import { useNavigate } from "react-router-dom";
 import { AdminButton } from "../../newComponentes/Button/AdminButton";
 import { Alert } from "../../newComponentes/Alert/Alert";
 
+import { updateCategoryOrder } from "../../newServices/admin";
 import "./categories-admin.scss";
 import {
     type Category,
@@ -50,6 +55,51 @@ export function CategoriesAdmin() {
 
     const [deleting, setDeleting] = useState(false);
 
+    const [orderDraft, setOrderDraft] = useState<number[] | null>(null);
+    const [draggedId, setDraggedId] = useState<number | null>(null);
+    const [dropId, setDropId] = useState<number | null>(null);
+    const [savingOrder, setSavingOrder] = useState(false);
+    const [orderStatus, setOrderStatus] = useState("");
+    const positions = new Map(orderDraft?.map((id, index) => [id, index]));
+    const orderedCategories = orderDraft ? [...categories].sort((a, b) =>
+        (positions.get(a.id) ?? categories.length) - (positions.get(b.id) ?? categories.length)
+    ) : categories;
+    const dirtyOrder = orderedCategories.some((category, index) => category.id !== categories[index].id);
+    const orderLocked = savingOrder || busyId !== null || deleting || categoryToDelete !== null;
+
+    function clearDrag() {
+        setDraggedId(null);
+        setDropId(null);
+    }
+
+    function moveCategory(id: number, index: number) {
+        const from = orderedCategories.findIndex(category => category.id === id);
+        if (orderLocked || from < 0 || from === index || index < 0 || index >= orderedCategories.length) return;
+        const next = orderedCategories.map(category => category.id);
+        const [moved] = next.splice(from, 1);
+        next.splice(index, 0, moved);
+        setOrderDraft(next);
+        setOrderStatus(orderedCategories[from].name_esp + " en la posición " + (index + 1) + ".");
+    }
+
+    async function saveOrder() {
+        if (orderLocked || !dirtyOrder) return;
+        setSavingOrder(true);
+        setActionError(null);
+        setOrderStatus("");
+        try {
+            await updateCategoryOrder(orderedCategories.map(category => category.id));
+            setCategories(orderedCategories.map((category, display_order) => ({...category, display_order})));
+            setOrderDraft(null);
+            setOrderStatus("Orden guardado.");
+        } catch (error) {
+            setOrderStatus(error instanceof Error && error.message !== "GENERIC_ERROR"
+                ? error.message : "No se pudo guardar el orden.");
+        } finally {
+            setSavingOrder(false);
+        }
+    }
+
     const loadCategories = useCallback(async (
         signal?: AbortSignal
     ) => {
@@ -76,7 +126,7 @@ export function CategoriesAdmin() {
     async function handleToggleLanding(
         category: Category
     ) {
-        if (busyId !== null || deleting) return;
+        if (orderLocked) return;
 
         if (
             !category.isOnLanding &&
@@ -118,7 +168,7 @@ export function CategoriesAdmin() {
     }
 
     function openDelete(category: Category) {
-        if (busyId !== null || deleting) return;
+        if (orderLocked) return;
 
         setActionError(null);
         setCategoryToDelete(category);
@@ -231,8 +281,14 @@ export function CategoriesAdmin() {
                                 variant="secondary"
                                 icon={RefreshCcw}
                                 loading={loading}
-                                onClick={() => {setLoading(true);setError(null);void loadCategories();}
-                                }
+                                disabled={orderLocked}
+                                onClick={() => {
+                                    setOrderDraft(null);
+                                    setOrderStatus("");
+                                    setLoading(true);
+                                    setError(null);
+                                    void loadCategories();
+                                }}
                             >
                                 Actualizar
                             </AdminButton>
@@ -240,6 +296,7 @@ export function CategoriesAdmin() {
                             <AdminButton
                                 variant="primary"
                                 icon={FolderPlus}
+                                disabled={orderLocked}
                                 onClick={() =>
                                     navigate("/admin/categories/create")
                                 }
@@ -303,8 +360,7 @@ export function CategoriesAdmin() {
                                 </h2>
 
                                 <p>
-                                    Consulta sus portadas, modifica su
-                                    visibilidad o edita sus datos.
+                                    Arrastra las categorías o usa las flechas. Guarda el orden para aplicarlo a la web.
                                 </p>
                             </div>
 
@@ -401,10 +457,12 @@ export function CategoriesAdmin() {
                         {!loading &&
                             !error &&
                             categories.length > 0 && (
+                                <>
                                 <div className="categoriesAdmin__tableWrapper">
                                     <table className="categoriesAdmin__table">
                                         <thead>
                                         <tr>
+                                            <th scope="col">ORDEN</th>
                                             <th scope="col">PORTADA</th>
                                             <th scope="col">CATEGORÍA</th>
                                             <th scope="col">INGLÉS</th>
@@ -414,8 +472,41 @@ export function CategoriesAdmin() {
                                         </thead>
 
                                         <tbody>
-                                        {categories.map((category) => (
-                                            <tr key={category.id}>
+                                        {orderedCategories.map((category, index) => (
+                                            <tr key={category.id}
+                                                data-dragged={draggedId === category.id}
+                                                data-drop={dropId === category.id && draggedId !== category.id}
+                                                onDragOver={event => {
+                                                    if (draggedId === null || orderLocked) return;
+                                                    event.preventDefault();
+                                                    setDropId(category.id);
+                                                }}
+                                                onDrop={event => {
+                                                    if (draggedId === null) return;
+                                                    event.preventDefault();
+                                                    moveCategory(draggedId, index);
+                                                    clearDrag();
+                                                }}>
+                                                <td>
+                                                    <div className="categoriesAdmin__orderControls">
+                                                        <span className="categoriesAdmin__grip" draggable={!orderLocked}
+                                                            aria-hidden="true" title="Arrastrar para reordenar"
+                                                            onDragStart={event => {
+                                                                event.dataTransfer.effectAllowed = "move";
+                                                                event.dataTransfer.setData("text/plain", String(category.id));
+                                                                const row = event.currentTarget.closest("tr");
+                                                                if (row) event.dataTransfer.setDragImage(row, 26, 22);
+                                                                setDraggedId(category.id);
+                                                            }}
+                                                            onDragEnd={clearDrag}><GripVertical size={18}/></span>
+                                                        <AdminButton icon={ArrowUp} size="sm" variant="secondary"
+                                                            aria-label={`Subir ${category.name_esp}`} disabled={orderLocked || index === 0}
+                                                            onClick={() => moveCategory(category.id, index - 1)}/>
+                                                        <AdminButton icon={ArrowDown} size="sm" variant="secondary"
+                                                            aria-label={`Bajar ${category.name_esp}`} disabled={orderLocked || index === orderedCategories.length - 1}
+                                                            onClick={() => moveCategory(category.id, index + 1)}/>
+                                                    </div>
+                                                </td>
                                                 <td>
                                                     <div className="categoriesAdmin__cover">
                                                         {category.coverImageUrl ? (
@@ -459,10 +550,7 @@ export function CategoriesAdmin() {
                                                             checked={
                                                                 category.isOnLanding
                                                             }
-                                                            disabled={
-                                                                busyId !== null ||
-                                                                deleting
-                                                            }
+                                                            disabled={orderLocked}
                                                             aria-label={`Mostrar ${category.name_esp} en la landing`}
                                                             onChange={() =>
                                                                 void handleToggleLanding(
@@ -492,6 +580,7 @@ export function CategoriesAdmin() {
                                                             icon={Pencil}
                                                             aria-label={`Editar ${category.name_esp}`}
                                                             title={`Editar ${category.name_esp}`}
+                                                            disabled={orderLocked}
                                                             onClick={() =>
                                                                 navigate(
                                                                     `/admin/categories/${category.id}/edit`
@@ -505,10 +594,7 @@ export function CategoriesAdmin() {
                                                             icon={Trash2}
                                                             aria-label={`Eliminar ${category.name_esp}`}
                                                             title={`Eliminar ${category.name_esp}`}
-                                                            disabled={
-                                                                busyId !== null ||
-                                                                deleting
-                                                            }
+                                                            disabled={orderLocked}
                                                             onClick={() =>
                                                                 openDelete(category)
                                                             }
@@ -520,6 +606,14 @@ export function CategoriesAdmin() {
                                         </tbody>
                                     </table>
                                 </div>
+                                <div className="staff-action-row">
+                                    <AdminButton icon={Save} loading={savingOrder} disabled={!dirtyOrder || orderLocked}
+                                        onClick={() => void saveOrder()}>Guardar orden</AdminButton>
+                                    <AdminButton variant="secondary" disabled={!dirtyOrder || orderLocked}
+                                        onClick={() => {setOrderDraft(null);setOrderStatus("Cambios descartados.");}}>Descartar cambios</AdminButton>
+                                    <span role="status">{orderStatus}</span>
+                                </div>
+                                </>
                             )}
                     </section>
                 </div>

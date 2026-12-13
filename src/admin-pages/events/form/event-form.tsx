@@ -1,3 +1,4 @@
+import { MAX_IMAGE_UPLOAD_BYTES } from "../../../services/image-upload-limits";
 import type {ICreateEventRequest} from "../../../services/events/IEvent.interfaces";
 import StaffPicker from "../../../newComponents/StaffPicker";
 import {
@@ -337,10 +338,6 @@ const ALLOWED_IMAGE_TYPES = [
 ];
 
 
-const MAX_IMAGE_SIZE =
-    20 *
-    1024 *
-    1024;
 
 
 /*
@@ -820,7 +817,7 @@ export function EventForm({
                     file,
                 ) =>
                     file.size >
-                    MAX_IMAGE_SIZE,
+                    MAX_IMAGE_UPLOAD_BYTES,
             );
 
 
@@ -828,7 +825,7 @@ export function EventForm({
             tooLarge
         ) {
             setImagesError(
-                `La fotografía "${tooLarge.name}" supera los 20 MB.`,
+                `La fotografía "${tooLarge.name}" supera los 30 MB.`,
             );
 
             return;
@@ -2431,7 +2428,7 @@ export function EventForm({
 
                                 <span>
                                     JPG, PNG o WEBP.
-                                    Máximo 20 MB por imagen.
+                                    Máximo 30 MB por imagen.
                                 </span>
 
                             </span>

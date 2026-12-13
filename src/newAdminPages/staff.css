@@ -149,13 +149,17 @@ dialog.staff-collage-preview {
     padding: .75rem clamp(1rem, 3.75vw, 4rem);
 }
 
-.staff-category-sort { display: grid; gap: .55rem; max-width: 44rem; margin: 1rem 0; padding: 0; list-style: none; }
-.staff-category-sort li { display: flex; align-items: center; gap: .65rem; min-width: 0; padding: .55rem; border-radius: .65rem; border: 1px solid #3d3546; background: #1b1821; }
-.staff-category-sort li strong { flex: 1; min-width: 0; }
-.staff-category-sort li img { flex: 0 0 auto; width: clamp(2.2rem, 9vw, 3.8rem); height: 2.6rem; object-fit: cover; border-radius: .35rem; }
-.staff-category-sort [data-dragged=true] { opacity: .5; }
-.staff-category-sort [data-drop=true] { border-color: var(--staff-accent); background: #2e2440; }
-.staff-category-grip { display: grid; place-items: center; align-self: stretch; width: 2rem; cursor: grab; color: var(--staff-accent); }
-.staff-category-grip:active { cursor: grabbing; }
 
 
+
+.staff-about-text { display: grid; gap: .45rem; }
+.staff-about-settings textarea { width: 100%; resize: vertical; }
+.staff-about-portrait { display: grid; grid-template-columns: minmax(0,15rem) minmax(0,1fr); align-items: start; gap: 1rem; }
+.staff-about-portrait-fields { display: grid; grid-template-columns: minmax(0,1fr); gap: .65rem; min-width: 0; }
+.staff-about-portrait-fields input { min-width: 0; width: 100%; }
+.staff-about-settings small { color: #bfb6cc; }
+.staff-about-portrait-fields button { justify-self: start; }
+@media (max-width: 580px) {
+    .staff-about-portrait { grid-template-columns: minmax(0,1fr); }
+    .staff-about-portrait img { max-width: 15rem; }
+}

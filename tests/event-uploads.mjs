@@ -58,6 +58,43 @@ try {
     assert.deepEqual(result.ids, [11, 12]);
     assert.deepEqual(result.calls, {uploads: 2, associations: 3, signatures: 1, bFailed: true});
     console.log("Subida, fallo parcial, reintento sin duplicados y orden de portada verificados.");
+
+    const cover = await page.evaluate(async () => {
+        const {uploadCategoryCoverRequest} = await import("/src/services/categories/categoryService.ts");
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 24;
+        const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        const max = 30 * 1024 * 1024;
+        const fileAtSize = size => new File([png, new Uint8Array(size - png.size)], "portada.png", {type: "image/png"});
+        const sent = [];
+        window.fetch = async (target, options) => {
+            const path = new URL(target, location.href).pathname;
+            if (path.endsWith("/cover/signature")) {
+                return Response.json({cloudName: "test", apiKey: "test", timestamp: 1, signature: "test", folder: "portfolio/categories/42"});
+            }
+            if (path.endsWith("/image/upload")) {
+                const file = options.body.get("file");
+                sent.push({size: file.size, type: file.type});
+                return Response.json({public_id: "portfolio/categories/42/portada"});
+            }
+            if (path.endsWith("/categories/42/cover")) return Response.json({id: 42});
+            throw new Error("Petición imprevista: " + path);
+        };
+        const category = await uploadCategoryCoverRequest(42, fileAtSize(max));
+        let error = "";
+        try {
+            await uploadCategoryCoverRequest(42, fileAtSize(max + 1));
+        } catch (failure) {
+            error = failure.message;
+        }
+        return {id: category.id, sent, error};
+    });
+    assert.equal(cover.id, 42);
+    assert.equal(cover.sent.length, 1);
+    assert.equal(cover.sent[0].type, "image/webp");
+    assert(cover.sent[0].size < 10_000_000);
+    assert.match(cover.error, /30 MB/);
+    console.log("Portada de 30 MB comprimida antes de Cloudinary y exceso de tamaño rechazado.");
 } finally {
     await browser.close();
 }

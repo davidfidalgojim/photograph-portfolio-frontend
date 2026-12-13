@@ -1,3 +1,5 @@
+import { MAX_IMAGE_UPLOAD_BYTES } from "../image-upload-limits";
+import { compressImageBeforeUpload } from "../event-image/event-images.service";
 
 export type {ICategory as Category} from "./ICategory.interfaces";
 import { apiFetch } from "../api.ts";
@@ -125,11 +127,9 @@ export async function uploadCategoryCoverRequest(
         );
     }
 
-    const maxFileSize = 15 * 1024 * 1024;
-
-    if (file.size > maxFileSize) {
+    if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
         throw new Error(
-            "La fotografía no puede superar los 15 MB."
+            "La fotografía no puede superar los 30 MB."
         );
     }
 
@@ -140,7 +140,11 @@ export async function uploadCategoryCoverRequest(
 
     const formData = new FormData();
 
-    formData.append("file", file);
+    // Cloudinary's free plan accepts at most 10 MB per image.
+    const uploadFile = !signature.local && file.size > 9_000_000
+        ? await compressImageBeforeUpload(file)
+        : file;
+    formData.append("file", uploadFile);
 
     if (signature.local) {
         const uploaded=await apiFetch<ICategoryCoverUploadResponse>(`/uploads/categories/${categoryId}`,{method:"POST",body:formData});

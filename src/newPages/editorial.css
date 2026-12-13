@@ -37,7 +37,7 @@
     gap: 2rem;
     align-items: start;
 }
-.jf-about h2 { margin-top: 0; }
+.jf-about h3 { margin-top: 0; font-size: 1.35rem; }
 .jf-about p { max-width: 70ch; }
 .jf-portrait {
     display: block;
@@ -55,7 +55,7 @@
 @media (max-width: 480px) {
     .jf-landing-section { padding-inline: 16px; }
 }
-.jf-about .jf-body,.jf-intro{white-space:pre-line}.jf-intro{font-size:clamp(1.2rem,2vw,1.8rem)}
+.jf-about .jf-body{white-space:pre-wrap}.jf-intro{white-space:pre-line}.jf-intro{font-size:clamp(1.2rem,2vw,1.8rem)}
 .jf-site .jf-cards>a{background:#121215;padding-bottom:1rem}.jf-cards>a>:is(small,h2,p){display:block;margin:.75rem 1rem}
 @media(min-width:1050px){.jf-site .photo-header__hero{height:clamp(500px,39vw,750px)}}
 html:has(.jf-site) { scroll-behavior: smooth; }

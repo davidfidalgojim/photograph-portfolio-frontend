@@ -1,3 +1,4 @@
+import { MAX_IMAGE_UPLOAD_BYTES } from "../image-upload-limits";
 import {
     apiFetch,
 } from "../api.ts";
@@ -171,6 +172,10 @@ function validateImageFile(
         );
     }
 
+
+    if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+        throw new Error(`La fotografía «${file.name}» supera los 30 MB.`);
+    }
 
     if (
         file.size <=

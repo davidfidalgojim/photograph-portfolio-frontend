@@ -102,8 +102,8 @@ try {
   await page.getByRole("link",{name:"Resumen",exact:true}).click();
   await page.setViewportSize({width:390,height:844});
   await page.getByRole("button",{name:"Abrir navegación"}).click();
-  await navigation.getByRole("link",{name:"Orden de categorías"}).click();
-  await page.getByRole("heading",{name:"Orden de categorías"}).waitFor();
+  await navigation.getByRole("link",{name:"Categorías",exact:true}).click();
+  await page.getByRole("heading",{name:"Categorías",exact:true}).waitFor();
   assert.equal(await navigation.isVisible(),false);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.getByRole("button",{name:"Cerrar sesión"}).click();

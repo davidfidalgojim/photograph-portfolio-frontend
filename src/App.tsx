@@ -39,6 +39,7 @@ const Dashboard = lazy(() => import("./newAdminPages/EditorialDashboard"));
 const EditorialHero = lazy(() => import("./newAdminPages/HeroAdmin/HeroAdmin").then(module => ({default:module.HeroAdminView})));
 const LandingReports = lazy(() => import("./newAdminPages/LandingReports"));
 const Settings = lazy(() => import("./newAdminPages/Settings"));
+const AboutSettings = lazy(() => import("./newAdminPages/AboutSettings"));
 const PhotoManager = lazy(() => import("./newAdminPages/PhotoManager"));
 const Preview = lazy(() => import("./newPages/Report").then(module=>({default:module.Report})));
 const Topic = lazy(() => import("./newPages/Topic"));
@@ -89,10 +90,11 @@ export default function App() {
                     <Route path="/admin/statistics" element={<Statistics/>}/>
                     <Route path="/admin/publication" element={<Navigate to="/admin/events" replace/>}/>
                     <Route path="/admin/collage" element={<Dashboard section="collage"/>}/>
-                    <Route path="/admin/category-order" element={<Dashboard section="category-order"/>}/>
+                    <Route path="/admin/category-order" element={<Navigate to="/admin/categories" replace/>}/>
                     <Route path="/admin/users" element={<Users/>}/>
                     <Route path="/admin/landing-reports" element={<LandingReports/>}/>
                     <Route path="/admin/settings" element={<Settings/>}/>
+                    <Route path="/admin/about" element={<AboutSettings/>}/>
                     <Route path="/admin/photos/:id" element={<PhotoManager/>}/>
                     <Route path="/admin/hero" element={<EditorialHero/>}/>
                     <Route path="/admin/preview/:id" element={<main className="jf-site"><Suspense fallback={<p>Cargando…</p>}><Preview preview/></Suspense></main>}/>

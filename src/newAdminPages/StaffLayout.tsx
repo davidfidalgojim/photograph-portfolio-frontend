@@ -8,13 +8,13 @@ const groups=[
     {label:"Contenido",items:[
         {label:"Reportajes",to:"/admin/events",icon:Clapperboard},
         {label:"Categorías",to:"/admin/categories",icon:FolderOpen},
-        {label:"Orden de categorías",to:"/admin/category-order",icon:FolderOpen},
         {label:"Equipo",to:"/admin/equipment",icon:Camera},
     ]},
     {label:"Landing",items:[
         {label:"Carrusel",to:"/admin/hero",icon:Images},
         {label:"Collage",to:"/admin/collage",icon:Images},
         {label:"Reportajes de la landing",to:"/admin/landing-reports",icon:Clapperboard},
+        {label:"Configurar Sobre mí",to:"/admin/about",icon:Camera},
         {label:"Presentación y SEO",to:"/admin/settings",icon:Settings2},
         {label:"Contacto y redes",to:"/admin/social-media",icon:Settings2},
     ]},

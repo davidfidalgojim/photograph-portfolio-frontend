@@ -1,7 +1,7 @@
 import {useState,type FormEvent} from "react";
 import {Link} from "react-router-dom";
 import {Resource} from "../newComponents/Resource";
-import {getSettings,saveSettings,aboutFields,landingTextFields,latestReportsDefaults,type EditorialSettings} from "../newServices/settings";
+import {getSettings,saveSettings,landingTextFields,latestReportsDefaults,type EditorialSettings} from "../newServices/settings";
 export default function Settings(){
     const [busy,setBusy]=useState(false),[status,setStatus]=useState("");
     async function save(e:FormEvent<HTMLFormElement>) {
@@ -10,7 +10,6 @@ export default function Settings(){
         const data:EditorialSettings=Object.fromEntries([...form].map(([key,v])=>[key,String(v).trim()]));
         data.latestReportCount=Number(form.get("latestReportCount"));
         data.latestReportColumns=Number(form.get("latestReportColumns"));
-        if(!data.portrait)data.portrait=null;
         setBusy(true);setStatus("");
         try{await saveSettings(data);setStatus("Presentación guardada.");}catch{setStatus("No se pudieron guardar los cambios. Revisa los campos e inténtalo de nuevo.");}finally{setBusy(false);}
     }
@@ -20,8 +19,6 @@ export default function Settings(){
             <label>Número de últimos reportajes<input name="latestReportCount" type="number" min={0} max={100} required defaultValue={editorial.latestReportCount ?? latestReportsDefaults.count}/></label>
             <label>Reportajes por fila en escritorio<input name="latestReportColumns" type="number" min={1} max={8} required defaultValue={editorial.latestReportColumns ?? latestReportsDefaults.columns}/></label>
             {landingTextFields.map(([key,label,max])=><label key={key}>{label}<textarea name={key} maxLength={max} defaultValue={editorial[key]}/></label>)}
-            {aboutFields.map(([key,label])=><label key={key}>{label}<textarea name={key} maxLength={key==="biography"?8000:2400} defaultValue={editorial[key]} rows={4}/></label>)}
-            <label>Retrato del fotógrafo (URL HTTPS)<input type="url" pattern="https://.*" name="portrait" defaultValue={editorial.portrait||""}/></label>
             <label>Descripción para buscadores<textarea name="seoDescription" maxLength={180} defaultValue={editorial.seoDescription}/></label>
             <button type="submit">{busy?"Guardando…":"Guardar"}</button></fieldset><p role="status">{status}</p>
         </form>}</Resource></section></main>;

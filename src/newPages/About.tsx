@@ -1,12 +1,16 @@
 import {Link} from "react-router-dom";
 import {Resource} from "../newComponents/Resource";
-import {getSettings,aboutFields} from "../newServices/settings";
+import {getSettings,aboutFields,aboutDefaults,portraitUrl} from "../newServices/settings";
 export default function About(){
-    return <section id="sobre-mi" className="jf-landing-section"><h2>Sobre mí</h2><Resource load={getSettings}>{({editorial})=><div className="jf-about">
-        <div><h2>Javier Fidalgo</h2><p className="jf-body">{editorial.biography || "Soy Javier Fidalgo, fotógrafo especializado en deporte, motor, conciertos y fotografía editorial. Me gusta contar lo que ocurre a través de las imágenes."}</p>
-        {aboutFields.filter(([key])=>key!=="biography" && editorial[key]).map(([key,label])=><section key={key}><h2>{label}</h2><p className="jf-body">{editorial[key]}</p></section>)}
+    return <section id="sobre-mi" className="jf-landing-section" aria-labelledby="sobre-mi-titulo">
+        <Resource load={getSettings}>{({editorial})=><>
+        <h2 id="sobre-mi-titulo">{editorial.aboutTitle || aboutDefaults.title}</h2>
+        <div className="jf-about">
+        <div><h3>{editorial.aboutName || aboutDefaults.name}</h3>
+        <p className="jf-body">{editorial.biography ?? aboutDefaults.biography}</p>
+        {aboutFields.filter(([key])=>key!=="biography" && editorial[key]).map(([key,label])=><section key={key}><h3>{label}</h3><p className="jf-body">{editorial[key]}</p></section>)}
         <Link to="#contacto">Hablemos de tu proyecto</Link></div>
-        <img className="jf-portrait" src={editorial.portrait || "/fotografo-en-accion.webp"}
-            alt={editorial.portrait ? "Javier Fidalgo" : "Fotógrafo mirando por el visor de su cámara"} loading="lazy" decoding="async"/>
-    </div>}</Resource></section>;
+        <img className="jf-portrait" src={portraitUrl(editorial.portrait)}
+            alt={editorial.portrait ? (editorial.aboutName || aboutDefaults.name) : "Fotógrafo mirando por el visor de su cámara"} loading="lazy" decoding="async"/>
+        </div></>}</Resource></section>;
 }

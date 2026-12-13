@@ -1,3 +1,4 @@
+import { MAX_IMAGE_UPLOAD_BYTES } from "../../services/image-upload-limits";
 import {backendOrigin as BACKEND_URL} from "../../services/config";
 import {apiResponse} from "../../services/api";
 import {
@@ -82,10 +83,6 @@ const ALLOWED_IMAGE_TYPES = [
 ];
 
 
-const MAX_IMAGE_SIZE =
-    15 *
-    1024 *
-    1024;
 
 
 /*
@@ -494,7 +491,7 @@ export function HeroAdminView() {
                     file,
                 ) =>
                     file.size >
-                    MAX_IMAGE_SIZE,
+                    MAX_IMAGE_UPLOAD_BYTES,
             );
 
 
@@ -502,7 +499,7 @@ export function HeroAdminView() {
             tooLarge
         ) {
             setError(
-                `La fotografía «${tooLarge.name}» supera los 15 MB.`,
+                `La fotografía «${tooLarge.name}» supera los 30 MB.`,
             );
 
             return;
@@ -1529,7 +1526,7 @@ export function HeroAdminView() {
 
                                     <span>
                                         JPG, PNG, WEBP o AVIF.
-                                        Máximo 15 MB por imagen.
+                                        Máximo 30 MB por imagen.
                                     </span>
                                 </span>
 
