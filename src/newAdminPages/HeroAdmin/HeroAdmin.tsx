@@ -1,3 +1,5 @@
+import {backendOrigin as BACKEND_URL} from "../../services/config";
+import {apiResponse} from "../../services/api";
 import {
     ArrowLeft,
     CircleAlert,
@@ -40,12 +42,9 @@ interface HeroPhoto {
     updatedAt: string;
 }
 
-const BACKEND_URL = (
-    import.meta.env.VITE_API_URL ??
-    "http://localhost:3018"
-).replace(/\/+$/, "");
 
-const API_URL = `${BACKEND_URL}/api`;
+
+
 
 const ALLOWED_IMAGE_TYPES = [
     "image/jpeg",
@@ -162,8 +161,7 @@ export function HeroAdminView() {
             setLoading(true);
             setError(null);
 
-            const response = await fetch(
-                `${API_URL}/hero-photos`,
+            const response = await apiResponse(`/hero-photos`,
                 {
                     credentials: "include",
                 }
@@ -233,8 +231,7 @@ export function HeroAdminView() {
 
                 formData.append("enabled", "true");
 
-                const response = await fetch(
-                    `${API_URL}/hero-photos`,
+                const response = await apiResponse(`/hero-photos`,
                     {
                         method: "POST",
                         credentials: "include",
@@ -387,8 +384,7 @@ export function HeroAdminView() {
             setSavingOrder(true);
             setError(null);
 
-            const response = await fetch(
-                `${API_URL}/hero-photos/reorder`,
+            const response = await apiResponse(`/hero-photos/reorder`,
                 {
                     method: "PATCH",
                     credentials: "include",
@@ -431,8 +427,7 @@ export function HeroAdminView() {
         try {
             setError(null);
 
-            const response = await fetch(
-                `${API_URL}/hero-photos/${photo.id}`,
+            const response = await apiResponse(`/hero-photos/${photo.id}`,
                 {
                     method: "PATCH",
                     credentials: "include",
@@ -491,8 +486,7 @@ export function HeroAdminView() {
             setDeleting(true);
             setDeleteError(null);
 
-            const response = await fetch(
-                `${API_URL}/hero-photos/${photoToDelete.id}`,
+            const response = await apiResponse(`/hero-photos/${photoToDelete.id}`,
                 {
                     method: "DELETE",
                     credentials: "include",

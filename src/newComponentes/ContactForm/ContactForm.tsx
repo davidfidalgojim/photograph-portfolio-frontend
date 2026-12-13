@@ -79,6 +79,10 @@ function validateContactForm(
             "El mensaje debe tener al menos 10 caracteres.";
     }
 
+    if (values.name.trim() && (values.name.trim().length<2 || values.name.trim().length>100)) errors.name="Introduce entre 2 y 100 caracteres.";
+    if (values.email.trim().length>254) errors.email="Introduce un correo de hasta 254 caracteres.";
+    if (showSubject && (values.subject.trim().length<3 || values.subject.trim().length>150)) errors.subject="Introduce entre 3 y 150 caracteres.";
+    if (values.message.trim().length>5000) errors.message="El mensaje admite hasta 5000 caracteres.";
     return errors;
 }
 

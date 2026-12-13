@@ -1,3 +1,4 @@
+import {backendOrigin as BACKEND_URL} from "../services/config";
 export interface HeroPhoto {
     id: string;
     imageUrl: string;
@@ -8,10 +9,7 @@ export interface HeroPhoto {
     updatedAt: string;
 }
 
-const BACKEND_URL = (
-    import.meta.env.VITE_API_URL ??
-    "http://localhost:3018"
-).replace(/\/+$/, "");
+
 
 const API_URL = `${BACKEND_URL}/api`;
 
@@ -35,7 +33,7 @@ export async function getHeroPhotos(
     signal?: AbortSignal
 ): Promise<HeroPhoto[]> {
     const response = await fetch(
-        `${API_URL}/hero-photos`,
+        `${API_URL}/hero-photos/public`,
         {
             method: "GET",
             credentials: "include",

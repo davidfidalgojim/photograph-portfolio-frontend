@@ -13,6 +13,7 @@ export type { IEventImage } from "./IEventImage.interfaces.ts";
  */
 
 export interface ICloudinaryUploadSignature {
+    local?:boolean;
     cloudName: string;
 
     apiKey: string;
@@ -749,10 +750,10 @@ export async function compressImageBeforeUpload(
  */
 
 export function getEventImagesRequest(
-    eventId: number | string,
+    eventId: number | string, admin=false,
 ): Promise<IEventImage[]> {
     return apiFetch<IEventImage[]>(
-        `/events/${eventId}/images`,
+        `/events/${eventId}/images${admin ? "/admin" : ""}`,
     );
 }
 
@@ -918,6 +919,11 @@ export async function uploadEventImageRequest(
         compressedFile.name,
     );
 
+
+    if (signature.local) {
+        const uploaded=await apiFetch<ICloudinaryUploadResponse>(`/uploads/events/${eventId}`,{method:"POST",body:formData});
+        return saveEventImageRequest(eventId,uploaded);
+    }
 
     formData.append(
         "api_key",

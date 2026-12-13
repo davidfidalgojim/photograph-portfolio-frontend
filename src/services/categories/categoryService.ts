@@ -1,4 +1,5 @@
 
+export type {ICategory as Category} from "./ICategory.interfaces";
 import { apiFetch } from "../api.ts";
 
 import type {
@@ -140,6 +141,11 @@ export async function uploadCategoryCoverRequest(
     const formData = new FormData();
 
     formData.append("file", file);
+
+    if (signature.local) {
+        const uploaded=await apiFetch<ICategoryCoverUploadResponse>(`/uploads/categories/${categoryId}`,{method:"POST",body:formData});
+        return updateCategoryCoverRequest(categoryId,{publicId:uploaded.public_id});
+    }
 
     formData.append(
         "api_key",

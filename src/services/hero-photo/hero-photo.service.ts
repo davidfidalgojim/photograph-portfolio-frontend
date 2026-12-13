@@ -1,15 +1,10 @@
+import {backendOrigin as BACKEND_URL} from "../config";
 import type {
     IHeroPhoto,
 } from "./IHeroPhoto.interfaces.ts";
 
 
-const BACKEND_URL = (
-    import.meta.env.VITE_API_URL ??
-    "http://localhost:3018"
-).replace(
-    /\/$/,
-    "",
-);
+
 
 
 const API_URL =

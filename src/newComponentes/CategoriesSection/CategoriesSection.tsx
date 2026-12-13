@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { FiArrowRight } from "react-icons/fi";
 import "./CategoriesSection.scss";
 
@@ -16,7 +17,7 @@ interface CategoriesSectionProps {
 
 export default function CategoriesSection({
                                               title = "CATEGORÍAS",
-                                              viewAllHref = "/categorias",
+                                              viewAllHref,
                                               categories,
                                           }: CategoriesSectionProps) {
     if (!categories.length) {
@@ -24,27 +25,27 @@ export default function CategoriesSection({
     }
 
     return (
-        <section className="categories-section" aria-labelledby="categories-title">
+        <section id="categorias" className="categories-section" aria-labelledby="categories-title">
             <div className="categories-section__container">
                 <div className="categories-section__header">
                     <h2 id="categories-title" className="categories-section__title">
                         {title}
                     </h2>
 
-                    <a
+                    {viewAllHref && <a
                         href={viewAllHref}
                         className="categories-section__view-all"
                     >
                         <span>Ver todas</span>
                         <FiArrowRight aria-hidden="true" />
-                    </a>
+                    </a>}
                 </div>
 
                 <div className="categories-section__grid">
                     {categories.map((category) => (
-                        <a
+                        <Link
                             key={category.id}
-                            href={category.href}
+                            to={category.href}
                             className="category-card"
                             aria-label={`Ir a la categoría ${category.name}`}
                         >
@@ -68,7 +69,7 @@ export default function CategoriesSection({
                   <FiArrowRight aria-hidden="true" />
                 </span>
                             </div>
-                        </a>
+                        </Link>
                     ))}
                 </div>
             </div>

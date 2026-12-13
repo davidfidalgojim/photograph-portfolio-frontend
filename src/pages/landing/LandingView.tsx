@@ -1,3 +1,4 @@
+import {backendOrigin as BACKEND_URL} from "../../services/config";
 import {
     ArrowRight,
     ChevronLeft,
@@ -99,13 +100,7 @@ interface SelectedWorkEvent {
 }
 
 
-const BACKEND_URL = (
-    import.meta.env.VITE_API_URL ??
-    "http://localhost:3018"
-).replace(
-    /\/$/,
-    "",
-);
+
 
 
 const API_URL =

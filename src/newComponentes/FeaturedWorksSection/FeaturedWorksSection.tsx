@@ -1,3 +1,5 @@
+import {useId,type ReactNode} from "react";
+import ReportLink from "../../newComponents/ReportLink";
 import { FiArrowRight } from "react-icons/fi";
 import "./FeaturedWorksSection.scss";
 
@@ -21,6 +23,7 @@ interface FeaturedWorksSectionProps {
     title?: string;
     viewAllHref?: string;
     items: FeaturedWorkItem[];
+    renderSlot?: (slot: FeaturedWorkSlot, className: string, item?: FeaturedWorkItem) => ReactNode;
 }
 
 function FeaturedWorkCard({
@@ -37,8 +40,8 @@ function FeaturedWorkCard({
     }
 
     return (
-        <a
-            href={item.href}
+        <ReportLink reportId={item.id}
+            to={item.href}
             className={`featuredWorks__card ${className ?? ""}`}
             aria-label={`Ir al trabajo destacado ${item.title}`}
         >
@@ -55,84 +58,63 @@ function FeaturedWorkCard({
             <div className="featuredWorks__content">
                 <span className="featuredWorks__cardTitle">{item.title}</span>
             </div>
-        </a>
+        </ReportLink>
     );
 }
 
 export default function FeaturedWorksSection({
                                                  title = "TRABAJOS DESTACADOS",
-                                                 viewAllHref = "/reportajes",
+                                                 viewAllHref,
                                                  items,
+                                                 renderSlot,
                                              }: FeaturedWorksSectionProps) {
-    const main = items.find((item) => item.slot === "main");
-    const middleTop = items.find((item) => item.slot === "middleTop");
-    const middleBottomLeft = items.find(
-        (item) => item.slot === "middleBottomLeft"
-    );
-    const middleBottomRight = items.find(
-        (item) => item.slot === "middleBottomRight"
-    );
-    const rightTop = items.find((item) => item.slot === "rightTop");
-    const rightBottom = items.find((item) => item.slot === "rightBottom");
+    const titleId = useId();
+    function card(slot: FeaturedWorkSlot, size: string) {
+        const item = items.find(work => work.slot === slot);
+        const className = "featuredWorks__card--" + size;
+        return renderSlot ? renderSlot(slot, className, item) : <FeaturedWorkCard item={item} className={className}/>;
+    }
 
     return (
         <section
             className="featuredWorks"
-            aria-labelledby="featured-works-title"
+            aria-labelledby={titleId}
         >
             <div className="featuredWorks__container">
                 <div className="featuredWorks__header">
                     <h2
-                        id="featured-works-title"
+                        id={titleId}
                         className="featuredWorks__title"
                     >
                         {title}
                     </h2>
 
-                    <a
+                    {viewAllHref && <a
                         href={viewAllHref}
                         className="featuredWorks__viewAll"
                     >
                         <span>Ver todos</span>
                         <FiArrowRight aria-hidden="true" />
-                    </a>
+                    </a>}
                 </div>
 
                 <div className="featuredWorks__layout">
-                    <FeaturedWorkCard
-                        item={main}
-                        className="featuredWorks__card--main"
-                    />
+                    {card("main", "main")}
 
                     <div className="featuredWorks__middle">
-                        <FeaturedWorkCard
-                            item={middleTop}
-                            className="featuredWorks__card--medium"
-                        />
+                        {card("middleTop", "medium")}
 
                         <div className="featuredWorks__middleBottom">
-                            <FeaturedWorkCard
-                                item={middleBottomLeft}
-                                className="featuredWorks__card--small"
-                            />
+                            {card("middleBottomLeft", "small")}
 
-                            <FeaturedWorkCard
-                                item={middleBottomRight}
-                                className="featuredWorks__card--small"
-                            />
+                            {card("middleBottomRight", "small")}
                         </div>
                     </div>
 
                     <div className="featuredWorks__right">
-                        <FeaturedWorkCard
-                            item={rightTop}
-                            className="featuredWorks__card--medium"
-                        />
+                        {card("rightTop", "medium")}
 
-                        <FeaturedWorkCard
-                            item={rightBottom}
-                            className="featuredWorks__card--medium"
-                        />
+                        {card("rightBottom", "medium")}
                     </div>
                 </div>
             </div>

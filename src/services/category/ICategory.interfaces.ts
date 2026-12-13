@@ -5,5 +5,5 @@ export interface ICategory {
 
     name_eng: string;
 
-    lucide_icon: string;
+    lucide_icon?: string | null;
 }

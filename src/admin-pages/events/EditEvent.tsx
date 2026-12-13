@@ -1,3 +1,4 @@
+import type {ICreateEventRequest} from "../../services/events/IEvent.interfaces";
 import {
     CircleAlert,
     LoaderCircle,
@@ -19,7 +20,6 @@ import {
 
 import {
     EventForm,
-    type EventFormValues,
 } from "./form/event-form.tsx";
 
 import {
@@ -110,7 +110,7 @@ export function EditEvent() {
         reloadEvent,
     } =
         useEventById(
-            id,
+            id, true,
         );
 
 
@@ -130,7 +130,7 @@ export function EditEvent() {
             imagesError,
     } =
         useEventImages(
-            id,
+            id,true,
         );
 
 
@@ -209,7 +209,7 @@ export function EditEvent() {
 
     const handleSubmit = async (
         values:
-        EventFormValues,
+        ICreateEventRequest,
 
         newImages:
         File[],
@@ -542,6 +542,7 @@ export function EditEvent() {
 
                         is_selected:
                         event.is_selected,
+                        introduction: event.introduction ?? "",
 
                         /*
                          * AQUÍ recuperamos las

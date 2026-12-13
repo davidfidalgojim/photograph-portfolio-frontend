@@ -59,37 +59,13 @@ export function EditCategory() {
     const loadCategory = useCallback(async (
         signal?: AbortSignal
     ) => {
-        if (!Number.isInteger(categoryId) || categoryId <= 0) {
-            setError("El identificador de categoría no es válido.");
-            setLoading(false);
-            return;
-        }
-
-        setLoading(true);
-        setError(null);
-
-        try {
-            const data = await getCategoryById(
-                categoryId,
-                signal
-            );
-
-            if (!signal?.aborted) {
-                setCategory(data);
-            }
-        } catch (err) {
-            if (signal?.aborted) return;
-
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "No se ha podido cargar la categoría."
-            );
-        } finally {
-            if (!signal?.aborted) {
-                setLoading(false);
-            }
-        }
+        return getCategoryById(categoryId, signal).then(data => {
+            if (!signal?.aborted) setCategory(data);
+        }).catch((err:unknown) => {
+            if (!signal?.aborted) setError(err instanceof Error ? err.message : "No se pudieron cargar las categorías.");
+        }).finally(() => {
+            if (!signal?.aborted) setLoading(false);
+        });
     }, [categoryId]);
 
     useEffect(() => {
@@ -179,8 +155,7 @@ export function EditCategory() {
                             <AdminButton
                                 variant="secondary"
                                 icon={RefreshCcw}
-                                onClick={() =>
-                                    void loadCategory()
+                                onClick={() => {setLoading(true);setError(null);void loadCategory();}
                                 }
                             >
                                 Reintentar

@@ -28,10 +28,10 @@ export function getEventsByMonthRequest(
 
 
 export function getEventByIdRequest(
-    id: number | string,
+    id: number | string, admin = false,
 ) {
     return apiFetch<IEvent>(
-        `/events/${id}`,
+        admin ? `/events/admin/${id}` : `/events/${id}`,
     );
 }
 

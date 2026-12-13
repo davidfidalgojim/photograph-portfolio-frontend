@@ -221,3 +221,16 @@ src/hooks/
 # 👨‍💻 Autores
 
 Proyecto desarrollado para **PIE Challenger** con ❤️ del equipo **Challenger**
+## Portada y collage
+
+La portada usa el carrusel de la API. Si el carrusel está vacío, muestra la fotografía real incluida en public/portada-camiones.png. Desde Administración → Collage de trabajos destacados puedes asignar un reportaje publicado con portada a cada una de las seis posiciones. Una posición vacía se conserva al guardar. Las tarjetas de categoría abren el archivo de reportajes con el filtro aplicado. Los cuatro últimos reportajes con portada se ordenan por fecha del evento.
+
+Para arrancar Vite en local, ejecuta npm.cmd run dev -- --host localhost --port 5173. Usa VITE_API_URL=http://localhost:3002 en .env.development.local si necesitas sustituir la configuración de desarrollo.
+
+## Staff y cuadrícula de reportajes
+
+En Administración → Presentación y SEO, configura el número total de últimos reportajes y las columnas de escritorio. Los valores iniciales son cinco y cinco. El formulario también permite editar el texto de portada y contacto, la presentación y los metadatos. Desde Administración se gestionan las imágenes del carrusel, las categorías y portadas, la publicación de reportajes, los seis huecos del collage y las redes y datos de contacto.
+
+### Selección de reportajes de la landing
+
+Abre Administración → Reportajes de la landing. El modo automático ordena por fecha. El modo manual permite elegir qué reportajes publicados con portada entran en la sección. En ambos puedes fijar reportajes y subirlos o bajarlos en la lista de fijados. La vista previa se actualiza al editar y respeta el límite y las columnas de Presentación y SEO. Guarda la selección cuando esté lista o descarta el borrador para recuperar los últimos cambios guardados.

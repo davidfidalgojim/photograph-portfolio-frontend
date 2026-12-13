@@ -1,6 +1,7 @@
 
 export interface ICategory {
     id: number;
+    display_order: number;
     name_esp: string;
     name_eng: string;
     isOnLanding: boolean;
@@ -21,6 +22,7 @@ export interface IUpdateCategoryRequest {
 }
 
 export interface ICategoryUploadSignature {
+    local?:boolean;
     cloudName: string;
     apiKey: string;
     timestamp: number;

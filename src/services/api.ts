@@ -1,4 +1,5 @@
-const API_URL = import.meta.env.VITE_API_URL;
+import {apiBase} from "./config";
+
 
 const ACCESS_TOKEN_KEY = "accessToken";
 const REFRESH_TOKEN_KEY = "refreshToken";
@@ -71,7 +72,7 @@ export function getStoredUser<T>() {
 }
 
 function getApiUrl(endpoint: string) {
-    return `${API_URL}/api${endpoint}`;
+    return `${apiBase}${endpoint}`;
 }
 
 function getErrorCode(error: unknown) {
@@ -146,6 +147,7 @@ async function refreshAccessToken() {
 
     const data = await response.json();
 
+    if (getRefreshToken() !== refreshToken) throw new Error("SESSION_CHANGED");
     const storage = localStorage.getItem(REFRESH_TOKEN_KEY)
         ? localStorage
         : sessionStorage;
@@ -159,10 +161,12 @@ async function refreshAccessToken() {
     return data.accessToken as string;
 }
 
-export async function apiFetch<T>(
+let pendingRefresh: Promise<string> | undefined;
+
+export async function apiResponse(
     endpoint: string,
     options: RequestInit = {}
-): Promise<T> {
+): Promise<Response> {
     const accessToken = getAccessToken();
 
     const headers = new Headers(options.headers);
@@ -187,8 +191,10 @@ export async function apiFetch<T>(
     });
 
     if (response.status === 401 && !isAuthEndpoint) {
+        const sessionToken = getRefreshToken();
         try {
-            const newAccessToken = await refreshAccessToken();
+            pendingRefresh ??= refreshAccessToken().finally(() => {pendingRefresh = undefined;});
+            const newAccessToken = await pendingRefresh;
 
             headers.set("Authorization", `Bearer ${newAccessToken}`);
 
@@ -197,11 +203,18 @@ export async function apiFetch<T>(
                 headers,
             });
         } catch {
+            if(getRefreshToken() !== sessionToken) throw new Error("SESSION_CHANGED");
             clearAuthData();
+            window.dispatchEvent(new Event("auth-expired"));
             throw new Error("NO_VALID_REFRESH_TOKEN");
         }
     }
 
+    return response;
+}
+
+export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+    const response = await apiResponse(endpoint, options);
     const text = await response.text();
 
     if (!response.ok) {

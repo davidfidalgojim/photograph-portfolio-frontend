@@ -24,6 +24,7 @@ export function logoutRequest() {
 
     return apiFetch<{ message: string }>("/auth/logout", {
         method: "POST",
+        keepalive:true,
         body: JSON.stringify({ refreshToken }),
     });
 }

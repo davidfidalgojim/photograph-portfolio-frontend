@@ -28,6 +28,11 @@ export interface IEvent {
     updated_at: string;
 
     is_selected: boolean;
+    is_published: boolean;
+    featured_order: number;
+    published_at: string | null;
+    slug: string | null;
+    introduction: string | null;
 
     front_page:
         IEventImage |
@@ -62,7 +67,12 @@ export interface ICreateEventRequest {
 
     location: string;
 
+    introduction?: string;
+    slug?: string | null;
+    published_at?: string;
+    featured_order?: number;
     is_selected?: boolean;
+    is_published?: boolean;
 
     category_ids?: number[];
 
@@ -81,7 +91,12 @@ export interface IUpdateEventRequest {
 
     location?: string;
 
+    introduction?: string;
+    slug?: string | null;
+    published_at?: string;
+    featured_order?: number;
     is_selected?: boolean;
+    is_published?: boolean;
 
     category_ids?: number[];
 

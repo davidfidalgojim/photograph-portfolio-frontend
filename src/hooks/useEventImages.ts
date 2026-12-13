@@ -17,7 +17,7 @@ interface EventImagesState {
 
 
 export function useEventImages(
-    eventId: number | string | undefined,
+    eventId: number | string | undefined, admin=false,
 ) {
     const validEventId =
         eventId !== undefined &&
@@ -56,7 +56,7 @@ export function useEventImages(
 
 
         getEventImagesRequest(
-            eventId,
+            eventId, admin,
         )
             .then(
                 (
@@ -104,7 +104,7 @@ export function useEventImages(
     }, [
         eventId,
         requestKey,
-        validEventId,
+        validEventId, admin,
     ]);
 
 

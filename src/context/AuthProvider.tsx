@@ -30,6 +30,11 @@ export function AuthProvider({
         getStoredUser<IUser>()
     );
 
+    React.useEffect(() => {
+        const expired = () => setUser(null);
+        window.addEventListener("auth-expired", expired);
+        return () => window.removeEventListener("auth-expired", expired);
+    }, []);
     const [loading] = useState(false);
 
     const updateAuthUser = (updatedUser: IUser) => {
@@ -60,13 +65,10 @@ export function AuthProvider({
     };
 
     const logout = async () => {
-        try {
-            await logoutRequest();
-        } finally {
-            clearAuthData();
-
-            setUser(null);
-        }
+        const revoke=logoutRequest();
+        clearAuthData();
+        setUser(null);
+        await revoke;
     };
 
     const hasRole = (role: string) =>

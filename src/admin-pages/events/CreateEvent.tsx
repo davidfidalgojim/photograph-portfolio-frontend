@@ -1,3 +1,4 @@
+import type {ICreateEventRequest} from "../../services/events/IEvent.interfaces";
 import {
     CalendarPlus,
 } from "lucide-react";
@@ -12,7 +13,6 @@ import {
 
 import {
     EventForm,
-    type EventFormValues,
 } from "./form/event-form.tsx";
 
 import {
@@ -119,7 +119,7 @@ export function CreateEvent() {
 
     const handleSubmit = async (
         values:
-        EventFormValues,
+        ICreateEventRequest,
 
         images:
         File[],

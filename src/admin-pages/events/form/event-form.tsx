@@ -1,3 +1,5 @@
+import type {ICreateEventRequest} from "../../../services/events/IEvent.interfaces";
+import StaffPicker from "../../../newComponents/StaffPicker";
 import {
     ArrowLeft,
     Bike,
@@ -6,7 +8,6 @@ import {
     Camera,
     Car,
     Check,
-    ChevronDown,
     CheckCircle2,
     CircleAlert,
     Flag,
@@ -56,6 +57,7 @@ export interface EventFormValues {
 
     title_eng: string;
 
+    introduction: string;
     description_esp: string;
 
     description_eng: string;
@@ -115,10 +117,10 @@ const CATEGORY_ICONS:
 
 
 function getCategoryIcon(
-    iconName: string,
+    iconName?: string | null,
 ): LucideIcon {
     const normalized =
-        iconName
+        (iconName ?? "")
             .trim()
             .replace(
                 /[\s_-]/g,
@@ -246,7 +248,7 @@ interface EventFormProps {
 
     onSubmit: (
         values:
-        EventFormValues,
+        ICreateEventRequest,
 
         images:
         File[],
@@ -274,6 +276,7 @@ interface EventFormErrors {
 
     title_eng?:
         string;
+
 
     description_esp?:
         string;
@@ -315,6 +318,7 @@ const EMPTY_VALUES:
     location:
         "",
 
+    introduction: "",
     is_selected:
         true,
 
@@ -1190,7 +1194,7 @@ export function EventForm({
 
                 is_selected:
                 values.is_selected,
-
+                introduction: values.introduction.trim(),
                 /*
                  * ESTO es lo que acabará
                  * llegando al backend.
@@ -1379,6 +1383,14 @@ export function EventForm({
 
                     </div>
 
+
+                    <div className="eventForm__textareaField">
+                        <label htmlFor="event-introduction">Descripción corta en español</label>
+                        <textarea id="event-introduction" name="introduction" rows={3} maxLength={2400}
+                            value={values.introduction} onChange={event => handleChange("introduction", event.target.value)}
+                            aria-describedby="event-introduction-help"/>
+                        <small id="event-introduction-help">Se usa en Últimos reportajes y al inicio del reportaje.</small>
+                    </div>
 
                     <div className="eventForm__twoColumns">
 
@@ -1880,78 +1892,11 @@ export function EventForm({
 
                                     <div className="eventForm__equipmentSelectWrap">
 
-                                        <select
-                                            id="event_equipment"
-                                            name="event_equipment"
-                                            value=""
-                                            disabled={
-                                                loading ||
-                                                values.equipment_ids.length ===
-                                                equipment.length
-                                            }
-                                            onChange={(event) => {
-                                                const equipmentId =
-                                                    Number(
-                                                        event.target.value,
-                                                    );
-
-                                                addEquipment(
-                                                    equipmentId,
-                                                );
-                                            }}
-                                        >
-
-                                            <option
-                                                value=""
-                                                disabled
-                                            >
-                                                {values.equipment_ids.length ===
-                                                equipment.length
-                                                    ? "Todo el equipamiento está seleccionado"
-                                                    : "Selecciona un equipamiento"}
-                                            </option>
-
-
-                                            {equipment.map(
-                                                (
-                                                    item,
-                                                ) => {
-                                                    const selected =
-                                                        values.equipment_ids.includes(
-                                                            item.id,
-                                                        );
-
-
-                                                    return (
-                                                        <option
-                                                            key={
-                                                                item.id
-                                                            }
-                                                            value={
-                                                                item.id
-                                                            }
-                                                            disabled={
-                                                                selected
-                                                            }
-                                                        >
-                                                            {getEquipmentDisplayName(
-                                                                item,
-                                                            )}
-                                                            {selected
-                                                                ? " — seleccionado"
-                                                                : ""}
-                                                        </option>
-                                                    );
-                                                },
-                                            )}
-
-                                        </select>
-
-
-                                        <ChevronDown
-                                            size={18}
-                                            className="eventForm__equipmentSelectIcon"
-                                            aria-hidden="true"
+                                        <StaffPicker id="event_equipment" label="Añadir equipamiento" value=""
+                                            disabled={loading || values.equipment_ids.length === equipment.length}
+                                            placeholder={values.equipment_ids.length === equipment.length ? "Todo el equipamiento está seleccionado" : "Selecciona un equipamiento"}
+                                            options={equipment.filter(item=>!values.equipment_ids.includes(item.id)).map(item=>({value:String(item.id),label:getEquipmentDisplayName(item)}))}
+                                            onChange={value=>addEquipment(Number(value))}
                                         />
 
                                     </div>

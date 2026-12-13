@@ -23,7 +23,7 @@ interface EventRequestState {
 
 
 export function useEventById(
-    id: number | string | undefined,
+    id: number | string | undefined, admin = false,
 ) {
     const [
         reloadVersion,
@@ -65,7 +65,7 @@ export function useEventById(
         let cancelled = false;
 
 
-        getEventByIdRequest(id)
+        getEventByIdRequest(id, admin)
             .then((data) => {
                 if (cancelled) {
                     return;
@@ -96,7 +96,7 @@ export function useEventById(
     }, [
         id,
         validId,
-        requestKey,
+        requestKey, admin,
     ]);
 
 

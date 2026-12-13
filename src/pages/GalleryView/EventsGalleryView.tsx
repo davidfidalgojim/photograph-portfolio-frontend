@@ -490,7 +490,7 @@ export function EventsGalleryView() {
                                         ) => {
                                             const CategoryIcon =
                                                 getCategoryIcon(
-                                                    category.lucide_icon,
+                                                    category.lucide_icon ?? 'tag',
                                                 );
 
 

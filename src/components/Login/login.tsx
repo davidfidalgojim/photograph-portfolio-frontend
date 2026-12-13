@@ -6,6 +6,7 @@ import {
 } from "react";
 
 import {
+    Link,
     useLocation,
     useNavigate,
 } from "react-router-dom";
@@ -466,6 +467,7 @@ export function Login({
                             )}
                         </button>
                     </form>
+                    <Link to="/forgot-password">Recuperar acceso</Link>
                 </Card>
 
                 <p className="admin-login__legal">

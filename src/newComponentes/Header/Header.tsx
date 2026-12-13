@@ -1,3 +1,4 @@
+import type {EditorialSettings} from "../../newServices/settings";
 
 import {
     useCallback,
@@ -7,7 +8,6 @@ import {
 } from "react";
 
 import type {
-    FormEvent,
     TouchEvent,
 } from "react";
 
@@ -22,7 +22,6 @@ import {
     FiArrowLeft,
     FiArrowRight,
     FiMenu,
-    FiSearch,
     FiX,
 } from "react-icons/fi";
 import "./Header.scss";
@@ -36,6 +35,7 @@ export interface HeaderSocials {
 }
 
 interface HeaderProps {
+    editorial?:EditorialSettings;
     socials?: HeaderSocials;
     activeHref?: string;
     autoPlay?: boolean;
@@ -43,11 +43,11 @@ interface HeaderProps {
 }
 
 const navigation = [
-    { label: "Inicio", href: "/#inicio" },
-    { label: "Portfolio", href: "/#categorias" },
-    { label: "Reportajes", href: "/#reportajes" },
-    { label: "Sobre mí", href: "/#sobre-mi" },
-    { label: "Contacto", href: "/#contacto" },
+    { label: "Inicio", href: "#inicio" },
+    { label: "Categorías", href: "#categorias" },
+    { label: "Reportajes", href: "#reportajes" },
+    { label: "Sobre mí", href: "#sobre-mi" },
+    { label: "Contacto", href: "#contacto" },
 ];
 
 const defaultSocials: HeaderSocials = {
@@ -61,29 +61,29 @@ const heroContent = {
     description:
         "Deportes, motor, conciertos, personas y todo lo que ocurre en medio. Momentos que duran segundos para convertirse en imágenes que permanecen.",
     primaryButton: {
-        label: "Ver portfolio",
-        href: "/portfolio",
+        label: "Ver categorías",
+        href: "#categorias",
     },
     secondaryButton: {
         label: "Últimos reportajes",
-        href: "/reportajes",
+        href: "#reportajes",
     },
 };
 
 export default function Header({
                                    socials = defaultSocials,
-                                   activeHref = "/",
+                                   activeHref = "#inicio",
                                    autoPlay = true,
                                    autoPlayInterval = 7000,
+                               editorial,
                                }: HeaderProps) {
     const [photos, setPhotos] = useState<HeroPhoto[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    const [attempt,setAttempt] = useState(0);
     const [activeIndex, setActiveIndex] = useState(0);
     const [menuOpen, setMenuOpen] = useState(false);
-    const [searchOpen, setSearchOpen] = useState(false);
-    const [searchValue, setSearchValue] = useState("");
     const [isPaused, setIsPaused] = useState(false);
 
     const touchStartX = useRef<number | null>(null);
@@ -98,29 +98,13 @@ export default function Header({
 
     const loadPhotos = useCallback(
         async (signal: AbortSignal) => {
-            try {
-                setLoading(true);
-                setError(null);
-
-                const data = await getHeroPhotos(signal);
-
-                if (signal.aborted) return;
-
-                setPhotos(data);
-                setActiveIndex(0);
-            } catch (err) {
-                if (signal.aborted) return;
-
-                setError(
-                    err instanceof Error
-                        ? err.message
-                        : "No se pudieron cargar las fotografías."
-                );
-            } finally {
-                if (!signal.aborted) {
-                    setLoading(false);
-                }
-            }
+            return getHeroPhotos(signal).then(data => {
+                if (!signal.aborted) {setPhotos(data);setActiveIndex(0);setError(null);}
+            }).catch((err:unknown) => {
+                if (!signal.aborted) setError(err instanceof Error ? err.message : "No se pudieron cargar las fotografías.");
+            }).finally(() => {
+                if (!signal.aborted) setLoading(false);
+            });
         },
         []
     );
@@ -131,14 +115,13 @@ export default function Header({
         void loadPhotos(controller.signal);
 
         return () => controller.abort();
-    }, [loadPhotos]);
+    }, [loadPhotos,attempt]);
 
     useEffect(() => {
         if (
             !autoPlay ||
             isPaused ||
             menuOpen ||
-            searchOpen ||
             slideCount <= 1
         ) {
             return;
@@ -156,7 +139,6 @@ export default function Header({
         autoPlayInterval,
         isPaused,
         menuOpen,
-        searchOpen,
         slideCount,
     ]);
 
@@ -164,7 +146,6 @@ export default function Header({
         function handleKeyDown(event: KeyboardEvent) {
             if (event.key === "Escape") {
                 setMenuOpen(false);
-                setSearchOpen(false);
             }
         }
 
@@ -216,26 +197,6 @@ export default function Header({
 
     const toggleMenu = () => {
         setMenuOpen((previous) => !previous);
-        setSearchOpen(false);
-    };
-
-    const toggleSearch = () => {
-        setSearchOpen((previous) => !previous);
-        setMenuOpen(false);
-    };
-
-    const handleSearch = (
-        event: FormEvent<HTMLFormElement>
-    ) => {
-        event.preventDefault();
-
-        const query = searchValue.trim();
-
-        if (!query) return;
-
-        window.location.assign(
-            `/buscar?q=${encodeURIComponent(query)}`
-        );
     };
 
     const handleTouchStart = (
@@ -293,19 +254,18 @@ export default function Header({
     );
 
     return (
-        <header className="photo-header">
+        <header id="inicio" className="photo-header">
             <nav
-                className="photo-header__navbar"
+                className={`photo-header__navbar ${activeHref !== "#inicio" ? "photo-header__navbar--solid" : ""}`}
                 aria-label="Navegación principal"
             >
                 <div className="photo-header__nav-inner">
                     <a
-                        href="/"
+                        href="#inicio"
                         className="photo-header__logo"
                         aria-label="Javier Fidalgo Photography - Inicio"
                         onClick={() => {
                             closeMenu();
-                            setSearchOpen(false);
                         }}
                     >
             <span className="photo-header__logo-name">
@@ -340,7 +300,7 @@ export default function Header({
                                         }`}
                                         aria-current={
                                             activeHref === item.href
-                                                ? "page"
+                                                ? "location"
                                                 : undefined
                                         }
                                         onClick={closeMenu}
@@ -385,25 +345,6 @@ export default function Header({
                         </div>
 
                         <button
-                            type="button"
-                            className="photo-header__icon-button photo-header__search-toggle"
-                            onClick={toggleSearch}
-                            aria-label={
-                                searchOpen
-                                    ? "Cerrar buscador"
-                                    : "Abrir buscador"
-                            }
-                            aria-expanded={searchOpen}
-                            aria-controls="photo-header-search"
-                        >
-                            {searchOpen ? (
-                                <FiX />
-                            ) : (
-                                <FiSearch />
-                            )}
-                        </button>
-
-                        <button
                             ref={menuButtonRef}
                             type="button"
                             className={`photo-header__icon-button photo-header__menu-toggle ${
@@ -429,33 +370,6 @@ export default function Header({
                     </div>
                 </div>
 
-                {searchOpen && (
-                    <form
-                        id="photo-header-search"
-                        className="photo-header__search"
-                        onSubmit={handleSearch}
-                        role="search"
-                    >
-                        <input
-                            type="search"
-                            value={searchValue}
-                            onChange={(event) =>
-                                setSearchValue(event.target.value)
-                            }
-                            placeholder="Buscar reportajes..."
-                            aria-label="Buscar reportajes"
-                            autoFocus
-                            required
-                        />
-
-                        <button
-                            type="submit"
-                            aria-label="Realizar búsqueda"
-                        >
-                            <FiArrowRight />
-                        </button>
-                    </form>
-                )}
             </nav>
 
             <section
@@ -467,7 +381,7 @@ export default function Header({
                 onTouchEnd={handleTouchEnd}
             >
                 <div className="photo-header__slides">
-                    {photos.map((photo, index) => (
+                    {(photos.length ? photos : [{id:"portada-local",imageUrl:"/portada-camiones.png",alt:"Camiones de competición en circuito"}]).map((photo, index) => (
                         <div
                             key={photo.id}
                             className={`photo-header__slide ${
@@ -479,7 +393,7 @@ export default function Header({
                         >
                             <img
                                 src={photo.imageUrl}
-                                alt=""
+                                alt={photo.alt || ""}
                                 className="photo-header__image"
                                 loading={index === 0 ? "eager" : "lazy"}
                                 fetchPriority={
@@ -496,15 +410,15 @@ export default function Header({
                 <div className="photo-header__hero-inner">
                     <div className="photo-header__content">
             <span className="photo-header__eyebrow">
-              {heroContent.eyebrow}
+              {editorial?.heroEyebrow || heroContent.eyebrow}
             </span>
 
                         <h1 className="photo-header__title">
-                            {heroContent.title}
+                            {editorial?.heroTitle || heroContent.title}
                         </h1>
 
                         <p className="photo-header__description">
-                            {heroContent.description}
+                            {editorial?.heroDescription || heroContent.description}
                         </p>
 
                         <div className="photo-header__buttons">
@@ -532,20 +446,11 @@ export default function Header({
                                 className="photo-header__status"
                                 role="status"
                             >
-                No se pudieron cargar las fotografías.
+                No se pudieron cargar las fotografías. <button onClick={()=>{setLoading(true);setAttempt(i=>i+1);}}>Reintentar</button>
               </span>
                         )}
 
-                        {!loading &&
-                            !error &&
-                            slideCount === 0 && (
-                                <span
-                                    className="photo-header__status"
-                                    role="status"
-                                >
-                  Próximamente, nuevas fotografías.
-                </span>
-                            )}
+
                     </div>
                 </div>
 

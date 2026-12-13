@@ -94,20 +94,9 @@ export function CategoryForm({
 
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    useEffect(() => {
-        if (!coverFile) {
-            setPreviewUrl(null);
-            return;
-        }
-
-        const url = URL.createObjectURL(coverFile);
-
-        setPreviewUrl(url);
-
-        return () => {
-            URL.revokeObjectURL(url);
-        };
-    }, [coverFile]);
+    useEffect(() => () => {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+    }, [previewUrl]);
 
     const currentCover =
         previewUrl ?? category?.coverImageUrl ?? null;
@@ -158,6 +147,7 @@ export function CategoryForm({
             return;
         }
 
+        setPreviewUrl(URL.createObjectURL(file));
         setCoverFile(file);
 
         setErrors((current) => ({
@@ -203,6 +193,7 @@ export function CategoryForm({
     }
 
     function discardSelectedFile() {
+        setPreviewUrl(null);
         setCoverFile(null);
 
         setErrors((current) => ({

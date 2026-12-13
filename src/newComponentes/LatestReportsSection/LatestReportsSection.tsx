@@ -1,3 +1,6 @@
+import ReportLink from "../../newComponents/ReportLink";
+import {renderInlineMarkdown} from "../../newComponents/reportMarkdown";
+import type {CSSProperties} from "react";
 import { FiArrowRight } from "react-icons/fi";
 import "./LatestReportsSection.scss";
 
@@ -7,6 +10,7 @@ export interface LatestReportItem {
     imageUrl: string;
     href: string;
     date: string;
+    category?:string;
     excerpt: string;
 }
 
@@ -14,12 +18,14 @@ interface LatestReportsSectionProps {
     title?: string;
     viewAllHref?: string;
     items: LatestReportItem[];
+    columns?:number;
 }
 
 export default function LatestReportsSection({
                                                  title = "ÚLTIMOS REPORTAJES",
-                                                 viewAllHref = "/reportajes",
+                                                 viewAllHref,
                                                  items,
+                                                 columns=5,
                                              }: LatestReportsSectionProps) {
     if (!items.length) {
         return null;
@@ -39,23 +45,23 @@ export default function LatestReportsSection({
                         {title}
                     </h2>
 
-                    <a
+                    {viewAllHref && <a
                         href={viewAllHref}
                         className="latestReports__viewAll"
                     >
                         <span>Ver todos los reportajes</span>
                         <FiArrowRight aria-hidden="true" />
-                    </a>
+                    </a>}
                 </div>
 
-                <div className="latestReports__grid">
+                <div className="latestReports__grid" style={{"--report-columns":columns} as CSSProperties}>
                     {items.map((item) => (
                         <article
                             key={item.id}
                             className="latestReports__card"
                         >
-                            <a
-                                href={item.href}
+                            <ReportLink reportId={item.id}
+                                to={item.href}
                                 className="latestReports__imageLink"
                                 aria-label={`Ir al reportaje ${item.title}`}
                             >
@@ -69,31 +75,31 @@ export default function LatestReportsSection({
                                     />
 
                                     <span className="latestReports__date">
-                    {item.date}
+                    {item.date}{item.category && " · "+item.category}
                   </span>
 
                                     <div className="latestReports__imageOverlay" />
                                 </div>
-                            </a>
+                            </ReportLink>
 
                             <div className="latestReports__content">
                                 <h3 className="latestReports__cardTitle">
-                                    <a href={item.href}>
+                                    <ReportLink reportId={item.id} to={item.href}>
                                         {item.title}
-                                    </a>
+                                    </ReportLink>
                                 </h3>
 
                                 <p className="latestReports__excerpt">
-                                    {item.excerpt}
+                                    {renderInlineMarkdown(item.excerpt.replace(/\s*\r?\n\s*/g," "))}
                                 </p>
 
-                                <a
-                                    href={item.href}
+                                <ReportLink reportId={item.id}
+                                    to={item.href}
                                     className="latestReports__readMore"
                                 >
                                     <span>Leer reportaje</span>
                                     <FiArrowRight aria-hidden="true" />
-                                </a>
+                                </ReportLink>
                             </div>
                         </article>
                     ))}

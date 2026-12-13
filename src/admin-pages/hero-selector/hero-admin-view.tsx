@@ -1,3 +1,5 @@
+import {backendOrigin as BACKEND_URL} from "../../services/config";
+import {apiResponse} from "../../services/api";
 import {
     ArrowLeft,
     CircleAlert,
@@ -60,17 +62,10 @@ interface HeroPhoto {
  * VITE_API_URL=http://localhost:3018
  */
 
-const BACKEND_URL = (
-    import.meta.env.VITE_API_URL ??
-    "http://localhost:3018"
-).replace(
-    /\/$/,
-    "",
-);
 
 
-const API_URL =
-    `${BACKEND_URL}/api`;
+
+
 
 
 /*
@@ -405,8 +400,7 @@ export function HeroAdminView() {
 
 
             const response =
-                await fetch(
-                    `${API_URL}/hero-photos`,
+                await apiResponse(`/hero-photos`,
                     {
                         credentials:
                             "include",
@@ -564,8 +558,7 @@ export function HeroAdminView() {
 
 
                 const response =
-                    await fetch(
-                        `${API_URL}/hero-photos`,
+                    await apiResponse(`/hero-photos`,
                         {
                             method:
                                 "POST",
@@ -882,8 +875,7 @@ export function HeroAdminView() {
 
 
             const response =
-                await fetch(
-                    `${API_URL}/hero-photos/reorder`,
+                await apiResponse(`/hero-photos/reorder`,
                     {
                         method:
                             "PATCH",
@@ -974,8 +966,7 @@ export function HeroAdminView() {
 
 
             const response =
-                await fetch(
-                    `${API_URL}/hero-photos/${photo.id}`,
+                await apiResponse(`/hero-photos/${photo.id}`,
                     {
                         method:
                             "PATCH",
@@ -1100,8 +1091,7 @@ export function HeroAdminView() {
 
 
             const response =
-                await fetch(
-                    `${API_URL}/hero-photos/${photoToDelete.id}`,
+                await apiResponse(`/hero-photos/${photoToDelete.id}`,
                     {
                         method:
                             "DELETE",

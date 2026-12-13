@@ -53,28 +53,14 @@ export function CategoriesAdmin() {
     const loadCategories = useCallback(async (
         signal?: AbortSignal
     ) => {
-        setLoading(true);
-        setError(null);
 
-        try {
-            const data = await getCategories(signal);
-
-            if (!signal?.aborted) {
-                setCategories(data);
-            }
-        } catch (err) {
-            if (signal?.aborted) return;
-
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "No se pudieron cargar las categorías."
-            );
-        } finally {
-            if (!signal?.aborted) {
-                setLoading(false);
-            }
-        }
+        return getCategories(signal).then(data => {
+            if (!signal?.aborted) setCategories(data);
+        }).catch((err:unknown) => {
+            if (!signal?.aborted) setError(err instanceof Error ? err.message : "No se pudieron cargar las categorías.");
+        }).finally(() => {
+            if (!signal?.aborted) setLoading(false);
+        });
     }, []);
 
     useEffect(() => {
@@ -245,8 +231,7 @@ export function CategoriesAdmin() {
                                 variant="secondary"
                                 icon={RefreshCcw}
                                 loading={loading}
-                                onClick={() =>
-                                    void loadCategories()
+                                onClick={() => {setLoading(true);setError(null);void loadCategories();}
                                 }
                             >
                                 Actualizar
