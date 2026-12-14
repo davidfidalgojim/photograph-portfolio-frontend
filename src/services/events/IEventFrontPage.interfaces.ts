@@ -1,11 +1,11 @@
 export type EventFrontPageSelection =
     | {
-    type: "existing";
+          type: "existing";
 
-    imageId: number;
-}
+          imageId: number;
+      }
     | {
-    type: "new";
-    fileIndex: number;
-}
+          type: "new";
+          fileIndex: number;
+      }
     | null;

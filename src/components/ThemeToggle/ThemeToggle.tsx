@@ -1,8 +1,4 @@
-import {
-    useEffect,
-    useRef,
-    useState,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -30,22 +26,14 @@ function getInitialTheme(): ThemeMode {
     }
 
     try {
-        const savedTheme = window.localStorage.getItem(
-            THEME_STORAGE_KEY,
-        );
+        const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
 
         if (isThemeMode(savedTheme)) {
             return savedTheme;
         }
-    } catch {
-        // localStorage puede no estar disponible.
-    }
+    } catch {}
 
-    return window.matchMedia(
-        "(prefers-color-scheme: dark)",
-    ).matches
-        ? "dark"
-        : "light";
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 function applyTheme(theme: ThemeMode) {
@@ -53,43 +41,25 @@ function applyTheme(theme: ThemeMode) {
     document.documentElement.style.colorScheme = theme;
 }
 
-export function ThemeToggle({
-                                className = "",
-                            }: ThemeToggleProps) {
+export function ThemeToggle({ className = "" }: ThemeToggleProps) {
     const { t } = useTranslation();
     const navigate = useNavigate();
 
-    const [theme, setTheme] = useState<ThemeMode>(
-        getInitialTheme,
-    );
+    const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
 
-    /*
-     * Guardamos el timestamp de cada clic en el botón oscuro.
-     *
-     * useRef no provoca renders y mantiene el valor entre renders.
-     */
     const darkClicks = useRef<number[]>([]);
 
     useEffect(() => {
         applyTheme(theme);
 
         try {
-            window.localStorage.setItem(
-                THEME_STORAGE_KEY,
-                theme,
-            );
-        } catch {
-            // El tema sigue funcionando aunque no se pueda guardar.
-        }
+            window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+        } catch {}
     }, [theme]);
 
     const handleLightClick = () => {
         setTheme("light");
 
-        /*
-         * Si pulsa modo claro,
-         * rompemos la secuencia secreta.
-         */
         darkClicks.current = [];
     };
 
@@ -99,16 +69,12 @@ export function ThemeToggle({
         const now = Date.now();
 
         darkClicks.current = darkClicks.current.filter(
-            (timestamp) =>
-                now - timestamp <= EASTER_EGG_TIME,
+            (timestamp) => now - timestamp <= EASTER_EGG_TIME,
         );
 
         darkClicks.current.push(now);
 
-        if (
-            darkClicks.current.length >=
-            EASTER_EGG_CLICKS
-        ) {
+        if (darkClicks.current.length >= EASTER_EGG_CLICKS) {
             darkClicks.current = [];
 
             navigate("/login");
@@ -116,9 +82,7 @@ export function ThemeToggle({
     };
 
     return (
-        <div
-            className={`theme-toggle ${className}`.trim()}
-        >
+        <div className={`theme-toggle ${className}`.trim()}>
             <div
                 className="theme-toggle__options"
                 role="group"
@@ -126,17 +90,13 @@ export function ThemeToggle({
                     defaultValue: "Tema",
                 })}
             >
-                {/* ==============================
-                    Light mode
-                ============================== */}
+                {}
 
                 <button
                     type="button"
                     className={[
                         "theme-toggle__option",
-                        theme === "light"
-                            ? "theme-toggle__option--active"
-                            : "",
+                        theme === "light" ? "theme-toggle__option--active" : "",
                     ]
                         .filter(Boolean)
                         .join(" ")}
@@ -150,11 +110,7 @@ export function ThemeToggle({
                         strokeWidth="1.8"
                         aria-hidden="true"
                     >
-                        <circle
-                            cx="12"
-                            cy="12"
-                            r="4"
-                        />
+                        <circle cx="12" cy="12" r="4" />
 
                         <path d="M12 2v2" />
                         <path d="M12 20v2" />
@@ -173,17 +129,13 @@ export function ThemeToggle({
                     </span>
                 </button>
 
-                {/* ==============================
-                    Dark mode
-                ============================== */}
+                {}
 
                 <button
                     type="button"
                     className={[
                         "theme-toggle__option",
-                        theme === "dark"
-                            ? "theme-toggle__option--active"
-                            : "",
+                        theme === "dark" ? "theme-toggle__option--active" : "",
                     ]
                         .filter(Boolean)
                         .join(" ")}

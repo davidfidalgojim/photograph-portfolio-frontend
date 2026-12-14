@@ -1,8 +1,4 @@
-export type EquipmentType =
-    | "camera"
-    | "lens"
-    | "objective"
-    | (string & {});
+export type EquipmentType = "camera" | "lens" | "objective" | (string & {});
 
 export interface IEquipment {
     id: number;

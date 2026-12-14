@@ -2,21 +2,15 @@
     width: 100%;
     min-height: 100vh;
 
-    padding:
-            var(--space-12)
-            var(--section-padding-x);
+    padding: var(--space-12) var(--section-padding-x);
 
     display: flex;
     align-items: center;
     justify-content: center;
 
     background:
-            radial-gradient(
-                    circle at 50% 35%,
-                    var(--color-brand-soft),
-                    transparent 28rem
-            ),
-            var(--color-bg);
+        radial-gradient(circle at 50% 35%, var(--color-brand-soft), transparent 28rem),
+        var(--color-bg);
 
     color: var(--color-text);
 }
@@ -39,10 +33,6 @@
     flex-direction: column;
     align-items: center;
 }
-
-/* =========================
-   Header
-   ========================= */
 
 .adminHome__header {
     width: 100%;
@@ -71,18 +61,13 @@
 
     background: var(--color-brand-muted);
 
-    border: 1px solid
-    color-mix(
-            in srgb,
-            var(--color-brand) 24%,
-            var(--color-border)
-    );
+    border: 1px solid color-mix(in srgb, var(--color-brand) 24%, var(--color-border));
 
     border-radius: var(--radius-xl);
 
     box-shadow:
-            0 0 0 6px var(--color-brand-soft),
-            var(--shadow-sm);
+        0 0 0 6px var(--color-brand-soft),
+        var(--shadow-sm);
 }
 
 .adminHome__eyebrow {
@@ -103,11 +88,7 @@
     margin: 0;
 
     font-family: var(--font-family-base);
-    font-size: clamp(
-            var(--font-size-3xl),
-            4vw,
-            var(--font-size-4xl)
-    );
+    font-size: clamp(var(--font-size-3xl), 4vw, var(--font-size-4xl));
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-tight);
     letter-spacing: -0.035em;
@@ -120,10 +101,7 @@
 .adminHome__description {
     max-width: 34rem;
 
-    margin:
-            var(--space-3)
-            0
-            0;
+    margin: var(--space-3) 0 0;
 
     font-family: var(--font-family-base);
     font-size: var(--font-size-md);
@@ -133,18 +111,13 @@
     color: var(--color-text-muted);
 }
 
-/* =========================
-   Floating navigation
-   ========================= */
-
 .adminHome__navigation {
     width: 100%;
 
     padding: var(--space-3);
 
     display: grid;
-    grid-template-columns:
-        repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-3);
 
     background: var(--color-surface-glass);
@@ -153,29 +126,18 @@
     border-radius: var(--radius-2xl);
 
     box-shadow:
-            var(--shadow-lg),
-            0 0 50px
-            color-mix(
-                    in srgb,
-                    var(--color-brand-glow) 30%,
-                    transparent
-            );
+        var(--shadow-lg),
+        0 0 50px color-mix(in srgb, var(--color-brand-glow) 30%, transparent);
 
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
 }
 
-/* =========================
-   Navigation item
-   ========================= */
-
 .adminHome__navItem {
     min-width: 0;
     min-height: 126px;
 
-    padding:
-            var(--space-5)
-            var(--space-4);
+    padding: var(--space-5) var(--space-4);
 
     display: grid;
     grid-template-columns:
@@ -198,21 +160,17 @@
     overflow: hidden;
 
     transition:
-            transform var(--transition-base),
-            background-color var(--transition-base),
-            border-color var(--transition-base),
-            box-shadow var(--transition-base);
+        transform var(--transition-base),
+        background-color var(--transition-base),
+        border-color var(--transition-base),
+        box-shadow var(--transition-base);
 }
 
 .adminHome__navItem::before {
     content: "";
 
     position: absolute;
-    inset:
-            0
-            auto
-            0
-            0;
+    inset: 0 auto 0 0;
 
     width: 3px;
 
@@ -220,8 +178,7 @@
 
     opacity: 0;
 
-    transition:
-            opacity var(--transition-base);
+    transition: opacity var(--transition-base);
 }
 
 .adminHome__navItem:hover {
@@ -229,12 +186,7 @@
 
     background: var(--color-surface-hover);
 
-    border-color:
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 34%,
-                    var(--color-border)
-            );
+    border-color: color-mix(in srgb, var(--color-brand) 34%, var(--color-border));
 
     box-shadow: var(--shadow-md);
 }
@@ -248,10 +200,6 @@
 
     background: var(--color-surface-active);
 }
-
-/* =========================
-   Icon
-   ========================= */
 
 .adminHome__navIcon {
     width: 48px;
@@ -267,35 +215,20 @@
 
     background: var(--color-brand-muted);
 
-    border: 1px solid
-    color-mix(
-            in srgb,
-            var(--color-brand) 18%,
-            transparent
-    );
+    border: 1px solid color-mix(in srgb, var(--color-brand) 18%, transparent);
 
     border-radius: var(--radius-lg);
 
     transition:
-            transform var(--transition-base),
-            background-color var(--transition-base);
+        transform var(--transition-base),
+        background-color var(--transition-base);
 }
 
-.adminHome__navItem:hover
-.adminHome__navIcon {
+.adminHome__navItem:hover .adminHome__navIcon {
     transform: scale(1.05);
 
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-brand-muted) 84%,
-                    var(--color-brand) 16%
-            );
+    background: color-mix(in srgb, var(--color-brand-muted) 84%, var(--color-brand) 16%);
 }
-
-/* =========================
-   Text
-   ========================= */
 
 .adminHome__navContent {
     min-width: 0;
@@ -323,39 +256,26 @@
     color: var(--color-text-muted);
 }
 
-/* =========================
-   Arrow
-   ========================= */
-
 .adminHome__navArrow {
     flex: 0 0 auto;
 
     color: var(--color-text-subtle);
 
     transition:
-            color var(--transition-base),
-            transform var(--transition-base);
+        color var(--transition-base),
+        transform var(--transition-base);
 }
 
-.adminHome__navItem:hover
-.adminHome__navArrow {
+.adminHome__navItem:hover .adminHome__navArrow {
     color: var(--color-brand);
 
     transform: translateX(3px);
 }
 
-/* =========================
-   Keyboard focus
-   ========================= */
-
 .adminHome__navItem:focus-visible {
     outline: 2px solid var(--color-border-focus);
     outline-offset: 3px;
 }
-
-/* =========================
-   Tablet
-   ========================= */
 
 @media (max-width: 960px) {
     .adminHome {
@@ -380,17 +300,11 @@
     }
 }
 
-/* =========================
-   Mobile
-   ========================= */
-
 @media (max-width: 640px) {
     .adminHome {
         min-height: 100dvh;
 
-        padding:
-                var(--space-10)
-                var(--space-4);
+        padding: var(--space-10) var(--space-4);
     }
 
     .adminHome__header {
@@ -428,9 +342,7 @@
     .adminHome__navItem {
         min-height: 92px;
 
-        padding:
-                var(--space-4)
-                var(--space-3);
+        padding: var(--space-4) var(--space-3);
 
         gap: var(--space-3);
 
@@ -451,10 +363,6 @@
         line-height: 1.45;
     }
 }
-
-/* =========================
-   Very small screens
-   ========================= */
 
 @media (max-width: 420px) {
     .adminHome__navItem {

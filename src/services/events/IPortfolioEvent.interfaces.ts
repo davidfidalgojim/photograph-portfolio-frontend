@@ -1,7 +1,4 @@
-import type {
-    ICategory,
-} from "../category/ICategory.interfaces.ts";
-
+import type { ICategory } from "../category/ICategory.interfaces.ts";
 
 export interface IPortfolioEventImage {
     id: number;
@@ -12,7 +9,6 @@ export interface IPortfolioEventImage {
 
     alt_eng?: string | null;
 }
-
 
 export interface IPortfolioEvent {
     id: number;
@@ -31,10 +27,7 @@ export interface IPortfolioEvent {
 
     is_selected: boolean;
 
-    front_page:
-        IPortfolioEventImage |
-        null;
+    front_page: IPortfolioEventImage | null;
 
-    categories:
-        ICategory[];
+    categories: ICategory[];
 }

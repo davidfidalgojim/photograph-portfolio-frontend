@@ -1,26 +1,15 @@
-import {
-    useCallback,
-    useEffect,
-    useState,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import {
-    getEquipmentRequest,
-} from "../../services/equipment/equipmentService.ts";
+import { getEquipmentRequest } from "../../services/equipment/equipmentService.ts";
 
-import type {
-    IEquipment,
-} from "../../services/equipment/IEquipment.interfaces.ts";
+import type { IEquipment } from "../../services/equipment/IEquipment.interfaces.ts";
 
 export function useEquipment() {
-    const [equipment, setEquipment] =
-        useState<IEquipment[]>([]);
+    const [equipment, setEquipment] = useState<IEquipment[]>([]);
 
-    const [loading, setLoading] =
-        useState(true);
+    const [loading, setLoading] = useState(true);
 
-    const [error, setError] =
-        useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         let cancelled = false;
@@ -58,31 +47,28 @@ export function useEquipment() {
         };
     }, []);
 
-    const reloadEquipment =
-        useCallback(async () => {
-            setLoading(true);
-            setError(null);
+    const reloadEquipment = useCallback(async () => {
+        setLoading(true);
+        setError(null);
 
-            try {
-                const response =
-                    await getEquipmentRequest();
+        try {
+            const response = await getEquipmentRequest();
 
-                setEquipment(response);
-            } catch (requestError) {
-                setError(
-                    requestError instanceof Error
-                        ? requestError.message
-                        : "No se han podido cargar los equipos.",
-                );
-            } finally {
-                setLoading(false);
-            }
-        }, []);
+            setEquipment(response);
+        } catch (requestError) {
+            setError(
+                requestError instanceof Error
+                    ? requestError.message
+                    : "No se han podido cargar los equipos.",
+            );
+        } finally {
+            setLoading(false);
+        }
+    }, []);
 
-    const clearError =
-        useCallback(() => {
-            setError(null);
-        }, []);
+    const clearError = useCallback(() => {
+        setError(null);
+    }, []);
 
     return {
         equipment,

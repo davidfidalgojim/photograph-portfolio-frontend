@@ -1,4 +1,4 @@
-import {backendOrigin as BACKEND_URL} from "../../services/config";
+import { backendOrigin as BACKEND_URL } from "../../services/config";
 import {
     ArrowRight,
     ChevronLeft,
@@ -12,59 +12,31 @@ import {
     type LucideIcon,
 } from "lucide-react";
 
-import {
-    useEffect,
-    useState,
-} from "react";
+import { useEffect, useState } from "react";
 
-import {
-    useNavigate,
-} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
-import {
-    useTranslation,
-} from "react-i18next";
+import { useTranslation } from "react-i18next";
 
-import {
-    H1,
-    H2,
-    H3,
-} from "../../components/Heading/Heading";
+import { H1, H2, H3 } from "../../components/Heading/Heading";
 
-import {
-    LanguageSelector,
-} from "../../components/LanguageSelector/LanguageSelector";
+import { LanguageSelector } from "../../components/LanguageSelector/LanguageSelector";
 
-import {
-    ThemeToggle,
-} from "../../components/ThemeToggle/ThemeToggle";
+import { ThemeToggle } from "../../components/ThemeToggle/ThemeToggle";
 
-import {
-    PortfolioEventsCalendar,
-} from "../../components/PortfolioEventsCalendar.tsx";
+import { PortfolioEventsCalendar } from "../../components/PortfolioEventsCalendar.tsx";
 
-import {
-    ContactForm,
-} from "../../components/ContactForm/ContactForm.tsx";
+import { ContactForm } from "../../components/ContactForm/ContactForm.tsx";
 
-import {
-    useHeroPhotos,
-} from "../../hooks/hero-photos/useHeroPhotos.ts";
+import { useHeroPhotos } from "../../hooks/hero-photos/useHeroPhotos.ts";
 
-import {
-    getHeroPhotoUrl,
-} from "../../services/hero-photo/hero-photo.service.ts";
+import { getHeroPhotoUrl } from "../../services/hero-photo/hero-photo.service.ts";
 
-import {
-    usePublicSocialLinks,
-} from "../../hooks/social-links/usePublicSocialLinks.ts";
+import { usePublicSocialLinks } from "../../hooks/social-links/usePublicSocialLinks.ts";
 
-import {
-    usePublicContactSettings,
-} from "../../hooks/contact-settings/usePublicContactSettings.ts";
+import { usePublicContactSettings } from "../../hooks/contact-settings/usePublicContactSettings.ts";
 
 import "./landing-view.css";
-
 
 interface SelectedWorkImage {
     id: number;
@@ -75,7 +47,6 @@ interface SelectedWorkImage {
 
     alt_eng?: string | null;
 }
-
 
 interface SelectedWorkEvent {
     id: number;
@@ -94,401 +65,170 @@ interface SelectedWorkEvent {
 
     is_selected: boolean;
 
-    front_page:
-        SelectedWorkImage |
-        null;
+    front_page: SelectedWorkImage | null;
 }
 
+const API_URL = `${BACKEND_URL}/api`;
 
+const SELECTED_WORK_LIMIT = 10000;
 
+const HERO_INTERVAL = 2500;
 
-
-const API_URL =
-    `${BACKEND_URL}/api`;
-
-
-const SELECTED_WORK_LIMIT =
-    10000;
-
-
-const HERO_INTERVAL =
-    2500;
-
-
-function getSelectedWorkImageUrl(
-    imageUrl: string,
-): string {
-    if (
-        imageUrl.startsWith(
-            "http://",
-        ) ||
-        imageUrl.startsWith(
-            "https://",
-        )
-    ) {
+function getSelectedWorkImageUrl(imageUrl: string): string {
+    if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) {
         return imageUrl;
     }
 
-    const path =
-        imageUrl.startsWith(
-            "/",
-        )
-            ? imageUrl
-            : `/${imageUrl}`;
+    const path = imageUrl.startsWith("/") ? imageUrl : `/${imageUrl}`;
 
     return `${BACKEND_URL}${path}`;
 }
 
+function getSocialIcon(iconName: string): LucideIcon {
+    const icon = icons[iconName as keyof typeof icons];
 
-function getSocialIcon(
-    iconName: string,
-): LucideIcon {
-    const icon =
-        icons[
-            iconName as keyof typeof icons
-            ];
-
-    return (
-        icon ??
-        Share2
-    );
+    return icon ?? Share2;
 }
 
-
-function normalizeLanguage(
-    language:
-        string |
-        undefined,
-): string {
-    return (
-        language
-            ?.trim()
-            .toLowerCase()
-            .split("-")[0] ??
-        "es"
-    );
+function normalizeLanguage(language: string | undefined): string {
+    return language?.trim().toLowerCase().split("-")[0] ?? "es";
 }
-
 
 export function LandingView() {
-    const navigate =
-        useNavigate();
+    const navigate = useNavigate();
+
+    const { t, i18n } = useTranslation();
+
+    const currentLanguage = normalizeLanguage(i18n.resolvedLanguage ?? i18n.language);
 
     const {
-        t,
-        i18n,
-    } =
-        useTranslation();
+        loading: contactSettingsLoading,
 
-
-    const currentLanguage =
-        normalizeLanguage(
-            i18n.resolvedLanguage ??
-            i18n.language,
-        );
-
-
-    const {
-        loading:
-            contactSettingsLoading,
-
-        error:
-            contactSettingsError,
-    } =
-        usePublicContactSettings();
-
+        error: contactSettingsError,
+    } = usePublicContactSettings();
 
     const {
         socialLinks,
 
-        loading:
-            socialLinksLoading,
+        loading: socialLinksLoading,
 
-        error:
-            socialLinksError,
-    } =
-        usePublicSocialLinks();
-
+        error: socialLinksError,
+    } = usePublicSocialLinks();
 
     const {
-        photos:
-            heroPhotos,
+        photos: heroPhotos,
 
-        loading:
-            heroPhotosLoading,
+        loading: heroPhotosLoading,
 
-        error:
-            heroPhotosError,
-    } =
-        useHeroPhotos();
+        error: heroPhotosError,
+    } = useHeroPhotos();
 
+    const [heroPhotoIndex, setHeroPhotoIndex] = useState(0);
 
-    const [
-        heroPhotoIndex,
-        setHeroPhotoIndex,
-    ] =
-        useState(
-            0,
+    const [heroPaused, setHeroPaused] = useState(false);
+
+    const [selectedWork, setSelectedWork] = useState<SelectedWorkEvent[]>([]);
+
+    const [selectedWorkLoading, setSelectedWorkLoading] = useState(true);
+
+    const [selectedWorkError, setSelectedWorkError] = useState<string | null>(null);
+
+    useEffect(() => {
+        let ignore = false;
+
+        fetch(`${API_URL}/events/selected-work?limit=${SELECTED_WORK_LIMIT}`)
+            .then(async (response) => {
+                if (!response.ok) {
+                    throw new Error("selected-work-load-error");
+                }
+
+                return (await response.json()) as SelectedWorkEvent[];
+            })
+            .then((data) => {
+                if (ignore) {
+                    return;
+                }
+
+                setSelectedWork(data);
+
+                setSelectedWorkError(null);
+            })
+            .catch(() => {
+                if (ignore) {
+                    return;
+                }
+
+                setSelectedWorkError("landing.selectedWork.errors.load");
+            })
+            .finally(() => {
+                if (ignore) {
+                    return;
+                }
+
+                setSelectedWorkLoading(false);
+            });
+
+        return () => {
+            ignore = true;
+        };
+    }, []);
+
+    const activeHeroIndex = heroPhotos.length > 0 ? heroPhotoIndex % heroPhotos.length : 0;
+
+    const currentHeroPhoto = heroPhotos[activeHeroIndex];
+
+    useEffect(() => {
+        if (heroPhotos.length <= 1 || heroPaused) {
+            return;
+        }
+
+        const intervalId = window.setInterval(
+            () => {
+                setHeroPhotoIndex((current) => (current + 1) % heroPhotos.length);
+            },
+
+            HERO_INTERVAL,
         );
 
-
-    const [
-        heroPaused,
-        setHeroPaused,
-    ] =
-        useState(
-            false,
-        );
-
-
-    const [
-        selectedWork,
-        setSelectedWork,
-    ] =
-        useState<
-            SelectedWorkEvent[]
-        >(
-            [],
-        );
-
-
-    const [
-        selectedWorkLoading,
-        setSelectedWorkLoading,
-    ] =
-        useState(
-            true,
-        );
-
-
-    const [
-        selectedWorkError,
-        setSelectedWorkError,
-    ] =
-        useState<
-            string |
-            null
-        >(
-            null,
-        );
-
-
-    useEffect(
-        () => {
-            let ignore =
-                false;
-
-            fetch(
-                `${API_URL}/events/selected-work?limit=${SELECTED_WORK_LIMIT}`,
-            )
-                .then(
-                    async (
-                        response,
-                    ) => {
-                        if (
-                            !response.ok
-                        ) {
-                            throw new Error(
-                                "selected-work-load-error",
-                            );
-                        }
-
-                        return (
-                            await response.json()
-                        ) as SelectedWorkEvent[];
-                    },
-                )
-                .then(
-                    (
-                        data,
-                    ) => {
-                        if (
-                            ignore
-                        ) {
-                            return;
-                        }
-
-                        setSelectedWork(
-                            data,
-                        );
-
-                        setSelectedWorkError(
-                            null,
-                        );
-                    },
-                )
-                .catch(
-                    () => {
-                        if (
-                            ignore
-                        ) {
-                            return;
-                        }
-
-                        setSelectedWorkError(
-                            "landing.selectedWork.errors.load",
-                        );
-                    },
-                )
-                .finally(
-                    () => {
-                        if (
-                            ignore
-                        ) {
-                            return;
-                        }
-
-                        setSelectedWorkLoading(
-                            false,
-                        );
-                    },
-                );
-
-            return () => {
-                ignore =
-                    true;
-            };
-        },
-        [],
-    );
-
-
-    const activeHeroIndex =
-        heroPhotos.length >
-        0
-            ? heroPhotoIndex %
-            heroPhotos.length
-            : 0;
-
-
-    const currentHeroPhoto =
-        heroPhotos[
-            activeHeroIndex
-            ];
-
-
-    useEffect(
-        () => {
-            if (
-                heroPhotos.length <=
-                1 ||
-                heroPaused
-            ) {
-                return;
-            }
-
-            const intervalId =
-                window.setInterval(
-                    () => {
-                        setHeroPhotoIndex(
-                            (
-                                current,
-                            ) =>
-                                (
-                                    current +
-                                    1
-                                ) %
-                                heroPhotos.length,
-                        );
-                    },
-
-                    HERO_INTERVAL,
-                );
-
-            return () => {
-                window.clearInterval(
-                    intervalId,
-                );
-            };
-        },
-        [
-            heroPhotos.length,
-            heroPaused,
-        ],
-    );
-
+        return () => {
+            window.clearInterval(intervalId);
+        };
+    }, [heroPhotos.length, heroPaused]);
 
     function showPreviousHeroPhoto() {
-        if (
-            heroPhotos.length <=
-            1
-        ) {
+        if (heroPhotos.length <= 1) {
             return;
         }
 
-        setHeroPhotoIndex(
-            (
-                current,
-            ) =>
-                (
-                    current -
-                    1 +
-                    heroPhotos.length
-                ) %
-                heroPhotos.length,
-        );
+        setHeroPhotoIndex((current) => (current - 1 + heroPhotos.length) % heroPhotos.length);
     }
-
 
     function showNextHeroPhoto() {
-        if (
-            heroPhotos.length <=
-            1
-        ) {
+        if (heroPhotos.length <= 1) {
             return;
         }
 
-        setHeroPhotoIndex(
-            (
-                current,
-            ) =>
-                (
-                    current +
-                    1
-                ) %
-                heroPhotos.length,
-        );
+        setHeroPhotoIndex((current) => (current + 1) % heroPhotos.length);
     }
 
-
-    function showHeroPhoto(
-        index: number,
-    ) {
-        setHeroPhotoIndex(
-            index,
-        );
+    function showHeroPhoto(index: number) {
+        setHeroPhotoIndex(index);
     }
 
-
-    function getEventTitle(
-        event:
-        SelectedWorkEvent,
-    ): string {
-        if (
-            currentLanguage ===
-            "en"
-        ) {
-            return (
-                event.title_eng?.trim() ||
-                event.title_esp
-            );
+    function getEventTitle(event: SelectedWorkEvent): string {
+        if (currentLanguage === "en") {
+            return event.title_eng?.trim() || event.title_esp;
         }
 
         return event.title_esp;
     }
 
-
     function getEventImageAlt(
-        event:
-        SelectedWorkEvent,
+        event: SelectedWorkEvent,
 
-        image:
-        SelectedWorkImage,
+        image: SelectedWorkImage,
     ): string {
-        if (
-            currentLanguage ===
-            "en"
-        ) {
+        if (currentLanguage === "en") {
             return (
                 image.alt_eng?.trim() ||
                 event.title_eng?.trim() ||
@@ -497,923 +237,432 @@ export function LandingView() {
             );
         }
 
-        return (
-            image.alt_esp?.trim() ||
-            event.title_esp
-        );
+        return image.alt_esp?.trim() || event.title_esp;
     }
 
-
-    const contactDataLoading =
-        contactSettingsLoading ||
-        socialLinksLoading;
-
+    const contactDataLoading = contactSettingsLoading || socialLinksLoading;
 
     return (
         <main className="portfolio-landing">
-
-            {/* =================================================
-                Preferences
-            ================================================= */}
+            {}
 
             <div
                 className="portfolio-landing__preferences"
                 role="group"
-                aria-label={t(
-                    "landing.preferences.ariaLabel",
-                )}
+                aria-label={t("landing.preferences.ariaLabel")}
             >
                 <LanguageSelector />
 
                 <ThemeToggle />
             </div>
 
-
-            {/* =================================================
-                Hero
-            ================================================= */}
+            {}
 
             <section className="portfolio-landing__hero">
-
                 <div className="portfolio-landing__hero-content">
-
-                    <H1>
-                        {t(
-                            "landing.hero.title",
-                        )}
-                    </H1>
-
+                    <H1>{t("landing.hero.title")}</H1>
 
                     <p className="portfolio-landing__description">
-                        {t(
-                            "landing.hero.description",
-                        )}
+                        {t("landing.hero.description")}
                     </p>
 
-
                     <div className="portfolio-landing__actions">
-
                         <a
                             href="#work"
                             className={[
                                 "portfolio-landing__button",
                                 "portfolio-landing__button--primary",
-                            ].join(
-                                " ",
-                            )}
+                            ].join(" ")}
                         >
-                            {t(
-                                "landing.hero.viewPortfolio",
-                            )}
+                            {t("landing.hero.viewPortfolio")}
                         </a>
-
 
                         <a
                             href="#contact"
                             className={[
                                 "portfolio-landing__button",
                                 "portfolio-landing__button--secondary",
-                            ].join(
-                                " ",
-                            )}
+                            ].join(" ")}
                         >
-                            {t(
-                                "landing.hero.contact",
-                            )}
+                            {t("landing.hero.contact")}
                         </a>
-
                     </div>
-
                 </div>
-
 
                 <div
                     className="portfolio-landing__hero-image-wrapper"
-                    onMouseEnter={() =>
-                        setHeroPaused(
-                            true,
-                        )
-                    }
-                    onMouseLeave={() =>
-                        setHeroPaused(
-                            false,
-                        )
-                    }
+                    onMouseEnter={() => setHeroPaused(true)}
+                    onMouseLeave={() => setHeroPaused(false)}
                 >
-
-                    {/* =========================================
-                        Loading
-                    ========================================= */}
+                    {}
 
                     {heroPhotosLoading && (
                         <div className="portfolio-landing__hero-state">
-
                             <span className="portfolio-landing__hero-state-icon">
-
-                                <Image
-                                    size={26}
-                                    strokeWidth={1.7}
-                                    aria-hidden="true"
-                                />
-
+                                <Image size={26} strokeWidth={1.7} aria-hidden="true" />
                             </span>
 
-
-                            <span>
-                                {t(
-                                    "landing.hero.loading",
-                                )}
-                            </span>
-
+                            <span>{t("landing.hero.loading")}</span>
                         </div>
                     )}
 
+                    {}
 
-                    {/* =========================================
-                        Empty / error
-                    ========================================= */}
+                    {!heroPhotosLoading && (heroPhotosError || heroPhotos.length === 0) && (
+                        <div className="portfolio-landing__hero-state">
+                            <span className="portfolio-landing__hero-state-icon">
+                                <Image size={26} strokeWidth={1.7} aria-hidden="true" />
+                            </span>
 
-                    {!heroPhotosLoading &&
-                        (
-                            heroPhotosError ||
-                            heroPhotos.length ===
-                            0
-                        ) && (
-                            <div className="portfolio-landing__hero-state">
-
-                                <span className="portfolio-landing__hero-state-icon">
-
-                                    <Image
-                                        size={26}
-                                        strokeWidth={1.7}
-                                        aria-hidden="true"
-                                    />
-
-                                </span>
-
-
-                                <span>
-                                    {t(
-                                        "landing.hero.empty",
-                                    )}
-                                </span>
-
-                            </div>
-                        )}
-
-
-                    {/* =========================================
-                        Images
-                    ========================================= */}
-
-                    {!heroPhotosLoading &&
-                        heroPhotos.length >
-                        0 && (
-                            <div className="portfolio-landing__hero-slides">
-
-                                {heroPhotos.map(
-                                    (
-                                        photo,
-                                        index,
-                                    ) => (
-                                        <img
-                                            key={
-                                                photo.id
-                                            }
-                                            className={[
-                                                "portfolio-landing__hero-image",
-
-                                                index ===
-                                                activeHeroIndex
-                                                    ? "portfolio-landing__hero-image--active"
-                                                    : "",
-                                            ]
-                                                .filter(
-                                                    Boolean,
-                                                )
-                                                .join(
-                                                    " ",
-                                                )}
-                                            src={
-                                                getHeroPhotoUrl(
-                                                    photo.imageUrl,
-                                                )
-                                            }
-                                            alt={
-                                                photo.alt ??
-                                                t(
-                                                    "landing.hero.photoAlt",
-                                                    {
-                                                        number:
-                                                            index +
-                                                            1,
-                                                    },
-                                                )
-                                            }
-                                            loading={
-                                                index ===
-                                                0
-                                                    ? "eager"
-                                                    : "lazy"
-                                            }
-                                            decoding="async"
-                                        />
-                                    ),
-                                )}
-
-                            </div>
-                        )}
-
-
-                    {currentHeroPhoto && (
-                        <div
-                            className="portfolio-landing__hero-overlay"
-                            aria-hidden="true"
-                        />
+                            <span>{t("landing.hero.empty")}</span>
+                        </div>
                     )}
 
+                    {}
 
-                    {/* =========================================
-                        Navigation
-                    ========================================= */}
+                    {!heroPhotosLoading && heroPhotos.length > 0 && (
+                        <div className="portfolio-landing__hero-slides">
+                            {heroPhotos.map((photo, index) => (
+                                <img
+                                    key={photo.id}
+                                    className={[
+                                        "portfolio-landing__hero-image",
 
-                    {heroPhotos.length >
-                        1 && (
-                            <div className="portfolio-landing__hero-navigation">
-
-                                <button
-                                    type="button"
-                                    className="portfolio-landing__hero-arrow"
-                                    aria-label={t(
-                                        "landing.hero.previousPhoto",
-                                    )}
-                                    onClick={
-                                        showPreviousHeroPhoto
+                                        index === activeHeroIndex
+                                            ? "portfolio-landing__hero-image--active"
+                                            : "",
+                                    ]
+                                        .filter(Boolean)
+                                        .join(" ")}
+                                    src={getHeroPhotoUrl(photo.imageUrl)}
+                                    alt={
+                                        photo.alt ??
+                                        t("landing.hero.photoAlt", {
+                                            number: index + 1,
+                                        })
                                     }
-                                >
-                                    <ChevronLeft
-                                        size={20}
-                                        strokeWidth={2}
-                                        aria-hidden="true"
-                                    />
-                                </button>
+                                    loading={index === 0 ? "eager" : "lazy"}
+                                    decoding="async"
+                                />
+                            ))}
+                        </div>
+                    )}
 
+                    {currentHeroPhoto && (
+                        <div className="portfolio-landing__hero-overlay" aria-hidden="true" />
+                    )}
 
-                                <button
-                                    type="button"
-                                    className="portfolio-landing__hero-arrow"
-                                    aria-label={t(
-                                        "landing.hero.nextPhoto",
-                                    )}
-                                    onClick={
-                                        showNextHeroPhoto
-                                    }
-                                >
-                                    <ChevronRight
-                                        size={20}
-                                        strokeWidth={2}
-                                        aria-hidden="true"
-                                    />
-                                </button>
+                    {}
 
-                            </div>
-                        )}
-
-
-                    {/* =========================================
-                        Dots
-                    ========================================= */}
-
-                    {heroPhotos.length >
-                        1 && (
-                            <div
-                                className="portfolio-landing__hero-dots"
-                                role="group"
-                                aria-label={t(
-                                    "landing.hero.photosAriaLabel",
-                                )}
+                    {heroPhotos.length > 1 && (
+                        <div className="portfolio-landing__hero-navigation">
+                            <button
+                                type="button"
+                                className="portfolio-landing__hero-arrow"
+                                aria-label={t("landing.hero.previousPhoto")}
+                                onClick={showPreviousHeroPhoto}
                             >
+                                <ChevronLeft size={20} strokeWidth={2} aria-hidden="true" />
+                            </button>
 
-                                {heroPhotos.map(
-                                    (
-                                        photo,
-                                        index,
-                                    ) => (
-                                        <button
-                                            key={
-                                                photo.id
-                                            }
-                                            type="button"
-                                            className={[
-                                                "portfolio-landing__hero-dot",
+                            <button
+                                type="button"
+                                className="portfolio-landing__hero-arrow"
+                                aria-label={t("landing.hero.nextPhoto")}
+                                onClick={showNextHeroPhoto}
+                            >
+                                <ChevronRight size={20} strokeWidth={2} aria-hidden="true" />
+                            </button>
+                        </div>
+                    )}
 
-                                                index ===
-                                                activeHeroIndex
-                                                    ? "portfolio-landing__hero-dot--active"
-                                                    : "",
-                                            ]
-                                                .filter(
-                                                    Boolean,
-                                                )
-                                                .join(
-                                                    " ",
-                                                )}
-                                            aria-label={t(
-                                                "landing.hero.showPhoto",
-                                                {
-                                                    number:
-                                                        index +
-                                                        1,
-                                                },
-                                            )}
-                                            aria-current={
-                                                index ===
-                                                activeHeroIndex
-                                                    ? "true"
-                                                    : undefined
-                                            }
-                                            onClick={() =>
-                                                showHeroPhoto(
-                                                    index,
-                                                )
-                                            }
-                                        />
-                                    ),
-                                )}
+                    {}
 
-                            </div>
-                        )}
+                    {heroPhotos.length > 1 && (
+                        <div
+                            className="portfolio-landing__hero-dots"
+                            role="group"
+                            aria-label={t("landing.hero.photosAriaLabel")}
+                        >
+                            {heroPhotos.map((photo, index) => (
+                                <button
+                                    key={photo.id}
+                                    type="button"
+                                    className={[
+                                        "portfolio-landing__hero-dot",
+
+                                        index === activeHeroIndex
+                                            ? "portfolio-landing__hero-dot--active"
+                                            : "",
+                                    ]
+                                        .filter(Boolean)
+                                        .join(" ")}
+                                    aria-label={t("landing.hero.showPhoto", {
+                                        number: index + 1,
+                                    })}
+                                    aria-current={index === activeHeroIndex ? "true" : undefined}
+                                    onClick={() => showHeroPhoto(index)}
+                                />
+                            ))}
+                        </div>
+                    )}
                 </div>
-
             </section>
 
-
-            {/* =================================================
-                Calendar
-            ================================================= */}
+            {}
 
             <section
                 className={[
                     "portfolio-landing__section",
                     "portfolio-landing__calendar-section",
-                ].join(
-                    " ",
-                )}
+                ].join(" ")}
             >
-
                 <div className="portfolio-landing__section-header">
+                    <H2>{t("landing.calendar.title")}</H2>
 
-                    <H2>
-                        {t(
-                            "landing.calendar.title",
-                        )}
-                    </H2>
-
-
-                    <p>
-                        {t(
-                            "landing.calendar.description",
-                        )}
-                    </p>
-
+                    <p>{t("landing.calendar.description")}</p>
                 </div>
-
 
                 <div className="portfolio-landing__calendar-full">
-
                     <PortfolioEventsCalendar />
-
                 </div>
-
             </section>
 
+            {}
 
-            {/* =================================================
-                Selected Work
-            ================================================= */}
-
-            <section
-                id="work"
-                className="portfolio-landing__section"
-            >
-
+            <section id="work" className="portfolio-landing__section">
                 <div className="portfolio-landing__section-header">
+                    <H2>{t("landing.selectedWork.title")}</H2>
 
-                    <H2>
-                        {t(
-                            "landing.selectedWork.title",
-                        )}
-                    </H2>
-
-
-                    <p>
-                        {t(
-                            "landing.selectedWork.description",
-                        )}
-                    </p>
-
+                    <p>{t("landing.selectedWork.description")}</p>
                 </div>
 
-
-                {/* =============================================
-                    Loading
-                ============================================= */}
+                {}
 
                 {selectedWorkLoading && (
                     <div className="portfolio-landing__selected-state">
-
                         <span className="portfolio-landing__selected-state-icon">
-
-                            <Image
-                                size={24}
-                                strokeWidth={1.7}
-                                aria-hidden="true"
-                            />
-
+                            <Image size={24} strokeWidth={1.7} aria-hidden="true" />
                         </span>
 
-
-                        <span>
-                            {t(
-                                "landing.selectedWork.loading",
-                            )}
-                        </span>
-
+                        <span>{t("landing.selectedWork.loading")}</span>
                     </div>
                 )}
 
+                {}
 
-                {/* =============================================
-                    Error
-                ============================================= */}
+                {!selectedWorkLoading && selectedWorkError && (
+                    <div className="portfolio-landing__selected-state" role="alert">
+                        <span className="portfolio-landing__selected-state-icon">
+                            <Image size={24} strokeWidth={1.7} aria-hidden="true" />
+                        </span>
 
-                {!selectedWorkLoading &&
-                    selectedWorkError && (
-                        <div
-                            className="portfolio-landing__selected-state"
-                            role="alert"
+                        <span>{t(selectedWorkError)}</span>
+                    </div>
+                )}
+
+                {}
+
+                {!selectedWorkLoading && !selectedWorkError && selectedWork.length === 0 && (
+                    <div className="portfolio-landing__selected-state">
+                        <span className="portfolio-landing__selected-state-icon">
+                            <Image size={24} strokeWidth={1.7} aria-hidden="true" />
+                        </span>
+
+                        <span>{t("landing.selectedWork.empty")}</span>
+                    </div>
+                )}
+
+                {}
+
+                {!selectedWorkLoading && !selectedWorkError && selectedWork.length > 0 && (
+                    <div
+                        className={[
+                            "portfolio-landing__selected-grid",
+
+                            `portfolio-landing__selected-grid--${Math.min(
+                                selectedWork.length,
+                                SELECTED_WORK_LIMIT,
+                            )}`,
+                        ].join(" ")}
+                    >
+                        {selectedWork.map((event) => {
+                            const frontPage = event.front_page;
+
+                            if (!frontPage) {
+                                return null;
+                            }
+
+                            const eventTitle = getEventTitle(event);
+
+                            return (
+                                <button
+                                    key={event.id}
+                                    type="button"
+                                    className="portfolio-landing__selected-card"
+                                    aria-label={t("landing.selectedWork.openSession", {
+                                        title: eventTitle,
+                                    })}
+                                    onClick={() => navigate(`/event/${event.id}`)}
+                                >
+                                    <img
+                                        className="portfolio-landing__selected-image"
+                                        src={getSelectedWorkImageUrl(frontPage.secure_url)}
+                                        alt={getEventImageAlt(event, frontPage)}
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+
+                                    <span
+                                        className="portfolio-landing__selected-gradient"
+                                        aria-hidden="true"
+                                    />
+
+                                    <span
+                                        className="portfolio-landing__selected-overlay"
+                                        aria-hidden="true"
+                                    />
+
+                                    <span className="portfolio-landing__selected-content">
+                                        <strong className="portfolio-landing__selected-title">
+                                            {eventTitle}
+                                        </strong>
+                                    </span>
+                                </button>
+                            );
+                        })}
+
+                        <button
+                            type="button"
+                            className="portfolio-landing__selected-more"
+                            onClick={() => navigate("/events")}
                         >
+                            <span>{t("landing.selectedWork.viewAll")}</span>
 
-                            <span className="portfolio-landing__selected-state-icon">
-
-                                <Image
-                                    size={24}
-                                    strokeWidth={1.7}
-                                    aria-hidden="true"
-                                />
-
-                            </span>
-
-
-                            <span>
-                                {t(
-                                    selectedWorkError,
-                                )}
-                            </span>
-
-                        </div>
-                    )}
-
-
-                {/* =============================================
-                    Empty
-                ============================================= */}
-
-                {!selectedWorkLoading &&
-                    !selectedWorkError &&
-                    selectedWork.length ===
-                    0 && (
-                        <div className="portfolio-landing__selected-state">
-
-                            <span className="portfolio-landing__selected-state-icon">
-
-                                <Image
-                                    size={24}
-                                    strokeWidth={1.7}
-                                    aria-hidden="true"
-                                />
-
-                            </span>
-
-
-                            <span>
-                                {t(
-                                    "landing.selectedWork.empty",
-                                )}
-                            </span>
-
-                        </div>
-                    )}
-
-
-                {/* =============================================
-                    Grid
-                ============================================= */}
-
-                {!selectedWorkLoading &&
-                    !selectedWorkError &&
-                    selectedWork.length >
-                    0 && (
-                        <div
-                            className={[
-                                "portfolio-landing__selected-grid",
-
-                                `portfolio-landing__selected-grid--${Math.min(
-                                    selectedWork.length,
-                                    SELECTED_WORK_LIMIT,
-                                )}`,
-                            ].join(
-                                " ",
-                            )}
-                        >
-
-                            {selectedWork.map(
-                                (
-                                    event,
-                                ) => {
-                                    const frontPage =
-                                        event.front_page;
-
-                                    if (
-                                        !frontPage
-                                    ) {
-                                        return null;
-                                    }
-
-                                    const eventTitle =
-                                        getEventTitle(
-                                            event,
-                                        );
-
-                                    return (
-                                        <button
-                                            key={
-                                                event.id
-                                            }
-                                            type="button"
-                                            className="portfolio-landing__selected-card"
-                                            aria-label={t(
-                                                "landing.selectedWork.openSession",
-                                                {
-                                                    title:
-                                                    eventTitle,
-                                                },
-                                            )}
-                                            onClick={() =>
-                                                navigate(
-                                                    `/event/${event.id}`,
-                                                )
-                                            }
-                                        >
-
-                                            <img
-                                                className="portfolio-landing__selected-image"
-                                                src={
-                                                    getSelectedWorkImageUrl(
-                                                        frontPage.secure_url,
-                                                    )
-                                                }
-                                                alt={
-                                                    getEventImageAlt(
-                                                        event,
-                                                        frontPage,
-                                                    )
-                                                }
-                                                loading="lazy"
-                                                decoding="async"
-                                            />
-
-
-                                            <span
-                                                className="portfolio-landing__selected-gradient"
-                                                aria-hidden="true"
-                                            />
-
-
-                                            <span
-                                                className="portfolio-landing__selected-overlay"
-                                                aria-hidden="true"
-                                            />
-
-
-                                            <span className="portfolio-landing__selected-content">
-
-                                                <strong className="portfolio-landing__selected-title">
-                                                    {
-                                                        eventTitle
-                                                    }
-                                                </strong>
-
-                                            </span>
-
-                                        </button>
-                                    );
-                                },
-                            )}
-
-
-                            <button
-                                type="button"
-                                className="portfolio-landing__selected-more"
-                                onClick={() =>
-                                    navigate(
-                                        "/events",
-                                    )
-                                }
-                            >
-
-                                <span>
-                                    {t(
-                                        "landing.selectedWork.viewAll",
-                                    )}
-                                </span>
-
-
-                                <ArrowRight
-                                    size={19}
-                                    strokeWidth={2}
-                                    aria-hidden="true"
-                                />
-
-                            </button>
-
-                        </div>
-                    )}
-
+                            <ArrowRight size={19} strokeWidth={2} aria-hidden="true" />
+                        </button>
+                    </div>
+                )}
             </section>
 
+            {}
 
-            {/* =================================================
-                Contact
-            ================================================= */}
-
-            <section
-                id="contact"
-                className="portfolio-landing__contact"
-            >
-
+            <section id="contact" className="portfolio-landing__contact">
                 <div className="portfolio-landing__contact-header">
-
                     <span className="portfolio-landing__eyebrow">
-                        {t(
-                            "landing.contact.eyebrow",
-                        )}
+                        {t("landing.contact.eyebrow")}
                     </span>
 
+                    <H2>{t("landing.contact.title")}</H2>
 
-                    <H2>
-                        {t(
-                            "landing.contact.title",
-                        )}
-                    </H2>
-
-
-                    <p>
-                        {t(
-                            "landing.contact.description",
-                        )}
-                    </p>
-
+                    <p>{t("landing.contact.description")}</p>
                 </div>
 
-
                 <div className="portfolio-landing__contact-grid">
-
-                    {/* =========================================
-                        Form
-                    ========================================= */}
+                    {}
 
                     <div className="portfolio-landing__contact-form">
-
                         <ContactForm
-                            title={t(
-                                "landing.contact.form.title",
-                            )}
-                            subtitle={t(
-                                "landing.contact.form.subtitle",
-                            )}
-                            submitLabel={t(
-                                "landing.contact.form.submit",
-                            )}
-                            loadingLabel={t(
-                                "landing.contact.form.loading",
-                            )}
+                            title={t("landing.contact.form.title")}
+                            subtitle={t("landing.contact.form.subtitle")}
+                            submitLabel={t("landing.contact.form.submit")}
+                            loadingLabel={t("landing.contact.form.loading")}
                         />
-
                     </div>
 
-
-                    {/* =========================================
-                        Direct contact
-                    ========================================= */}
+                    {}
 
                     <aside className="portfolio-landing__contact-direct">
-
                         <div className="portfolio-landing__contact-direct-header">
-
                             <span className="portfolio-landing__contact-icon">
-
-                                <Send
-                                    size={24}
-                                    strokeWidth={1.8}
-                                    aria-hidden="true"
-                                />
-
+                                <Send size={24} strokeWidth={1.8} aria-hidden="true" />
                             </span>
 
-
                             <div>
+                                <H3>{t("landing.contact.social.title")}</H3>
 
-                                <H3>
-                                    {t(
-                                        "landing.contact.social.title",
-                                    )}
-                                </H3>
-
-
-                                <p>
-                                    {t(
-                                        "landing.contact.social.description",
-                                    )}
-                                </p>
-
+                                <p>{t("landing.contact.social.description")}</p>
                             </div>
-
                         </div>
 
-
-                        {/* =====================================
-                            Loading
-                        ===================================== */}
+                        {}
 
                         {contactDataLoading && (
                             <div className="portfolio-landing__contact-state">
-
                                 <LoaderCircle
                                     size={20}
                                     className="portfolio-landing__contact-spinner"
                                     aria-hidden="true"
                                 />
 
-
-                                <span>
-                                    {t(
-                                        "landing.contact.social.loading",
-                                    )}
-                                </span>
-
+                                <span>{t("landing.contact.social.loading")}</span>
                             </div>
                         )}
 
+                        {}
 
-                        {/* =====================================
-                            Contact error
-                        ===================================== */}
+                        {!contactSettingsLoading && contactSettingsError && (
+                            <div className="portfolio-landing__contact-data-error" role="alert">
+                                <CircleAlert size={18} aria-hidden="true" />
 
-                        {!contactSettingsLoading &&
-                            contactSettingsError && (
-                                <div
-                                    className="portfolio-landing__contact-data-error"
-                                    role="alert"
-                                >
+                                <span>{t("landing.contact.social.emailError")}</span>
+                            </div>
+                        )}
 
-                                    <CircleAlert
-                                        size={18}
-                                        aria-hidden="true"
-                                    />
+                        {}
 
+                        {!socialLinksLoading && socialLinks.length > 0 && (
+                            <div className="portfolio-landing__social">
+                                <div className="portfolio-landing__social-links">
+                                    {socialLinks.map((socialLink) => {
+                                        const SocialIcon = getSocialIcon(socialLink.lucide_icon);
 
-                                    <span>
-                                        {t(
-                                            "landing.contact.social.emailError",
-                                        )}
-                                    </span>
+                                        return (
+                                            <a
+                                                key={socialLink.id}
+                                                href={socialLink.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="portfolio-landing__social-link"
+                                                aria-label={socialLink.name}
+                                                title={socialLink.name}
+                                            >
+                                                <SocialIcon
+                                                    size={20}
+                                                    strokeWidth={1.9}
+                                                    aria-hidden="true"
+                                                />
 
+                                                <span>{socialLink.name}</span>
+                                            </a>
+                                        );
+                                    })}
                                 </div>
-                            )}
+                            </div>
+                        )}
 
+                        {}
 
-                        {/* =====================================
-                            Social links
-                        ===================================== */}
+                        {!socialLinksLoading && !socialLinksError && socialLinks.length === 0 && (
+                            <div className="portfolio-landing__social-empty">
+                                <Share2 size={18} aria-hidden="true" />
 
-                        {!socialLinksLoading &&
-                            socialLinks.length >
-                            0 && (
-                                <div className="portfolio-landing__social">
+                                <span>{t("landing.contact.social.empty")}</span>
+                            </div>
+                        )}
 
-                                    <div className="portfolio-landing__social-links">
+                        {}
 
-                                        {socialLinks.map(
-                                            (
-                                                socialLink,
-                                            ) => {
-                                                const SocialIcon =
-                                                    getSocialIcon(
-                                                        socialLink.lucide_icon,
-                                                    );
+                        {!socialLinksLoading && socialLinksError && (
+                            <div className="portfolio-landing__contact-data-error" role="alert">
+                                <CircleAlert size={18} aria-hidden="true" />
 
-                                                return (
-                                                    <a
-                                                        key={
-                                                            socialLink.id
-                                                        }
-                                                        href={
-                                                            socialLink.url
-                                                        }
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="portfolio-landing__social-link"
-                                                        aria-label={
-                                                            socialLink.name
-                                                        }
-                                                        title={
-                                                            socialLink.name
-                                                        }
-                                                    >
-
-                                                        <SocialIcon
-                                                            size={20}
-                                                            strokeWidth={1.9}
-                                                            aria-hidden="true"
-                                                        />
-
-
-                                                        <span>
-                                                            {
-                                                                socialLink.name
-                                                            }
-                                                        </span>
-
-                                                    </a>
-                                                );
-                                            },
-                                        )}
-
-                                    </div>
-
-                                </div>
-                            )}
-
-
-                        {/* =====================================
-                            No social links
-                        ===================================== */}
-
-                        {!socialLinksLoading &&
-                            !socialLinksError &&
-                            socialLinks.length ===
-                            0 && (
-                                <div className="portfolio-landing__social-empty">
-
-                                    <Share2
-                                        size={18}
-                                        aria-hidden="true"
-                                    />
-
-
-                                    <span>
-                                        {t(
-                                            "landing.contact.social.empty",
-                                        )}
-                                    </span>
-
-                                </div>
-                            )}
-
-
-                        {/* =====================================
-                            Social error
-                        ===================================== */}
-
-                        {!socialLinksLoading &&
-                            socialLinksError && (
-                                <div
-                                    className="portfolio-landing__contact-data-error"
-                                    role="alert"
-                                >
-
-                                    <CircleAlert
-                                        size={18}
-                                        aria-hidden="true"
-                                    />
-
-
-                                    <span>
-                                        {t(
-                                            "landing.contact.social.error",
-                                        )}
-                                    </span>
-
-                                </div>
-                            )}
-
+                                <span>{t("landing.contact.social.error")}</span>
+                            </div>
+                        )}
                     </aside>
-
                 </div>
-
             </section>
-
         </main>
     );
 }

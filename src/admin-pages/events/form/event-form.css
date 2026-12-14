@@ -1,7 +1,3 @@
-/* =========================================================
-   Event Form
-   ========================================================= */
-
 .eventForm {
     width: 100%;
 
@@ -11,11 +7,6 @@
     gap: var(--space-8);
 }
 
-
-/* =========================================================
-   Fields container
-   ========================================================= */
-
 .eventForm__fields {
     width: 100%;
 
@@ -24,11 +15,6 @@
 
     gap: var(--space-8);
 }
-
-
-/* =========================================================
-   Section
-   ========================================================= */
 
 .eventForm__section {
     width: 100%;
@@ -40,24 +26,14 @@
 
     gap: var(--space-6);
 
-    background:
-            var(--color-surface);
+    background: var(--color-surface);
 
-    border:
-            1px solid
-            var(--color-border);
+    border: 1px solid var(--color-border);
 
-    border-radius:
-            var(--radius-xl);
+    border-radius: var(--radius-xl);
 
-    box-shadow:
-            var(--shadow-sm);
+    box-shadow: var(--shadow-sm);
 }
-
-
-/* =========================================================
-   Section heading
-   ========================================================= */
 
 .eventForm__sectionHeading {
     width: 100%;
@@ -68,220 +44,134 @@
     gap: var(--space-2);
 }
 
-
 .eventForm__sectionHeading h2 {
     margin: 0;
 
-    color:
-            var(--color-text);
+    color: var(--color-text);
 
-    font-size:
-            var(--font-size-lg);
+    font-size: var(--font-size-lg);
 
-    font-weight:
-            var(--font-weight-bold);
+    font-weight: var(--font-weight-bold);
 
     line-height: 1.25;
 }
-
 
 .eventForm__sectionHeading p {
     max-width: 46rem;
 
     margin: 0;
 
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    font-size:
-            var(--font-size-sm);
+    font-size: var(--font-size-sm);
 
-    line-height:
-            var(--line-height-relaxed);
+    line-height: var(--line-height-relaxed);
 }
-
-/* =========================================================
-   Markdown help
-   ========================================================= */
 
 .eventForm__markdownHelp {
     width: 100%;
 
-    padding:
-            var(--space-4);
+    padding: var(--space-4);
 
     display: flex;
     flex-direction: column;
 
-    gap:
-            var(--space-3);
+    gap: var(--space-3);
 
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    background:
-            var(--color-brand-muted);
+    background: var(--color-brand-muted);
 
-    border:
-            1px solid
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 18%,
-                    var(--color-border)
-            );
+    border: 1px solid color-mix(in srgb, var(--color-brand) 18%, var(--color-border));
 
-    border-radius:
-            var(--radius-lg);
+    border-radius: var(--radius-lg);
 }
-
 
 .eventForm__markdownHelp > strong {
-    color:
-            var(--color-text);
+    color: var(--color-text);
 
-    font-size:
-            var(--font-size-sm);
+    font-size: var(--font-size-sm);
 
-    font-weight:
-            var(--font-weight-bold);
+    font-weight: var(--font-weight-bold);
 }
-
 
 .eventForm__markdownHelp > p {
     margin: 0;
 
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
-    line-height:
-            1.5;
+    line-height: 1.5;
 }
-
 
 .eventForm__markdownHelpGrid {
     display: grid;
 
-    grid-template-columns:
-        repeat(
-            3,
-            minmax(0, 1fr)
-        );
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 
-    gap:
-            var(--space-2);
+    gap: var(--space-2);
 }
-
 
 .eventForm__markdownHelpGrid > span {
     min-width: 0;
 
-    padding:
-            var(--space-2)
-            var(--space-3);
+    padding: var(--space-2) var(--space-3);
 
     display: flex;
     align-items: center;
 
-    gap:
-            var(--space-2);
+    gap: var(--space-2);
 
-    background:
-            var(--color-surface);
+    background: var(--color-surface);
 
-    border:
-            1px solid
-            var(--color-border);
+    border: 1px solid var(--color-border);
 
-    border-radius:
-            var(--radius-md);
+    border-radius: var(--radius-md);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 }
-
 
 .eventForm__markdownHelpGrid code {
     flex-shrink: 0;
 
-    padding:
-            0.1rem
-            0.35rem;
+    padding: 0.1rem 0.35rem;
 
-    color:
-            var(--color-brand-hover);
+    color: var(--color-brand-hover);
 
-    background:
-            var(--color-bg);
+    background: var(--color-bg);
 
-    border:
-            1px solid
-            var(--color-border);
+    border: 1px solid var(--color-border);
 
-    border-radius:
-            var(--radius-sm);
+    border-radius: var(--radius-sm);
 
     font-family:
-            ui-monospace,
-            SFMono-Regular,
-            Menlo,
-            Monaco,
-            Consolas,
-            "Liberation Mono",
-            monospace;
+        ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
-    font-size:
-            0.85em;
+    font-size: 0.85em;
 }
-
 
 @media (max-width: 820px) {
-
     .eventForm__markdownHelpGrid {
-        grid-template-columns:
-            repeat(
-                2,
-                minmax(0, 1fr)
-            );
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
 }
-
 
 @media (max-width: 520px) {
-
     .eventForm__markdownHelpGrid {
-        grid-template-columns:
-            1fr;
+        grid-template-columns: 1fr;
     }
-
 }
-
-
-/* =========================================================
-   Two columns
-   ========================================================= */
 
 .eventForm__twoColumns {
     width: 100%;
 
     display: grid;
 
-    grid-template-columns:
-        repeat(
-            2,
-            minmax(0, 1fr)
-        );
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 
     gap: var(--space-5);
 }
-
-
-/* =========================================================
-   Textarea field
-   ========================================================= */
 
 .eventForm__textareaField {
     min-width: 0;
@@ -292,18 +182,13 @@
     gap: var(--space-2);
 }
 
-
 .eventForm__textareaField label {
-    color:
-            var(--color-text);
+    color: var(--color-text);
 
-    font-size:
-            var(--font-size-sm);
+    font-size: var(--font-size-sm);
 
-    font-weight:
-            var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
 }
-
 
 .eventForm__textareaField textarea {
     width: 100%;
@@ -311,71 +196,47 @@
 
     resize: vertical;
 
-    padding:
-            var(--space-3)
-            var(--space-4);
+    padding: var(--space-3) var(--space-4);
 
-    color:
-            var(--color-text);
+    color: var(--color-text);
 
-    background:
-            var(--color-bg);
+    background: var(--color-bg);
 
-    border:
-            1px solid
-            var(--color-border);
+    border: 1px solid var(--color-border);
 
-    border-radius:
-            var(--radius-lg);
+    border-radius: var(--radius-lg);
 
     font: inherit;
 
-    font-size:
-            var(--font-size-sm);
+    font-size: var(--font-size-sm);
 
-    line-height:
-            var(--line-height-relaxed);
+    line-height: var(--line-height-relaxed);
 
     outline: none;
 
     transition:
-            border-color var(--transition-base),
-            background-color var(--transition-base),
-            box-shadow var(--transition-base);
+        border-color var(--transition-base),
+        background-color var(--transition-base),
+        box-shadow var(--transition-base);
 }
-
 
 .eventForm__textareaField textarea::placeholder {
-    color:
-            var(--color-text-subtle);
+    color: var(--color-text-subtle);
 }
-
 
 .eventForm__textareaField textarea:hover:not(:disabled) {
-    border-color:
-            var(--color-border-strong);
+    border-color: var(--color-border-strong);
 }
-
 
 .eventForm__textareaField textarea:focus {
-    border-color:
-            var(--color-border-focus);
+    border-color: var(--color-border-focus);
 
-    box-shadow:
-            0 0 0 3px
-            color-mix(
-                    in srgb,
-                    var(--color-border-focus) 15%,
-                    transparent
-            );
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-border-focus) 15%, transparent);
 }
-
 
 .eventForm__textareaField textarea[aria-invalid="true"] {
-    border-color:
-            var(--color-error);
+    border-color: var(--color-error);
 }
-
 
 .eventForm__textareaField textarea:disabled {
     cursor: not-allowed;
@@ -383,31 +244,17 @@
     opacity: 0.65;
 }
 
-
-/* =========================================================
-   Field error
-   ========================================================= */
-
 .eventForm__fieldError {
     display: block;
 
-    color:
-            var(--color-error);
+    color: var(--color-error);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
-    font-weight:
-            var(--font-weight-medium);
+    font-weight: var(--font-weight-medium);
 
     line-height: 1.45;
 }
-
-
-/* =========================================================
-   EXISTING IMAGES
-   Edit mode
-   ========================================================= */
 
 .eventForm__currentImages {
     width: 100%;
@@ -419,33 +266,14 @@
 
     gap: var(--space-4);
 
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-surface) 92%,
-                    var(--color-bg)
-            );
+    background: color-mix(in srgb, var(--color-surface) 92%, var(--color-bg));
 
-    border:
-            1px solid
-            var(--color-border);
+    border: 1px solid var(--color-border);
 
-    border-radius:
-            var(--radius-xl);
+    border-radius: var(--radius-xl);
 
-    box-shadow:
-            inset 0 1px 0
-            color-mix(
-                    in srgb,
-                    var(--color-text) 3%,
-                    transparent
-            );
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text) 3%, transparent);
 }
-
-
-/* =========================================================
-   Existing images header
-   ========================================================= */
 
 .eventForm__currentImagesHeader {
     width: 100%;
@@ -457,7 +285,6 @@
     gap: var(--space-4);
 }
 
-
 .eventForm__currentImagesHeader > div {
     min-width: 0;
 
@@ -467,157 +294,92 @@
     gap: var(--space-1);
 }
 
-
 .eventForm__currentImagesHeader strong {
-    color:
-            var(--color-text);
+    color: var(--color-text);
 
-    font-size:
-            var(--font-size-sm);
+    font-size: var(--font-size-sm);
 
-    font-weight:
-            var(--font-weight-bold);
+    font-weight: var(--font-weight-bold);
 }
 
-
 .eventForm__currentImagesHeader span {
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
     line-height: 1.45;
 }
 
-
-/* =========================================================
-   Existing images counter
-   ========================================================= */
-
 .eventForm__currentImagesCount {
     flex-shrink: 0;
 
-    padding:
-            var(--space-1)
-            var(--space-3);
+    padding: var(--space-1) var(--space-3);
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
 
-    color:
-            var(--color-brand-hover) !important;
+    color: var(--color-brand-hover) !important;
 
-    background:
-            var(--color-brand-muted);
+    background: var(--color-brand-muted);
 
-    border:
-            1px solid
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 22%,
-                    var(--color-border)
-            );
+    border: 1px solid color-mix(in srgb, var(--color-brand) 22%, var(--color-border));
 
-    border-radius:
-            var(--radius-full);
+    border-radius: var(--radius-full);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
-    font-weight:
-            var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
 
     white-space: nowrap;
 }
-
-
-/* =========================================================
-   Existing image states
-   ========================================================= */
 
 .eventForm__currentImagesState {
     width: 100%;
 
     min-height: 4.5rem;
 
-    padding:
-            var(--space-3)
-            var(--space-4);
+    padding: var(--space-3) var(--space-4);
 
     display: flex;
     align-items: center;
 
     gap: var(--space-3);
 
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    background:
-            var(--color-bg);
+    background: var(--color-bg);
 
-    border:
-            1px dashed
-            var(--color-border);
+    border: 1px dashed var(--color-border);
 
-    border-radius:
-            var(--radius-lg);
+    border-radius: var(--radius-lg);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
     line-height: 1.5;
 }
-
 
 .eventForm__currentImagesState > svg {
     flex-shrink: 0;
 }
 
-
 .eventForm__currentImagesState--error {
-    color:
-            var(--color-error);
+    color: var(--color-error);
 
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-error) 5%,
-                    var(--color-bg)
-            );
+    background: color-mix(in srgb, var(--color-error) 5%, var(--color-bg));
 
-    border-color:
-            color-mix(
-                    in srgb,
-                    var(--color-error) 30%,
-                    var(--color-border)
-            );
+    border-color: color-mix(in srgb, var(--color-error) 30%, var(--color-border));
 }
-
-
-/* =========================================================
-   Existing images grid
-   ========================================================= */
 
 .eventForm__currentImagesGrid {
     width: 100%;
 
     display: grid;
 
-    grid-template-columns:
-        repeat(
-            4,
-            minmax(0, 1fr)
-        );
+    grid-template-columns: repeat(4, minmax(0, 1fr));
 
     gap: var(--space-3);
 }
-
-
-/* =========================================================
-   Existing image card
-   ========================================================= */
 
 .eventForm__currentImage {
     position: relative;
@@ -628,39 +390,29 @@
 
     overflow: hidden;
 
-    background:
-            var(--color-bg);
+    background: var(--color-bg);
 
-    border:
-            1px solid
-            var(--color-border);
+    border: 1px solid var(--color-border);
 
-    border-radius:
-            var(--radius-lg);
+    border-radius: var(--radius-lg);
 
-    box-shadow:
-            var(--shadow-sm);
+    box-shadow: var(--shadow-sm);
 
     isolation: isolate;
 
     transition:
-            transform var(--transition-base),
-            border-color var(--transition-base),
-            box-shadow var(--transition-base);
+        transform var(--transition-base),
+        border-color var(--transition-base),
+        box-shadow var(--transition-base);
 }
-
 
 .eventForm__currentImage:hover {
-    border-color:
-            var(--color-border-strong);
+    border-color: var(--color-border-strong);
 
-    box-shadow:
-            var(--shadow-md);
+    box-shadow: var(--shadow-md);
 
-    transform:
-            translateY(-2px);
+    transform: translateY(-2px);
 }
-
 
 .eventForm__currentImage img {
     width: 100%;
@@ -672,20 +424,13 @@
     object-position: center;
 
     transition:
-            transform var(--transition-slow),
-            filter var(--transition-slow);
+        transform var(--transition-slow),
+        filter var(--transition-slow);
 }
-
 
 .eventForm__currentImage:hover img {
-    transform:
-            scale(1.025);
+    transform: scale(1.025);
 }
-
-
-/* =========================================================
-   Existing image number
-   ========================================================= */
 
 .eventForm__currentImageNumber {
     position: absolute;
@@ -698,9 +443,7 @@
     min-width: 1.8rem;
     height: 1.8rem;
 
-    padding:
-            0
-            var(--space-2);
+    padding: 0 var(--space-2);
 
     display: inline-flex;
     align-items: center;
@@ -708,75 +451,34 @@
 
     color: #ffffff;
 
-    background:
-            rgba(
-                    0,
-                    0,
-                    0,
-                    0.68
-            );
+    background: rgba(0, 0, 0, 0.68);
 
-    border:
-            1px solid
-            rgba(
-                    255,
-                    255,
-                    255,
-                    0.18
-            );
+    border: 1px solid rgba(255, 255, 255, 0.18);
 
-    border-radius:
-            var(--radius-full);
+    border-radius: var(--radius-full);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
-    font-weight:
-            var(--font-weight-bold);
+    font-weight: var(--font-weight-bold);
 
     line-height: 1;
 
-    box-shadow:
-            0 2px 8px
-            rgba(
-                    0,
-                    0,
-                    0,
-                    0.18
-            );
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
 
-    backdrop-filter:
-            blur(8px);
+    backdrop-filter: blur(8px);
 
-    -webkit-backdrop-filter:
-            blur(8px);
+    -webkit-backdrop-filter: blur(8px);
 }
-
-
-/* =========================================================
-   Existing images loader
-   ========================================================= */
 
 .eventForm__imageSpinner {
-    animation:
-            eventFormImageSpin
-            0.8s
-            linear
-            infinite;
+    animation: eventFormImageSpin 0.8s linear infinite;
 }
-
 
 @keyframes eventFormImageSpin {
     to {
-        transform:
-                rotate(360deg);
+        transform: rotate(360deg);
     }
 }
-
-
-/* =========================================================
-   New images area
-   ========================================================= */
 
 .eventForm__images {
     width: 100%;
@@ -787,11 +489,6 @@
     gap: var(--space-4);
 }
 
-
-/* =========================================================
-   Image selector
-   ========================================================= */
-
 .eventForm__imageSelector {
     position: relative;
 
@@ -799,8 +496,7 @@
 
     min-height: 8rem;
 
-    padding:
-            var(--space-5);
+    padding: var(--space-5);
 
     display: grid;
 
@@ -815,49 +511,32 @@
 
     cursor: pointer;
 
-    background:
-            var(--color-bg);
+    background: var(--color-bg);
 
-    border:
-            1px dashed
-            var(--color-border-strong);
+    border: 1px dashed var(--color-border-strong);
 
-    border-radius:
-            var(--radius-xl);
+    border-radius: var(--radius-xl);
 
     transition:
-            background-color var(--transition-base),
-            border-color var(--transition-base),
-            box-shadow var(--transition-base),
-            transform var(--transition-base);
+        background-color var(--transition-base),
+        border-color var(--transition-base),
+        box-shadow var(--transition-base),
+        transform var(--transition-base);
 }
-
 
 .eventForm__imageSelector:hover {
-    background:
-            var(--color-surface-hover);
+    background: var(--color-surface-hover);
 
-    border-color:
-            var(--color-brand);
+    border-color: var(--color-brand);
 
-    box-shadow:
-            var(--shadow-sm);
+    box-shadow: var(--shadow-sm);
 }
-
 
 .eventForm__imageSelector:focus-within {
-    border-color:
-            var(--color-border-focus);
+    border-color: var(--color-border-focus);
 
-    box-shadow:
-            0 0 0 3px
-            color-mix(
-                    in srgb,
-                    var(--color-border-focus) 15%,
-                    transparent
-            );
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-border-focus) 15%, transparent);
 }
-
 
 .eventForm__imageSelector--disabled {
     cursor: not-allowed;
@@ -866,11 +545,6 @@
 
     pointer-events: none;
 }
-
-
-/* =========================================================
-   Hidden input
-   ========================================================= */
 
 .eventForm__imageSelector input[type="file"] {
     position: absolute;
@@ -887,11 +561,6 @@
     pointer-events: none;
 }
 
-
-/* =========================================================
-   Selector icon
-   ========================================================= */
-
 .eventForm__imageSelectorIcon {
     width: 3.25rem;
     height: 3.25rem;
@@ -902,28 +571,14 @@
 
     flex-shrink: 0;
 
-    color:
-            var(--color-brand-hover);
+    color: var(--color-brand-hover);
 
-    background:
-            var(--color-brand-muted);
+    background: var(--color-brand-muted);
 
-    border:
-            1px solid
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 20%,
-                    var(--color-border)
-            );
+    border: 1px solid color-mix(in srgb, var(--color-brand) 20%, var(--color-border));
 
-    border-radius:
-            var(--radius-lg);
+    border-radius: var(--radius-lg);
 }
-
-
-/* =========================================================
-   Selector content
-   ========================================================= */
 
 .eventForm__imageSelectorContent {
     min-width: 0;
@@ -934,40 +589,26 @@
     gap: var(--space-1);
 }
 
-
 .eventForm__imageSelectorContent strong {
-    color:
-            var(--color-text);
+    color: var(--color-text);
 
-    font-size:
-            var(--font-size-sm);
+    font-size: var(--font-size-sm);
 
-    font-weight:
-            var(--font-weight-bold);
+    font-weight: var(--font-weight-bold);
 }
 
-
 .eventForm__imageSelectorContent span {
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
     line-height: 1.5;
 }
 
-
-/* =========================================================
-   Selector button
-   ========================================================= */
-
 .eventForm__imageSelectorButton {
     min-height: 2.65rem;
 
-    padding:
-            0
-            var(--space-4);
+    padding: 0 var(--space-4);
 
     display: inline-flex;
     align-items: center;
@@ -975,68 +616,37 @@
 
     flex-shrink: 0;
 
-    color:
-            var(--color-text);
+    color: var(--color-text);
 
-    background:
-            var(--color-surface);
+    background: var(--color-surface);
 
-    border:
-            1px solid
-            var(--color-border);
+    border: 1px solid var(--color-border);
 
-    border-radius:
-            var(--radius-lg);
+    border-radius: var(--radius-lg);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
-    font-weight:
-            var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
 
-    box-shadow:
-            var(--shadow-sm);
+    box-shadow: var(--shadow-sm);
 }
-
-
-/* =========================================================
-   Selected images
-   ========================================================= */
 
 .eventForm__selectedImages {
     width: 100%;
 
-    padding:
-            var(--space-4);
+    padding: var(--space-4);
 
     display: flex;
     flex-direction: column;
 
     gap: var(--space-4);
 
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-brand-muted) 35%,
-                    var(--color-surface)
-            );
+    background: color-mix(in srgb, var(--color-brand-muted) 35%, var(--color-surface));
 
-    border:
-            1px solid
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 18%,
-                    var(--color-border)
-            );
+    border: 1px solid color-mix(in srgb, var(--color-brand) 18%, var(--color-border));
 
-    border-radius:
-            var(--radius-xl);
+    border-radius: var(--radius-xl);
 }
-
-
-/* =========================================================
-   Selected images header
-   ========================================================= */
 
 .eventForm__selectedImagesHeader {
     width: 100%;
@@ -1048,7 +658,6 @@
     gap: var(--space-4);
 }
 
-
 .eventForm__selectedImagesHeader > div {
     min-width: 0;
 
@@ -1058,31 +667,19 @@
     gap: var(--space-1);
 }
 
-
 .eventForm__selectedImagesHeader strong {
-    color:
-            var(--color-text);
+    color: var(--color-text);
 
-    font-size:
-            var(--font-size-sm);
+    font-size: var(--font-size-sm);
 
-    font-weight:
-            var(--font-weight-bold);
+    font-weight: var(--font-weight-bold);
 }
-
 
 .eventForm__selectedImagesHeader span {
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 }
-
-
-/* =========================================================
-   Clear images
-   ========================================================= */
 
 .eventForm__clearImages {
     padding: 0;
@@ -1093,43 +690,30 @@
 
     appearance: none;
 
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    background:
-            transparent;
+    background: transparent;
 
     border: 0;
 
     font: inherit;
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
-    font-weight:
-            var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
 
-    transition:
-            color var(--transition-fast);
+    transition: color var(--transition-fast);
 }
-
 
 .eventForm__clearImages:hover:not(:disabled) {
-    color:
-            var(--color-error);
+    color: var(--color-error);
 }
-
 
 .eventForm__clearImages:disabled {
     cursor: not-allowed;
 
     opacity: 0.5;
 }
-
-
-/* =========================================================
-   Selected images list
-   ========================================================= */
 
 .eventForm__imageList {
     width: 100%;
@@ -1140,18 +724,12 @@
     gap: var(--space-2);
 }
 
-
-/* =========================================================
-   Selected image item
-   ========================================================= */
-
 .eventForm__imageItem {
     width: 100%;
 
     min-width: 0;
 
-    padding:
-            var(--space-3);
+    padding: var(--space-3);
 
     display: grid;
 
@@ -1164,21 +742,12 @@
 
     gap: var(--space-3);
 
-    background:
-            var(--color-surface);
+    background: var(--color-surface);
 
-    border:
-            1px solid
-            var(--color-border);
+    border: 1px solid var(--color-border);
 
-    border-radius:
-            var(--radius-lg);
+    border-radius: var(--radius-lg);
 }
-
-
-/* =========================================================
-   Selected image status
-   ========================================================= */
 
 .eventForm__imageStatus {
     width: 2.25rem;
@@ -1190,24 +759,12 @@
 
     flex-shrink: 0;
 
-    color:
-            var(--color-success);
+    color: var(--color-success);
 
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-success) 10%,
-                    transparent
-            );
+    background: color-mix(in srgb, var(--color-success) 10%, transparent);
 
-    border-radius:
-            var(--radius-full);
+    border-radius: var(--radius-full);
 }
-
-
-/* =========================================================
-   Selected image info
-   ========================================================= */
 
 .eventForm__imageInfo {
     min-width: 0;
@@ -1218,37 +775,25 @@
     gap: 2px;
 }
 
-
 .eventForm__imageInfo strong {
     overflow: hidden;
 
-    color:
-            var(--color-text);
+    color: var(--color-text);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
-    font-weight:
-            var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
 
     text-overflow: ellipsis;
 
     white-space: nowrap;
 }
 
-
 .eventForm__imageInfo span {
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 }
-
-
-/* =========================================================
-   Remove selected image
-   ========================================================= */
 
 .eventForm__removeImage {
     width: 2.25rem;
@@ -1266,45 +811,27 @@
 
     appearance: none;
 
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    background:
-            transparent;
+    background: transparent;
 
-    border:
-            1px solid
-            transparent;
+    border: 1px solid transparent;
 
-    border-radius:
-            var(--radius-md);
+    border-radius: var(--radius-md);
 
     transition:
-            color var(--transition-fast),
-            background-color var(--transition-fast),
-            border-color var(--transition-fast);
+        color var(--transition-fast),
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
 }
-
 
 .eventForm__removeImage:hover:not(:disabled) {
-    color:
-            var(--color-error);
+    color: var(--color-error);
 
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-error) 7%,
-                    transparent
-            );
+    background: color-mix(in srgb, var(--color-error) 7%, transparent);
 
-    border-color:
-            color-mix(
-                    in srgb,
-                    var(--color-error) 18%,
-                    transparent
-            );
+    border-color: color-mix(in srgb, var(--color-error) 18%, transparent);
 }
-
 
 .eventForm__removeImage:disabled {
     cursor: not-allowed;
@@ -1312,114 +839,70 @@
     opacity: 0.5;
 }
 
-
-/* =========================================================
-   Images notice
-   ========================================================= */
-
 .eventForm__imagesNotice {
     width: 100%;
 
-    padding-top:
-            var(--space-3);
+    padding-top: var(--space-3);
 
     display: flex;
     align-items: flex-start;
 
     gap: var(--space-2);
 
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    border-top:
-            1px solid
-            var(--color-border-soft);
+    border-top: 1px solid var(--color-border-soft);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
     line-height: 1.5;
 }
-
 
 .eventForm__imagesNotice > svg {
     flex-shrink: 0;
 
     margin-top: 1px;
 
-    color:
-            var(--color-success);
+    color: var(--color-success);
 }
-
-
-/* =========================================================
-   Server error
-   ========================================================= */
 
 .eventForm__error {
     width: 100%;
 
-    padding:
-            var(--space-4)
-            var(--space-5);
+    padding: var(--space-4) var(--space-5);
 
     display: flex;
     flex-direction: column;
 
     gap: var(--space-1);
 
-    color:
-            var(--color-error);
+    color: var(--color-error);
 
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-error) 5%,
-                    var(--color-surface)
-            );
+    background: color-mix(in srgb, var(--color-error) 5%, var(--color-surface));
 
-    border:
-            1px solid
-            color-mix(
-                    in srgb,
-                    var(--color-error) 25%,
-                    var(--color-border)
-            );
+    border: 1px solid color-mix(in srgb, var(--color-error) 25%, var(--color-border));
 
-    border-radius:
-            var(--radius-xl);
+    border-radius: var(--radius-xl);
 }
-
 
 .eventForm__error strong {
-    font-size:
-            var(--font-size-sm);
+    font-size: var(--font-size-sm);
 
-    font-weight:
-            var(--font-weight-bold);
+    font-weight: var(--font-weight-bold);
 }
 
-
 .eventForm__error span {
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
     line-height: 1.5;
 }
 
-
-/* =========================================================
-   Actions
-   ========================================================= */
-
 .eventForm__actions {
     width: 100%;
 
-    padding-top:
-            var(--space-2);
+    padding-top: var(--space-2);
 
     display: flex;
     align-items: center;
@@ -1428,50 +911,24 @@
     gap: var(--space-3);
 }
 
-
-/* =========================================================
-   Desktop medium
-   ========================================================= */
-
 @media (max-width: 1100px) {
-
     .eventForm__currentImagesGrid {
-        grid-template-columns:
-            repeat(
-                3,
-                minmax(0, 1fr)
-            );
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-
 }
 
-
-/* =========================================================
-   Tablet
-   ========================================================= */
-
 @media (max-width: 820px) {
-
     .eventForm__section {
-        padding:
-                var(--space-5);
+        padding: var(--space-5);
     }
-
 
     .eventForm__twoColumns {
-        grid-template-columns:
-            1fr;
+        grid-template-columns: 1fr;
     }
-
 
     .eventForm__currentImagesGrid {
-        grid-template-columns:
-            repeat(
-                3,
-                minmax(0, 1fr)
-            );
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-
 
     .eventForm__imageSelector {
         grid-template-columns:
@@ -1481,157 +938,93 @@
         align-items: center;
     }
 
+    .eventForm__imageSelectorButton {
+        grid-column: 1 / -1;
+
+        width: 100%;
+    }
+}
+
+@media (max-width: 640px) {
+    .eventForm {
+        gap: var(--space-6);
+    }
+
+    .eventForm__fields {
+        gap: var(--space-6);
+    }
+
+    .eventForm__section {
+        padding: var(--space-4);
+
+        gap: var(--space-5);
+
+        border-radius: var(--radius-lg);
+    }
+
+    .eventForm__currentImages {
+        padding: var(--space-3);
+
+        border-radius: var(--radius-lg);
+    }
+
+    .eventForm__currentImagesHeader {
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        gap: var(--space-2);
+    }
+
+    .eventForm__currentImagesGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: var(--space-2);
+    }
+
+    .eventForm__currentImage {
+        aspect-ratio: 1 / 1;
+
+        border-radius: var(--radius-md);
+    }
+
+    .eventForm__imageSelector {
+        min-height: auto;
+
+        padding: var(--space-4);
+
+        grid-template-columns: 1fr;
+
+        justify-items: center;
+
+        text-align: center;
+    }
+
+    .eventForm__imageSelectorIcon {
+        width: 3rem;
+
+        height: 3rem;
+    }
+
+    .eventForm__imageSelectorContent {
+        align-items: center;
+    }
 
     .eventForm__imageSelectorButton {
-        grid-column:
-                1 / -1;
+        grid-column: auto;
 
         width: 100%;
     }
 
-}
-
-
-/* =========================================================
-   Mobile
-   ========================================================= */
-
-@media (max-width: 640px) {
-
-    .eventForm {
-        gap:
-                var(--space-6);
-    }
-
-
-    .eventForm__fields {
-        gap:
-                var(--space-6);
-    }
-
-
-    .eventForm__section {
-        padding:
-                var(--space-4);
-
-        gap:
-                var(--space-5);
-
-        border-radius:
-                var(--radius-lg);
-    }
-
-
-    /* =========================
-       Existing images
-       ========================= */
-
-    .eventForm__currentImages {
-        padding:
-                var(--space-3);
-
-        border-radius:
-                var(--radius-lg);
-    }
-
-
-    .eventForm__currentImagesHeader {
-        align-items:
-                flex-start;
-
-        flex-direction:
-                column;
-
-        gap:
-                var(--space-2);
-    }
-
-
-    .eventForm__currentImagesGrid {
-        grid-template-columns:
-            repeat(
-                2,
-                minmax(0, 1fr)
-            );
-
-        gap:
-                var(--space-2);
-    }
-
-
-    .eventForm__currentImage {
-        aspect-ratio:
-                1 / 1;
-
-        border-radius:
-                var(--radius-md);
-    }
-
-
-    /* =========================
-       Upload selector
-       ========================= */
-
-    .eventForm__imageSelector {
-        min-height:
-                auto;
-
-        padding:
-                var(--space-4);
-
-        grid-template-columns:
-            1fr;
-
-        justify-items:
-                center;
-
-        text-align:
-                center;
-    }
-
-
-    .eventForm__imageSelectorIcon {
-        width:
-                3rem;
-
-        height:
-                3rem;
-    }
-
-
-    .eventForm__imageSelectorContent {
-        align-items:
-                center;
-    }
-
-
-    .eventForm__imageSelectorButton {
-        grid-column:
-                auto;
-
-        width:
-                100%;
-    }
-
-
-    /* =========================
-       Selected images
-       ========================= */
-
     .eventForm__selectedImages {
-        padding:
-                var(--space-3);
+        padding: var(--space-3);
     }
-
 
     .eventForm__selectedImagesHeader {
-        align-items:
-                flex-start;
+        align-items: flex-start;
 
-        flex-direction:
-                column;
+        flex-direction: column;
     }
-
 
     .eventForm__imageItem {
         grid-template-columns:
@@ -1639,123 +1032,71 @@
             minmax(0, 1fr)
             auto;
 
-        gap:
-                var(--space-2);
+        gap: var(--space-2);
     }
-
-
-    /* =========================
-       Actions
-       ========================= */
 
     .eventForm__actions {
-        flex-direction:
-                column-reverse;
+        flex-direction: column-reverse;
 
-        align-items:
-                stretch;
+        align-items: stretch;
     }
-
 
     .eventForm__actions > * {
-        width:
-                100%;
+        width: 100%;
     }
-
 }
-
-
-/* =========================================================
-   Small mobile
-   ========================================================= */
 
 @media (max-width: 420px) {
-
     .eventForm__currentImagesGrid {
-        grid-template-columns:
-            repeat(
-                2,
-                minmax(0, 1fr)
-            );
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
 
     .eventForm__currentImageNumber {
-        top:
-                var(--space-1);
+        top: var(--space-1);
 
-        left:
-                var(--space-1);
+        left: var(--space-1);
 
-        min-width:
-                1.6rem;
+        min-width: 1.6rem;
 
-        height:
-                1.6rem;
+        height: 1.6rem;
 
-        font-size:
-                0.7rem;
+        font-size: 0.7rem;
     }
-
 
     .eventForm__imageItem {
-        padding:
-                var(--space-2);
+        padding: var(--space-2);
     }
-
 
     .eventForm__imageStatus {
-        width:
-                2rem;
+        width: 2rem;
 
-        height:
-                2rem;
+        height: 2rem;
     }
-
 
     .eventForm__removeImage {
-        width:
-                2rem;
+        width: 2rem;
 
-        height:
-                2rem;
+        height: 2rem;
     }
-
 }
-
-/* =========================================================
-   Selected Work
-   ========================================================= */
 
 .eventForm__selectedWork {
     width: 100%;
 
-    padding:
-            var(--space-4)
-            var(--space-5);
+    padding: var(--space-4) var(--space-5);
 
     display: flex;
     align-items: center;
     justify-content: space-between;
 
-    gap:
-            var(--space-5);
+    gap: var(--space-5);
 
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-brand-muted) 30%,
-                    var(--color-bg)
-            );
+    background: color-mix(in srgb, var(--color-brand-muted) 30%, var(--color-bg));
 
-    border:
-            1px solid
-            var(--color-border);
+    border: 1px solid var(--color-border);
 
-    border-radius:
-            var(--radius-xl);
+    border-radius: var(--radius-xl);
 }
-
 
 .eventForm__selectedWorkInfo {
     min-width: 0;
@@ -1763,40 +1104,26 @@
     display: flex;
     flex-direction: column;
 
-    gap:
-            var(--space-1);
+    gap: var(--space-1);
 }
-
 
 .eventForm__selectedWorkInfo strong {
-    color:
-            var(--color-text);
+    color: var(--color-text);
 
-    font-size:
-            var(--font-size-sm);
+    font-size: var(--font-size-sm);
 
-    font-weight:
-            var(--font-weight-bold);
+    font-weight: var(--font-weight-bold);
 }
-
 
 .eventForm__selectedWorkInfo span {
     max-width: 38rem;
 
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
-    line-height:
-            1.5;
+    line-height: 1.5;
 }
-
-
-/* =========================================================
-   Switch
-   ========================================================= */
 
 .eventForm__switch {
     position: relative;
@@ -1804,8 +1131,7 @@
     width: 3rem;
     height: 1.7rem;
 
-    flex:
-            0 0 auto;
+    flex: 0 0 auto;
 
     padding: 0;
 
@@ -1813,27 +1139,19 @@
 
     appearance: none;
 
-    background:
-            var(--color-border-strong);
+    background: var(--color-border-strong);
 
-    border:
-            1px solid
-            var(--color-border-strong);
+    border: 1px solid var(--color-border-strong);
 
-    border-radius:
-            var(--radius-full);
+    border-radius: var(--radius-full);
 
     outline: none;
 
     transition:
-            background-color
-            var(--transition-base),
-            border-color
-            var(--transition-base),
-            box-shadow
-            var(--transition-base);
+        background-color var(--transition-base),
+        border-color var(--transition-base),
+        box-shadow var(--transition-base);
 }
-
 
 .eventForm__switchThumb {
     position: absolute;
@@ -1844,266 +1162,148 @@
     width: 1.2rem;
     height: 1.2rem;
 
-    background:
-            #ffffff;
+    background: #ffffff;
 
-    border-radius:
-            var(--radius-full);
+    border-radius: var(--radius-full);
 
-    box-shadow:
-            var(--shadow-sm);
+    box-shadow: var(--shadow-sm);
 
-    transform:
-            translateY(-50%);
+    transform: translateY(-50%);
 
-    transition:
-            left
-            var(--transition-base);
+    transition: left var(--transition-base);
 }
-
 
 .eventForm__switch--checked {
-    background:
-            var(--color-brand);
+    background: var(--color-brand);
 
-    border-color:
-            var(--color-brand);
+    border-color: var(--color-brand);
 }
 
-
-.eventForm__switch--checked
-.eventForm__switchThumb {
-    left:
-            calc(
-                    100% -
-                    1.2rem -
-                    3px
-            );
+.eventForm__switch--checked .eventForm__switchThumb {
+    left: calc(100% - 1.2rem - 3px);
 }
-
 
 .eventForm__switch:focus-visible {
-    box-shadow:
-            0 0 0 3px
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 20%,
-                    transparent
-            );
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 20%, transparent);
 }
-
 
 .eventForm__switch:disabled {
-    cursor:
-            not-allowed;
+    cursor: not-allowed;
 
-    opacity:
-            0.6;
+    opacity: 0.6;
 }
-
-
-/* =========================================================
-   Existing cover
-   ========================================================= */
 
 .eventForm__currentImage--cover {
-    border-color:
-            var(--color-brand);
+    border-color: var(--color-brand);
 
     box-shadow:
-            0 0 0 2px
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 18%,
-                    transparent
-            ),
-            var(--shadow-md);
+        0 0 0 2px color-mix(in srgb, var(--color-brand) 18%, transparent),
+        var(--shadow-md);
 }
-
-
-/* =========================================================
-   Cover badge
-   ========================================================= */
 
 .eventForm__coverBadge {
     position: absolute;
 
-    top:
-            var(--space-2);
+    top: var(--space-2);
 
-    right:
-            var(--space-2);
+    right: var(--space-2);
 
     z-index: 3;
 
     min-height: 1.8rem;
 
-    padding:
-            0
-            var(--space-2);
+    padding: 0 var(--space-2);
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
 
-    gap:
-            4px;
+    gap: 4px;
 
-    color:
-            #ffffff;
+    color: #ffffff;
 
-    background:
-            var(--color-brand);
+    background: var(--color-brand);
 
-    border:
-            1px solid
-            color-mix(
-                    in srgb,
-                    #ffffff 20%,
-                    transparent
-            );
+    border: 1px solid color-mix(in srgb, #ffffff 20%, transparent);
 
-    border-radius:
-            var(--radius-full);
+    border-radius: var(--radius-full);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
-    font-weight:
-            var(--font-weight-bold);
+    font-weight: var(--font-weight-bold);
 
-    box-shadow:
-            var(--shadow-sm);
+    box-shadow: var(--shadow-sm);
 }
-
-
-/* =========================================================
-   Existing cover button
-   ========================================================= */
 
 .eventForm__coverButton {
     position: absolute;
 
-    right:
-            var(--space-2);
+    right: var(--space-2);
 
-    bottom:
-            var(--space-2);
+    bottom: var(--space-2);
 
-    left:
-            var(--space-2);
+    left: var(--space-2);
 
     z-index: 3;
 
     min-height: 2.25rem;
 
-    padding:
-            0
-            var(--space-3);
+    padding: 0 var(--space-3);
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
 
-    gap:
-            var(--space-2);
+    gap: var(--space-2);
 
     cursor: pointer;
 
-    color:
-            #ffffff;
+    color: #ffffff;
 
-    background:
-            rgba(
-                    0,
-                    0,
-                    0,
-                    0.62
-            );
+    background: rgba(0, 0, 0, 0.62);
 
-    border:
-            1px solid
-            rgba(
-                    255,
-                    255,
-                    255,
-                    0.18
-            );
+    border: 1px solid rgba(255, 255, 255, 0.18);
 
-    border-radius:
-            var(--radius-lg);
+    border-radius: var(--radius-lg);
 
     font: inherit;
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
-    font-weight:
-            var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
 
-    backdrop-filter:
-            blur(10px);
+    backdrop-filter: blur(10px);
 
-    -webkit-backdrop-filter:
-            blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 
     transition:
-            background-color
-            var(--transition-base),
-            border-color
-            var(--transition-base);
+        background-color var(--transition-base),
+        border-color var(--transition-base);
 }
-
 
 .eventForm__coverButton:hover:not(:disabled) {
-    background:
-            rgba(
-                    0,
-                    0,
-                    0,
-                    0.82
-            );
+    background: rgba(0, 0, 0, 0.82);
 
-    border-color:
-            rgba(
-                    255,
-                    255,
-                    255,
-                    0.35
-            );
+    border-color: rgba(255, 255, 255, 0.35);
 }
-
 
 .eventForm__coverButton--active {
-    background:
-            var(--color-brand);
+    background: var(--color-brand);
 
-    border-color:
-            var(--color-brand);
+    border-color: var(--color-brand);
 }
-
 
 .eventForm__coverButton--active:hover:not(:disabled) {
-    background:
-            var(--color-brand-hover);
+    background: var(--color-brand-hover);
 
-    border-color:
-            var(--color-brand-hover);
+    border-color: var(--color-brand-hover);
 }
-
 
 .eventForm__coverButton:disabled {
-    cursor:
-            not-allowed;
+    cursor: not-allowed;
 
-    opacity:
-            0.65;
+    opacity: 0.65;
 }
-
-
-/* =========================================================
-   New image cover
-   ========================================================= */
 
 .eventForm__imageItem {
     grid-template-columns:
@@ -2113,55 +1313,30 @@
         auto;
 }
 
-
 .eventForm__imageItem--cover {
-    border-color:
-            var(--color-brand);
+    border-color: var(--color-brand);
 
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-brand-muted) 30%,
-                    var(--color-surface)
-            );
+    background: color-mix(in srgb, var(--color-brand-muted) 30%, var(--color-surface));
 
-    box-shadow:
-            0 0 0 1px
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 14%,
-                    transparent
-            );
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-brand) 14%, transparent);
 }
 
+.eventForm__imageItem--cover .eventForm__imageStatus {
+    color: var(--color-brand);
 
-.eventForm__imageItem--cover
-.eventForm__imageStatus {
-    color:
-            var(--color-brand);
-
-    background:
-            var(--color-brand-muted);
+    background: var(--color-brand-muted);
 }
-
-
-/* =========================================================
-   New cover button
-   ========================================================= */
 
 .eventForm__newCoverButton {
     min-height: 2.25rem;
 
-    padding:
-            0
-            var(--space-3);
+    padding: 0 var(--space-3);
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
 
-    gap:
-            var(--space-2);
+    gap: var(--space-2);
 
     flex-shrink: 0;
 
@@ -2169,88 +1344,54 @@
 
     appearance: none;
 
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    background:
-            var(--color-bg);
+    background: var(--color-bg);
 
-    border:
-            1px solid
-            var(--color-border);
+    border: 1px solid var(--color-border);
 
-    border-radius:
-            var(--radius-lg);
+    border-radius: var(--radius-lg);
 
     font: inherit;
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
-    font-weight:
-            var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
 
     transition:
-            color
-            var(--transition-fast),
-            background-color
-            var(--transition-fast),
-            border-color
-            var(--transition-fast);
+        color var(--transition-fast),
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
 }
-
 
 .eventForm__newCoverButton:hover:not(:disabled) {
-    color:
-            var(--color-brand-hover);
+    color: var(--color-brand-hover);
 
-    background:
-            var(--color-brand-muted);
+    background: var(--color-brand-muted);
 
-    border-color:
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 35%,
-                    var(--color-border)
-            );
+    border-color: color-mix(in srgb, var(--color-brand) 35%, var(--color-border));
 }
-
 
 .eventForm__newCoverButton--active {
-    color:
-            var(--color-brand-hover);
+    color: var(--color-brand-hover);
 
-    background:
-            var(--color-brand-muted);
+    background: var(--color-brand-muted);
 
-    border-color:
-            var(--color-brand);
+    border-color: var(--color-brand);
 }
-
 
 .eventForm__newCoverButton:disabled {
-    cursor:
-            not-allowed;
+    cursor: not-allowed;
 
-    opacity:
-            0.6;
+    opacity: 0.6;
 }
 
-
-/* =========================================================
-   Responsive
-   ========================================================= */
-
 @media (max-width: 640px) {
-
     .eventForm__selectedWork {
-        align-items:
-                center;
+        align-items: center;
 
-        padding:
-                var(--space-4);
+        padding: var(--space-4);
     }
-
 
     .eventForm__imageItem {
         grid-template-columns:
@@ -2259,372 +1400,230 @@
             auto;
     }
 
-
     .eventForm__newCoverButton {
-        grid-column:
-                1 / -1;
+        grid-column: 1 / -1;
 
-        width:
-                100%;
+        width: 100%;
     }
-
 
     .eventForm__removeImage {
-        grid-column:
-                3;
+        grid-column: 3;
 
-        grid-row:
-                1;
+        grid-row: 1;
     }
 }
-
 
 @media (max-width: 420px) {
-
     .eventForm__selectedWork {
-        align-items:
-                flex-start;
+        align-items: flex-start;
     }
-
 
     .eventForm__newCoverButton span {
-        display:
-                inline;
+        display: inline;
     }
 }
-
-/* =========================================================
-   Categories
-   ========================================================= */
 
 .eventForm__categories {
-    display:
-            grid;
+    display: grid;
 
-    grid-template-columns:
-        repeat(
-            3,
-            minmax(
-                    0,
-                    1fr
-            )
-        );
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 
-    gap:
-            var(--space-3);
+    gap: var(--space-3);
 }
-
 
 .eventForm__category {
-    position:
-            relative;
+    position: relative;
 
-    min-width:
-            0;
+    min-width: 0;
 
-    min-height:
-            4.5rem;
+    min-height: 4.5rem;
 
-    padding:
-            var(--space-3)
-            var(--space-4);
+    padding: var(--space-3) var(--space-4);
 
-    display:
-            flex;
+    display: flex;
 
-    align-items:
-            center;
+    align-items: center;
 
-    gap:
-            var(--space-3);
+    gap: var(--space-3);
 
-    cursor:
-            pointer;
+    cursor: pointer;
 
-    appearance:
-            none;
+    appearance: none;
 
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    background:
-            var(--color-bg);
+    background: var(--color-bg);
 
-    border:
-            1px solid
-            var(--color-border);
+    border: 1px solid var(--color-border);
 
-    border-radius:
-            var(--radius-xl);
+    border-radius: var(--radius-xl);
 
-    font:
-            inherit;
+    font: inherit;
 
-    text-align:
-            left;
+    text-align: left;
 
     transition:
-            color
-            var(--transition-base),
-            background-color
-            var(--transition-base),
-            border-color
-            var(--transition-base),
-            box-shadow
-            var(--transition-base);
+        color var(--transition-base),
+        background-color var(--transition-base),
+        border-color var(--transition-base),
+        box-shadow var(--transition-base);
 }
-
 
 .eventForm__category:hover:not(:disabled) {
-    color:
-            var(--color-text);
+    color: var(--color-text);
 
-    background:
-            var(--color-surface-hover);
+    background: var(--color-surface-hover);
 
-    border-color:
-            var(--color-border-strong);
+    border-color: var(--color-border-strong);
 }
-
 
 .eventForm__category--selected {
-    color:
-            var(--color-brand-hover);
+    color: var(--color-brand-hover);
 
-    background:
-            var(--color-brand-muted);
+    background: var(--color-brand-muted);
 
-    border-color:
-            var(--color-brand);
+    border-color: var(--color-brand);
 
-    box-shadow:
-            0 0 0 1px
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 15%,
-                    transparent
-            );
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-brand) 15%, transparent);
 }
-
 
 .eventForm__category:focus-visible {
-    outline:
-            2px solid
-            var(--color-brand);
+    outline: 2px solid var(--color-brand);
 
-    outline-offset:
-            3px;
+    outline-offset: 3px;
 }
-
 
 .eventForm__category:disabled {
-    cursor:
-            not-allowed;
+    cursor: not-allowed;
 
-    opacity:
-            0.6;
+    opacity: 0.6;
 }
-
 
 .eventForm__categoryIcon {
-    width:
-            2.5rem;
+    width: 2.5rem;
 
-    height:
-            2.5rem;
+    height: 2.5rem;
 
-    flex:
-            0 0 auto;
+    flex: 0 0 auto;
 
-    display:
-            inline-flex;
+    display: inline-flex;
 
-    align-items:
-            center;
+    align-items: center;
 
-    justify-content:
-            center;
+    justify-content: center;
 
-    color:
-            var(--color-brand);
+    color: var(--color-brand);
 
-    background:
-            var(--color-brand-muted);
+    background: var(--color-brand-muted);
 
-    border-radius:
-            var(--radius-lg);
+    border-radius: var(--radius-lg);
 }
-
 
 .eventForm__categoryContent {
-    min-width:
-            0;
+    min-width: 0;
 
-    display:
-            flex;
+    display: flex;
 
-    flex-direction:
-            column;
+    flex-direction: column;
 
-    gap:
-            2px;
+    gap: 2px;
 }
-
 
 .eventForm__categoryContent strong {
-    overflow:
-            hidden;
+    overflow: hidden;
 
-    color:
-            inherit;
+    color: inherit;
 
-    font-size:
-            var(--font-size-sm);
+    font-size: var(--font-size-sm);
 
-    font-weight:
-            var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
 
-    text-overflow:
-            ellipsis;
+    text-overflow: ellipsis;
 
-    white-space:
-            nowrap;
+    white-space: nowrap;
 }
-
 
 .eventForm__categoryContent > span {
-    overflow:
-            hidden;
+    overflow: hidden;
 
-    color:
-            var(--color-text-subtle);
+    color: var(--color-text-subtle);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
-    text-overflow:
-            ellipsis;
+    text-overflow: ellipsis;
 
-    white-space:
-            nowrap;
+    white-space: nowrap;
 }
-
 
 .eventForm__categoryCheck {
-    width:
-            1.5rem;
+    width: 1.5rem;
 
-    height:
-            1.5rem;
+    height: 1.5rem;
 
-    margin-left:
-            auto;
+    margin-left: auto;
 
-    flex:
-            0 0 auto;
+    flex: 0 0 auto;
 
-    display:
-            inline-flex;
+    display: inline-flex;
 
-    align-items:
-            center;
+    align-items: center;
 
-    justify-content:
-            center;
+    justify-content: center;
 
-    color:
-            #ffffff;
+    color: #ffffff;
 
-    background:
-            var(--color-brand);
+    background: var(--color-brand);
 
-    border-radius:
-            var(--radius-full);
+    border-radius: var(--radius-full);
 }
-
 
 .eventForm__categoriesSummary {
-    margin-top:
-            var(--space-3);
+    margin-top: var(--space-3);
 
-    color:
-            var(--color-text-subtle);
+    color: var(--color-text-subtle);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 }
-
 
 .eventForm__categoriesState {
-    min-height:
-            5rem;
+    min-height: 5rem;
 
-    padding:
-            var(--space-4);
+    padding: var(--space-4);
 
-    display:
-            flex;
+    display: flex;
 
-    align-items:
-            center;
+    align-items: center;
 
-    justify-content:
-            center;
+    justify-content: center;
 
-    gap:
-            var(--space-2);
+    gap: var(--space-2);
 
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    background:
-            var(--color-bg);
+    background: var(--color-bg);
 
-    border:
-            1px solid
-            var(--color-border);
+    border: 1px solid var(--color-border);
 
-    border-radius:
-            var(--radius-xl);
+    border-radius: var(--radius-xl);
 
-    font-size:
-            var(--font-size-sm);
+    font-size: var(--font-size-sm);
 }
-
 
 .eventForm__categoriesState--error {
-    color:
-            #ef4444;
+    color: #ef4444;
 }
-
 
 @media (max-width: 900px) {
-
     .eventForm__categories {
-        grid-template-columns:
-            repeat(
-                2,
-                minmax(
-                        0,
-                        1fr
-                )
-            );
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
-
 
 @media (max-width: 560px) {
-
     .eventForm__categories {
-        grid-template-columns:
-            1fr;
+        grid-template-columns: 1fr;
     }
 }
-
-
-/* =========================================================
-   Equipment
-   ========================================================= */
 
 .eventForm__equipment {
     width: 100%;
@@ -2634,11 +1633,6 @@
 
     gap: var(--space-4);
 }
-
-
-/* =========================================================
-   Equipment states
-   ========================================================= */
 
 .eventForm__equipmentState {
     width: 100%;
@@ -2661,32 +1655,19 @@
     font-size: var(--font-size-sm);
 }
 
-
 .eventForm__equipmentState > svg {
     flex-shrink: 0;
 }
-
 
 .eventForm__equipmentState--error {
     justify-content: space-between;
 
     color: var(--color-error);
 
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-error) 5%,
-                    var(--color-bg)
-            );
+    background: color-mix(in srgb, var(--color-error) 5%, var(--color-bg));
 
-    border-color:
-            color-mix(
-                    in srgb,
-                    var(--color-error) 24%,
-                    var(--color-border)
-            );
+    border-color: color-mix(in srgb, var(--color-error) 24%, var(--color-border));
 }
-
 
 .eventForm__equipmentStateContent {
     min-width: 0;
@@ -2697,18 +1678,14 @@
     gap: var(--space-2);
 }
 
-
 .eventForm__equipmentStateContent > svg {
     flex-shrink: 0;
 }
 
-
 .eventForm__equipmentRetry {
     min-height: 2.35rem;
 
-    padding:
-            0
-            var(--space-3);
+    padding: 0 var(--space-3);
 
     display: inline-flex;
     align-items: center;
@@ -2722,13 +1699,7 @@
     color: var(--color-error);
     background: var(--color-surface);
 
-    border:
-            1px solid
-            color-mix(
-                    in srgb,
-                    var(--color-error) 24%,
-                    var(--color-border)
-            );
+    border: 1px solid color-mix(in srgb, var(--color-error) 24%, var(--color-border));
 
     border-radius: var(--radius-md);
 
@@ -2737,37 +1708,24 @@
     font-weight: var(--font-weight-semibold);
 
     transition:
-            background-color var(--transition-fast),
-            border-color var(--transition-fast),
-            box-shadow var(--transition-fast);
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
 }
-
 
 .eventForm__equipmentRetry:hover:not(:disabled) {
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-error) 6%,
-                    var(--color-surface)
-            );
+    background: color-mix(in srgb, var(--color-error) 6%, var(--color-surface));
 }
-
 
 .eventForm__equipmentRetry:focus-visible {
     outline: 2px solid var(--color-error);
     outline-offset: 2px;
 }
 
-
 .eventForm__equipmentRetry:disabled {
     cursor: not-allowed;
     opacity: 0.55;
 }
-
-
-/* =========================================================
-   Equipment picker
-   ========================================================= */
 
 .eventForm__equipmentPicker {
     width: 100%;
@@ -2778,7 +1736,6 @@
     gap: var(--space-2);
 }
 
-
 .eventForm__equipmentPicker > label {
     color: var(--color-text);
 
@@ -2786,23 +1743,17 @@
     font-weight: var(--font-weight-semibold);
 }
 
-
 .eventForm__equipmentSelectWrap {
     position: relative;
 
     width: 100%;
 }
 
-
 .eventForm__equipmentSelectWrap select {
     width: 100%;
     min-height: 3.25rem;
 
-    padding:
-            0
-            3rem
-            0
-            var(--space-4);
+    padding: 0 3rem 0 var(--space-4);
 
     cursor: pointer;
     appearance: none;
@@ -2819,36 +1770,26 @@
     outline: none;
 
     transition:
-            background-color var(--transition-base),
-            border-color var(--transition-base),
-            box-shadow var(--transition-base);
+        background-color var(--transition-base),
+        border-color var(--transition-base),
+        box-shadow var(--transition-base);
 }
-
 
 .eventForm__equipmentSelectWrap select:hover:not(:disabled) {
     background: var(--color-surface-hover);
     border-color: var(--color-border-strong);
 }
 
-
 .eventForm__equipmentSelectWrap select:focus-visible {
     border-color: var(--color-border-focus);
 
-    box-shadow:
-            0 0 0 3px
-            color-mix(
-                    in srgb,
-                    var(--color-border-focus) 15%,
-                    transparent
-            );
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-border-focus) 15%, transparent);
 }
-
 
 .eventForm__equipmentSelectWrap select:disabled {
     cursor: not-allowed;
     opacity: 0.6;
 }
-
 
 .eventForm__equipmentSelectIcon {
     position: absolute;
@@ -2863,18 +1804,12 @@
     transform: translateY(-50%);
 }
 
-
 .eventForm__equipmentHint {
     color: var(--color-text-subtle);
 
     font-size: var(--font-size-xs);
     line-height: 1.5;
 }
-
-
-/* =========================================================
-   Empty equipment selection
-   ========================================================= */
 
 .eventForm__equipmentEmpty {
     width: 100%;
@@ -2890,12 +1825,7 @@
 
     color: var(--color-text-muted);
 
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-surface) 88%,
-                    var(--color-bg)
-            );
+    background: color-mix(in srgb, var(--color-surface) 88%, var(--color-bg));
 
     border: 1px dashed var(--color-border-strong);
     border-radius: var(--radius-xl);
@@ -2903,17 +1833,11 @@
     font-size: var(--font-size-sm);
 }
 
-
 .eventForm__equipmentEmpty > svg {
     flex-shrink: 0;
 
     color: var(--color-brand);
 }
-
-
-/* =========================================================
-   Selected equipment
-   ========================================================= */
 
 .eventForm__selectedEquipment {
     width: 100%;
@@ -2925,24 +1849,12 @@
 
     gap: var(--space-4);
 
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-brand-muted) 28%,
-                    var(--color-surface)
-            );
+    background: color-mix(in srgb, var(--color-brand-muted) 28%, var(--color-surface));
 
-    border:
-            1px solid
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 16%,
-                    var(--color-border)
-            );
+    border: 1px solid color-mix(in srgb, var(--color-brand) 16%, var(--color-border));
 
     border-radius: var(--radius-xl);
 }
-
 
 .eventForm__selectedEquipmentHeader {
     width: 100%;
@@ -2954,7 +1866,6 @@
     gap: var(--space-4);
 }
 
-
 .eventForm__selectedEquipmentHeader > div {
     min-width: 0;
 
@@ -2964,7 +1875,6 @@
     gap: 2px;
 }
 
-
 .eventForm__selectedEquipmentHeader strong {
     color: var(--color-text);
 
@@ -2972,13 +1882,11 @@
     font-weight: var(--font-weight-bold);
 }
 
-
 .eventForm__selectedEquipmentHeader span {
     color: var(--color-text-muted);
 
     font-size: var(--font-size-xs);
 }
-
 
 .eventForm__clearEquipment {
     padding: 0;
@@ -3000,59 +1908,42 @@
     transition: color var(--transition-fast);
 }
 
-
 .eventForm__clearEquipment:hover:not(:disabled) {
     color: var(--color-error);
 }
-
 
 .eventForm__clearEquipment:focus-visible {
     outline: 2px solid var(--color-brand);
     outline-offset: 3px;
 }
 
-
 .eventForm__clearEquipment:disabled {
     cursor: not-allowed;
     opacity: 0.5;
 }
-
-
-/* =========================================================
-   Equipment tags
-   ========================================================= */
 
 .eventForm__equipmentTags {
     width: 100%;
 
     display: grid;
 
-    grid-template-columns:
-        repeat(
-            2,
-            minmax(0, 1fr)
-        );
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 
     gap: var(--space-2);
 }
-
 
 .eventForm__equipmentTag {
     min-width: 0;
     min-height: 3.25rem;
 
-    padding:
-            var(--space-2)
-            var(--space-2)
-            var(--space-2)
-            var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
 
     display: grid;
 
     grid-template-columns:
-            auto
-            minmax(0, 1fr)
-            auto;
+        auto
+        minmax(0, 1fr)
+        auto;
 
     align-items: center;
 
@@ -3066,7 +1957,6 @@
 
     box-shadow: var(--shadow-sm);
 }
-
 
 .eventForm__equipmentTagIcon {
     width: 2rem;
@@ -3084,7 +1974,6 @@
     border-radius: var(--radius-md);
 }
 
-
 .eventForm__equipmentTagName {
     min-width: 0;
 
@@ -3098,7 +1987,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-
 
 .eventForm__removeEquipment {
     width: 2rem;
@@ -3122,72 +2010,48 @@
     border-radius: var(--radius-md);
 
     transition:
-            color var(--transition-fast),
-            background-color var(--transition-fast),
-            border-color var(--transition-fast);
+        color var(--transition-fast),
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
 }
-
 
 .eventForm__removeEquipment:hover:not(:disabled) {
     color: var(--color-error);
 
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-error) 7%,
-                    transparent
-            );
+    background: color-mix(in srgb, var(--color-error) 7%, transparent);
 
-    border-color:
-            color-mix(
-                    in srgb,
-                    var(--color-error) 18%,
-                    transparent
-            );
+    border-color: color-mix(in srgb, var(--color-error) 18%, transparent);
 }
-
 
 .eventForm__removeEquipment:focus-visible {
     outline: 2px solid var(--color-error);
     outline-offset: 2px;
 }
 
-
 .eventForm__removeEquipment:disabled {
     cursor: not-allowed;
     opacity: 0.5;
 }
 
-
-/* =========================================================
-   Equipment responsive
-   ========================================================= */
-
 @media (max-width: 820px) {
-
     .eventForm__equipmentTags {
         grid-template-columns: 1fr;
     }
 }
 
-
 @media (max-width: 640px) {
-
     .eventForm__equipmentState--error {
         align-items: flex-start;
         flex-direction: column;
     }
 
-
     .eventForm__equipmentRetry {
         width: 100%;
     }
 
-
     .eventForm__selectedEquipment {
         padding: var(--space-3);
     }
-
 
     .eventForm__selectedEquipmentHeader {
         align-items: flex-start;

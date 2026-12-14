@@ -1,22 +1,10 @@
-import {
-    useEffect,
-    useMemo,
-    useState,
-    type FormEvent,
-} from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 
-import {
-    Link,
-    useLocation,
-    useNavigate,
-} from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { useTranslation } from "react-i18next";
 
-import {
-    LogIn,
-    ShieldCheck,
-} from "lucide-react";
+import { LogIn, ShieldCheck } from "lucide-react";
 
 import { Card } from "../Card/Card";
 import { H1 } from "../Heading/Heading";
@@ -31,9 +19,7 @@ interface LoginValues {
     password: string;
 }
 
-type LoginErrors = Partial<
-    Record<keyof LoginValues, string>
->;
+type LoginErrors = Partial<Record<keyof LoginValues, string>>;
 
 interface LoginLocationState {
     redirectTo?: unknown;
@@ -62,9 +48,7 @@ const INITIAL_VALUES: LoginValues = {
     password: "",
 };
 
-function getSafeRedirectTo(
-    redirectTo: unknown,
-): string {
+function getSafeRedirectTo(redirectTo: unknown): string {
     if (
         typeof redirectTo !== "string" ||
         !redirectTo.startsWith("/") ||
@@ -73,27 +57,19 @@ function getSafeRedirectTo(
         return "/admin";
     }
 
-    if (
-        redirectTo === "/login" ||
-        redirectTo.startsWith("/login?")
-    ) {
+    if (redirectTo === "/login" || redirectTo.startsWith("/login?")) {
         return "/admin";
     }
 
     return redirectTo;
 }
 
-function getApiErrorMessage(
-    error: unknown,
-    fallbackMessage: string,
-): string {
+function getApiErrorMessage(error: unknown, fallbackMessage: string): string {
     const httpError = error as HttpErrorLike;
 
-    const status =
-        httpError.response?.status;
+    const status = httpError.response?.status;
 
-    const responseMessage =
-        httpError.response?.data?.message;
+    const responseMessage = httpError.response?.data?.message;
 
     if (status === 401) {
         return "El usuario o la contraseña no son correctos.";
@@ -107,172 +83,108 @@ function getApiErrorMessage(
         return "Demasiados intentos. Espera unos minutos antes de volver a intentarlo.";
     }
 
-    if (
-        Array.isArray(responseMessage) &&
-        responseMessage.length > 0
-    ) {
+    if (Array.isArray(responseMessage) && responseMessage.length > 0) {
         return responseMessage.join(" ");
     }
 
-    if (
-        typeof responseMessage === "string" &&
-        responseMessage.trim()
-    ) {
+    if (typeof responseMessage === "string" && responseMessage.trim()) {
         return responseMessage;
     }
 
     if (
-        typeof httpError.response?.data?.error ===
-        "string" &&
+        typeof httpError.response?.data?.error === "string" &&
         httpError.response.data.error.trim()
     ) {
         return httpError.response.data.error;
     }
 
-    if (
-        error instanceof Error &&
-        error.message
-    ) {
+    if (error instanceof Error && error.message) {
         return error.message;
     }
 
     return fallbackMessage;
 }
 
-export function Login({
-                          className = "",
-                      }: LoginProps) {
+export function Login({ className = "" }: LoginProps) {
     const { t } = useTranslation();
 
     const navigate = useNavigate();
     const location = useLocation();
 
-    const {
-        user,
-        loading: authLoading,
-        login,
-    } = useAuth();
+    const { user, loading: authLoading, login } = useAuth();
 
-    const [values, setValues] =
-        useState<LoginValues>(
-            INITIAL_VALUES,
-        );
+    const [values, setValues] = useState<LoginValues>(INITIAL_VALUES);
 
-    const [errors, setErrors] =
-        useState<LoginErrors>({});
+    const [errors, setErrors] = useState<LoginErrors>({});
 
-    const [formError, setFormError] =
-        useState<string | null>(null);
+    const [formError, setFormError] = useState<string | null>(null);
 
-    const [isSubmitting, setIsSubmitting] =
-        useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const locationState =
-        location.state as
-            | LoginLocationState
-            | null;
+    const locationState = location.state as LoginLocationState | null;
 
     const redirectTo = useMemo(
-        () =>
-            getSafeRedirectTo(
-                locationState?.redirectTo,
-            ),
+        () => getSafeRedirectTo(locationState?.redirectTo),
         [locationState?.redirectTo],
     );
 
-    /*
-     * Si AuthProvider restaura una sesión existente,
-     * no es necesario mostrar el formulario otra vez.
-     */
     useEffect(() => {
-        if (
-            authLoading ||
-            !user
-        ) {
+        if (authLoading || !user) {
             return;
         }
 
-        navigate(
-            redirectTo,
-            {
-                replace: true,
-            },
-        );
-    }, [
-        authLoading,
-        user,
-        navigate,
-        redirectTo,
-    ]);
+        navigate(redirectTo, {
+            replace: true,
+        });
+    }, [authLoading, user, navigate, redirectTo]);
 
-    function updateField(
-        field: keyof LoginValues,
-        value: string,
-    ) {
-        setValues(
-            (currentValues) => ({
-                ...currentValues,
-                [field]: value,
-            }),
-        );
+    function updateField(field: keyof LoginValues, value: string) {
+        setValues((currentValues) => ({
+            ...currentValues,
+            [field]: value,
+        }));
 
-        setErrors(
-            (currentErrors) => ({
-                ...currentErrors,
-                [field]: undefined,
-            }),
-        );
+        setErrors((currentErrors) => ({
+            ...currentErrors,
+            [field]: undefined,
+        }));
 
         setFormError(null);
     }
 
-    function validateLogin():
-        LoginErrors {
-        const validationErrors:
-            LoginErrors = {};
+    function validateLogin(): LoginErrors {
+        const validationErrors: LoginErrors = {};
 
         if (!values.username.trim()) {
-            validationErrors.username =
-                t(
-                    "login.errors.usernameRequired",
-                    "El usuario es obligatorio.",
-                );
+            validationErrors.username = t(
+                "login.errors.usernameRequired",
+                "El usuario es obligatorio.",
+            );
         }
 
         if (!values.password) {
-            validationErrors.password =
-                t(
-                    "login.errors.passwordRequired",
-                    "La contraseña es obligatoria.",
-                );
+            validationErrors.password = t(
+                "login.errors.passwordRequired",
+                "La contraseña es obligatoria.",
+            );
         }
 
         return validationErrors;
     }
 
-    async function handleSubmit(
-        event: FormEvent<HTMLFormElement>,
-    ) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        if (
-            authLoading ||
-            isSubmitting
-        ) {
+        if (authLoading || isSubmitting) {
             return;
         }
 
-        const validationErrors =
-            validateLogin();
+        const validationErrors = validateLogin();
 
         setErrors(validationErrors);
         setFormError(null);
 
-        if (
-            Object.keys(
-                validationErrors,
-            ).length > 0
-        ) {
+        if (Object.keys(validationErrors).length > 0) {
             return;
         }
 
@@ -280,33 +192,21 @@ export function Login({
             setIsSubmitting(true);
 
             await login({
-                username:
-                    values.username.trim(),
+                username: values.username.trim(),
 
-                password:
-                values.password,
+                password: values.password,
 
-                /*
-                 * Mantén esta propiedad si tu interfaz
-                 * LoginCredentials tiene rememberMe.
-                 */
                 rememberMe: false,
             });
 
-            navigate(
-                redirectTo,
-                {
-                    replace: true,
-                },
-            );
+            navigate(redirectTo, {
+                replace: true,
+            });
         } catch (error: unknown) {
             setFormError(
                 getApiErrorMessage(
                     error,
-                    t(
-                        "login.errors.generic",
-                        "No se ha podido iniciar sesión.",
-                    ),
+                    t("login.errors.generic", "No se ha podido iniciar sesión."),
                 ),
             );
         } finally {
@@ -314,29 +214,14 @@ export function Login({
         }
     }
 
-    const isLoading =
-        authLoading || isSubmitting;
+    const isLoading = authLoading || isSubmitting;
 
     return (
-        <main
-            className={[
-                "admin-login",
-                className,
-            ]
-                .filter(Boolean)
-                .join(" ")}
-        >
-            <div
-                className="admin-login__decoration"
-                aria-hidden="true"
-            />
+        <main className={["admin-login", className].filter(Boolean).join(" ")}>
+            <div className="admin-login__decoration" aria-hidden="true" />
 
             <div className="admin-login__container">
-                <Card
-                    variant="elevated"
-                    padding="lg"
-                    className="admin-login__card"
-                >
+                <Card variant="elevated" padding="lg" className="admin-login__card">
                     <form
                         className="admin-login__form"
                         onSubmit={handleSubmit}
@@ -345,20 +230,11 @@ export function Login({
                     >
                         <header className="admin-login__header">
                             <div className="admin-login__security-icon">
-                                <ShieldCheck
-                                    size={28}
-                                    strokeWidth={1.7}
-                                    aria-hidden="true"
-                                />
+                                <ShieldCheck size={28} strokeWidth={1.7} aria-hidden="true" />
                             </div>
 
                             <div className="admin-login__heading">
-                                <H1>
-                                    {t(
-                                        "login.title",
-                                        "Panel de administración",
-                                    )}
-                                </H1>
+                                <H1>{t("login.title", "Panel de administración")}</H1>
 
                                 <p className="admin-login__subtitle">
                                     {t(
@@ -371,10 +247,7 @@ export function Login({
 
                         <div className="admin-login__fields">
                             <Input
-                                label={t(
-                                    "login.username.label",
-                                    "Usuario",
-                                )}
+                                label={t("login.username.label", "Usuario")}
                                 name="username"
                                 type="text"
                                 placeholder={t(
@@ -388,19 +261,11 @@ export function Login({
                                 spellCheck={false}
                                 autoFocus
                                 disabled={isLoading}
-                                onChange={(event) =>
-                                    updateField(
-                                        "username",
-                                        event.target.value,
-                                    )
-                                }
+                                onChange={(event) => updateField("username", event.target.value)}
                             />
 
                             <Input
-                                label={t(
-                                    "login.password.label",
-                                    "Contraseña",
-                                )}
+                                label={t("login.password.label", "Contraseña")}
                                 name="password"
                                 type="password"
                                 placeholder={t(
@@ -411,58 +276,28 @@ export function Login({
                                 error={errors.password}
                                 autoComplete="current-password"
                                 disabled={isLoading}
-                                onChange={(event) =>
-                                    updateField(
-                                        "password",
-                                        event.target.value,
-                                    )
-                                }
+                                onChange={(event) => updateField("password", event.target.value)}
                             />
                         </div>
 
                         {formError && (
-                            <p
-                                className="admin-login__error"
-                                role="alert"
-                                aria-live="assertive"
-                            >
+                            <p className="admin-login__error" role="alert" aria-live="assertive">
                                 {formError}
                             </p>
                         )}
 
-                        <button
-                            className="admin-login__submit"
-                            type="submit"
-                            disabled={isLoading}
-                        >
+                        <button className="admin-login__submit" type="submit" disabled={isLoading}>
                             {isSubmitting ? (
                                 <>
-                                    <span
-                                        className="admin-login__spinner"
-                                        aria-hidden="true"
-                                    />
+                                    <span className="admin-login__spinner" aria-hidden="true" />
 
-                                    <span>
-                                        {t(
-                                            "login.loading",
-                                            "Accediendo...",
-                                        )}
-                                    </span>
+                                    <span>{t("login.loading", "Accediendo...")}</span>
                                 </>
                             ) : (
                                 <>
-                                    <LogIn
-                                        size={18}
-                                        strokeWidth={1.9}
-                                        aria-hidden="true"
-                                    />
+                                    <LogIn size={18} strokeWidth={1.9} aria-hidden="true" />
 
-                                    <span>
-                                        {t(
-                                            "login.submit",
-                                            "Entrar",
-                                        )}
-                                    </span>
+                                    <span>{t("login.submit", "Entrar")}</span>
                                 </>
                             )}
                         </button>
@@ -471,10 +306,7 @@ export function Login({
                 </Card>
 
                 <p className="admin-login__legal">
-                    {t(
-                        "login.restrictedAccess",
-                        "Acceso restringido a personal autorizado.",
-                    )}
+                    {t("login.restrictedAccess", "Acceso restringido a personal autorizado.")}
                 </p>
             </div>
         </main>

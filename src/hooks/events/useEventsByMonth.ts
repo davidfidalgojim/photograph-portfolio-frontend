@@ -1,17 +1,8 @@
-import {
-    useCallback,
-    useEffect,
-    useState,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import {
-    getEventsByMonthRequest,
-} from "../../services/events/events.service.ts";
+import { getEventsByMonthRequest } from "../../services/events/events.service.ts";
 
-import type {
-    IEvent,
-} from "../../services/events/IEvent.interfaces.ts";
-
+import type { IEvent } from "../../services/events/IEvent.interfaces.ts";
 
 interface EventsByMonthState {
     requestKey: string | null;
@@ -21,20 +12,10 @@ interface EventsByMonthState {
     error: unknown;
 }
 
+export function useEventsByMonth(month: string) {
+    const [reloadVersion, setReloadVersion] = useState(0);
 
-export function useEventsByMonth(
-    month: string,
-) {
-    const [
-        reloadVersion,
-        setReloadVersion,
-    ] = useState(0);
-
-
-    const [
-        state,
-        setState,
-    ] = useState<EventsByMonthState>({
+    const [state, setState] = useState<EventsByMonthState>({
         requestKey: null,
 
         events: [],
@@ -42,18 +23,12 @@ export function useEventsByMonth(
         error: null,
     });
 
-
-    const requestKey =
-        `${month}-${reloadVersion}`;
-
+    const requestKey = `${month}-${reloadVersion}`;
 
     useEffect(() => {
         let cancelled = false;
 
-
-        getEventsByMonthRequest(
-            month,
-        )
+        getEventsByMonthRequest(month)
             .then((events) => {
                 if (cancelled) {
                     return;
@@ -77,48 +52,24 @@ export function useEventsByMonth(
 
                     events: [],
 
-                    error:
-                    requestError,
+                    error: requestError,
                 });
             });
-
 
         return () => {
             cancelled = true;
         };
-    }, [
-        month,
-        requestKey,
-    ]);
+    }, [month, requestKey]);
 
+    const reloadEvents = useCallback(() => {
+        setReloadVersion((current) => current + 1);
+    }, []);
 
-    const reloadEvents =
-        useCallback(() => {
-            setReloadVersion(
-                (current) =>
-                    current + 1,
-            );
-        }, []);
+    const loading = state.requestKey !== requestKey;
 
+    const events = state.requestKey === requestKey ? state.events : [];
 
-    const loading =
-        state.requestKey !==
-        requestKey;
-
-
-    const events =
-        state.requestKey ===
-        requestKey
-            ? state.events
-            : [];
-
-
-    const error =
-        state.requestKey ===
-        requestKey
-            ? state.error
-            : null;
-
+    const error = state.requestKey === requestKey ? state.error : null;
 
     return {
         events,

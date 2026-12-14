@@ -1,48 +1,22 @@
-import {
-    Aperture,
-    ArrowLeft,
-    Camera,
-    PackagePlus,
-    Pencil,
-    RefreshCcw,
-    Trash2,
-} from "lucide-react";
+import { Aperture, ArrowLeft, Camera, PackagePlus, Pencil, RefreshCcw, Trash2 } from "lucide-react";
 
-import {
-    useCallback,
-    useMemo,
-    useState,
-} from "react";
+import { useCallback, useMemo, useState } from "react";
 
-import {
-    useNavigate,
-} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
-import {
-    AdminButton,
-} from "../../components/Button/AdminButton.tsx";
+import { AdminButton } from "../../components/Button/AdminButton.tsx";
 
-import {
-    AdminTable,
-    type AdminTableColumn,
-} from "../../components/Table/adminTable.tsx";
+import { AdminTable, type AdminTableColumn } from "../../components/Table/adminTable.tsx";
 
-import {
-    Alert,
-} from "../../components/Alert/Alert.tsx";
+import { Alert } from "../../components/Alert/Alert.tsx";
 
-import type {
-    EquipmentType,
-    IEquipment,
-} from "../../services/equipment/IEquipment.interfaces.ts";
+import type { EquipmentType, IEquipment } from "../../services/equipment/IEquipment.interfaces.ts";
 
 import "./equipment-admin.css";
-import {useEquipment} from "../../hooks/equipment/useEquipment.ts";
-import {useDeleteEquipment} from "../../hooks/equipment/useDeleteEquipment.ts";
+import { useEquipment } from "../../hooks/equipment/useEquipment.ts";
+import { useDeleteEquipment } from "../../hooks/equipment/useDeleteEquipment.ts";
 
-function getErrorMessage(
-    error: unknown,
-): string {
+function getErrorMessage(error: unknown): string {
     if (error instanceof Error) {
         return error.message;
     }
@@ -54,9 +28,7 @@ function getErrorMessage(
     return "Ha ocurrido un error inesperado.";
 }
 
-function getEquipmentTypeLabel(
-    type: EquipmentType,
-) {
+function getEquipmentTypeLabel(type: EquipmentType) {
     switch (type) {
         case "camera":
             return "Cámara";
@@ -69,53 +41,25 @@ function getEquipmentTypeLabel(
     }
 }
 
-function EquipmentTypeIcon({
-                               type,
-                           }: {
-    type: EquipmentType;
-}) {
-    const Icon =
-        type === "camera"
-            ? Camera
-            : Aperture;
+function EquipmentTypeIcon({ type }: { type: EquipmentType }) {
+    const Icon = type === "camera" ? Camera : Aperture;
 
     return (
         <span
-            className={[
-                "equipmentAdmin__typeIcon",
-                `equipmentAdmin__typeIcon--${type}`,
-            ].join(" ")}
-            title={
-                getEquipmentTypeLabel(type)
-            }
+            className={["equipmentAdmin__typeIcon", `equipmentAdmin__typeIcon--${type}`].join(" ")}
+            title={getEquipmentTypeLabel(type)}
         >
-            <Icon
-                size={19}
-                strokeWidth={1.9}
-                aria-hidden="true"
-            />
+            <Icon size={19} strokeWidth={1.9} aria-hidden="true" />
         </span>
     );
 }
 
 export function EquipmentAdmin() {
-    const navigate =
-        useNavigate();
+    const navigate = useNavigate();
 
-    const [
-        equipmentToDelete,
-        setEquipmentToDelete,
-    ] =
-        useState<IEquipment | null>(
-            null,
-        );
+    const [equipmentToDelete, setEquipmentToDelete] = useState<IEquipment | null>(null);
 
-    const {
-        equipment,
-        loading,
-        error: equipmentError,
-        reloadEquipment,
-    } = useEquipment();
+    const { equipment, loading, error: equipmentError, reloadEquipment } = useEquipment();
 
     const {
         deleteEquipment,
@@ -124,219 +68,133 @@ export function EquipmentAdmin() {
         clearError: clearDeleteError,
     } = useDeleteEquipment();
 
-    const hasEquipmentError =
-        Boolean(equipmentError);
+    const hasEquipmentError = Boolean(equipmentError);
 
-    const hasDeleteError =
-        Boolean(deleteError);
+    const hasDeleteError = Boolean(deleteError);
 
-    const openDeleteAlert =
-        useCallback(
-            (
-                item: IEquipment,
-            ) => {
-                clearDeleteError();
+    const openDeleteAlert = useCallback(
+        (item: IEquipment) => {
+            clearDeleteError();
 
-                setEquipmentToDelete(
-                    item,
-                );
-            },
-            [
-                clearDeleteError,
-            ],
-        );
+            setEquipmentToDelete(item);
+        },
+        [clearDeleteError],
+    );
 
-    const closeDeleteAlert =
-        useCallback(() => {
-            if (deletingId !== null) {
-                return;
-            }
+    const closeDeleteAlert = useCallback(() => {
+        if (deletingId !== null) {
+            return;
+        }
+
+        setEquipmentToDelete(null);
+
+        clearDeleteError();
+    }, [deletingId, clearDeleteError]);
+
+    const handleConfirmDelete = useCallback(async () => {
+        if (!equipmentToDelete || deletingId !== null) {
+            return;
+        }
+
+        clearDeleteError();
+
+        try {
+            await deleteEquipment(equipmentToDelete.id);
 
             setEquipmentToDelete(null);
 
-            clearDeleteError();
-        }, [
-            deletingId,
-            clearDeleteError,
-        ]);
+            await reloadEquipment();
+        } catch {}
+    }, [equipmentToDelete, deletingId, clearDeleteError, deleteEquipment, reloadEquipment]);
 
-    const handleConfirmDelete =
-        useCallback(async () => {
-            if (
-                !equipmentToDelete ||
-                deletingId !== null
-            ) {
-                return;
-            }
+    const columns = useMemo<AdminTableColumn<IEquipment>[]>(
+        () => [
+            {
+                id: "id",
+                header: "ID",
+                width: "72px",
 
-            clearDeleteError();
+                render: (item: IEquipment) => <span className="adminTable__id">#{item.id}</span>,
+            },
 
-            try {
-                await deleteEquipment(
-                    equipmentToDelete.id,
-                );
+            {
+                id: "icon",
+                header: "Tipo",
+                width: "90px",
+                align: "center",
 
-                setEquipmentToDelete(
-                    null,
-                );
+                render: (item: IEquipment) => (
+                    <div className="equipmentAdmin__iconCell">
+                        <EquipmentTypeIcon type={item.type} />
+                    </div>
+                ),
+            },
 
-                await reloadEquipment();
-            } catch {
-                /*
-                 * El hook almacena el error.
-                 * Dejamos el Alert abierto
-                 * para poder mostrarlo.
-                 */
-            }
-        }, [
-            equipmentToDelete,
-            deletingId,
-            clearDeleteError,
-            deleteEquipment,
-            reloadEquipment,
-        ]);
+            {
+                id: "name",
+                header: "Nombre",
 
-    const columns =
-        useMemo<
-            AdminTableColumn<IEquipment>[]
-        >(
-            () => [
-                {
-                    id: "id",
-                    header: "ID",
-                    width: "72px",
+                render: (item: IEquipment) => (
+                    <div className="equipmentAdmin__name">
+                        <strong className="adminTable__primaryText">{item.name}</strong>
+                    </div>
+                ),
+            },
 
-                    render: (
-                        item: IEquipment,
-                    ) => (
-                        <span className="adminTable__id">
-                            #{item.id}
-                        </span>
-                    ),
-                },
+            {
+                id: "type",
+                header: "Categoría",
 
-                {
-                    id: "icon",
-                    header: "Tipo",
-                    width: "90px",
-                    align: "center",
+                render: (item: IEquipment) => (
+                    <span
+                        className={[
+                            "equipmentAdmin__typeBadge",
+                            `equipmentAdmin__typeBadge--${item.type}`,
+                        ].join(" ")}
+                    >
+                        {getEquipmentTypeLabel(item.type)}
+                    </span>
+                ),
+            },
 
-                    render: (
-                        item: IEquipment,
-                    ) => (
-                        <div className="equipmentAdmin__iconCell">
-                            <EquipmentTypeIcon
-                                type={item.type}
-                            />
-                        </div>
-                    ),
-                },
+            {
+                id: "actions",
+                header: "Acciones",
+                width: "130px",
+                align: "right",
 
-                {
-                    id: "name",
-                    header: "Nombre",
+                render: (item: IEquipment) => (
+                    <div className="equipmentAdmin__rowActions">
+                        <AdminButton
+                            variant="secondary"
+                            size="sm"
+                            icon={Pencil}
+                            aria-label={`Editar ${item.name}`}
+                            title={`Editar ${item.name}`}
+                            onClick={() => navigate(`/admin/equipment/${item.id}/edit`)}
+                        />
 
-                    render: (
-                        item: IEquipment,
-                    ) => (
-                        <div className="equipmentAdmin__name">
-                            <strong className="adminTable__primaryText">
-                                {item.name}
-                            </strong>
-                        </div>
-                    ),
-                },
-
-                {
-                    id: "type",
-                    header: "Categoría",
-
-                    render: (
-                        item: IEquipment,
-                    ) => (
-                        <span
-                            className={[
-                                "equipmentAdmin__typeBadge",
-                                `equipmentAdmin__typeBadge--${item.type}`,
-                            ].join(" ")}
-                        >
-                            {getEquipmentTypeLabel(
-                                item.type,
-                            )}
-                        </span>
-                    ),
-                },
-
-                {
-                    id: "actions",
-                    header: "Acciones",
-                    width: "130px",
-                    align: "right",
-
-                    render: (
-                        item: IEquipment,
-                    ) => (
-                        <div className="equipmentAdmin__rowActions">
-                            <AdminButton
-                                variant="secondary"
-                                size="sm"
-                                icon={Pencil}
-                                aria-label={
-                                    `Editar ${item.name}`
-                                }
-                                title={
-                                    `Editar ${item.name}`
-                                }
-                                onClick={() =>
-                                    navigate(
-                                        `/admin/equipment/${item.id}/edit`,
-                                    )
-                                }
-                            />
-
-                            <AdminButton
-                                variant="danger"
-                                size="sm"
-                                icon={Trash2}
-                                loading={
-                                    deletingId ===
-                                    item.id
-                                }
-                                disabled={
-                                    deletingId !== null &&
-                                    deletingId !==
-                                    item.id
-                                }
-                                aria-label={
-                                    `Eliminar ${item.name}`
-                                }
-                                title={
-                                    `Eliminar ${item.name}`
-                                }
-                                onClick={() =>
-                                    openDeleteAlert(
-                                        item,
-                                    )
-                                }
-                            />
-                        </div>
-                    ),
-                },
-            ],
-            [
-                deletingId,
-                navigate,
-                openDeleteAlert,
-            ],
-        );
+                        <AdminButton
+                            variant="danger"
+                            size="sm"
+                            icon={Trash2}
+                            loading={deletingId === item.id}
+                            disabled={deletingId !== null && deletingId !== item.id}
+                            aria-label={`Eliminar ${item.name}`}
+                            title={`Eliminar ${item.name}`}
+                            onClick={() => openDeleteAlert(item)}
+                        />
+                    </div>
+                ),
+            },
+        ],
+        [deletingId, navigate, openDeleteAlert],
+    );
 
     return (
         <>
             <Alert
-                isOpen={
-                    equipmentToDelete !==
-                    null
-                }
+                isOpen={equipmentToDelete !== null}
                 variant="danger"
                 title="Eliminar equipo"
                 description={
@@ -347,27 +205,14 @@ export function EquipmentAdmin() {
                 confirmLabel="Eliminar equipo"
                 cancelLabel="Cancelar"
                 showCancel
-                loading={
-                    equipmentToDelete !==
-                    null &&
-                    deletingId ===
-                    equipmentToDelete.id
-                }
-                closeOnOverlayClick={
-                    deletingId === null
-                }
-                onCancel={
-                    closeDeleteAlert
-                }
-                onConfirm={
-                    handleConfirmDelete
-                }
+                loading={equipmentToDelete !== null && deletingId === equipmentToDelete.id}
+                closeOnOverlayClick={deletingId === null}
+                onCancel={closeDeleteAlert}
+                onConfirm={handleConfirmDelete}
             >
                 {hasDeleteError && (
                     <div className="equipmentAdmin__deleteAlertError">
-                        {getErrorMessage(
-                            deleteError,
-                        )}
+                        {getErrorMessage(deleteError)}
                     </div>
                 )}
             </Alert>
@@ -378,11 +223,7 @@ export function EquipmentAdmin() {
                         <AdminButton
                             variant="secondary"
                             icon={ArrowLeft}
-                            onClick={() =>
-                                navigate(
-                                    "/admin",
-                                )
-                            }
+                            onClick={() => navigate("/admin")}
                         >
                             Volver al menú principal
                         </AdminButton>
@@ -390,44 +231,25 @@ export function EquipmentAdmin() {
 
                     <header className="equipmentAdmin__header">
                         <div className="equipmentAdmin__heading">
-                            <span className="equipmentAdmin__eyebrow">
-                                Administración
-                            </span>
+                            <span className="equipmentAdmin__eyebrow">Administración</span>
 
-                            <h1 className="equipmentAdmin__title">
-                                Equipos
-                            </h1>
+                            <h1 className="equipmentAdmin__title">Equipos</h1>
 
                             <p className="equipmentAdmin__description">
-                                Gestiona las cámaras y
-                                objetivos disponibles en
-                                la plataforma.
+                                Gestiona las cámaras y objetivos disponibles en la plataforma.
                             </p>
                         </div>
 
-                        <div
-                            className="equipmentAdmin__headerIcon"
-                            aria-hidden="true"
-                        >
-                            <Camera
-                                size={25}
-                                strokeWidth={1.9}
-                            />
+                        <div className="equipmentAdmin__headerIcon" aria-hidden="true">
+                            <Camera size={25} strokeWidth={1.9} />
                         </div>
                     </header>
 
-                    <nav
-                        className="equipmentAdmin__navigation"
-                        aria-label="Opciones de equipos"
-                    >
+                    <nav className="equipmentAdmin__navigation" aria-label="Opciones de equipos">
                         <AdminButton
                             variant="primary"
                             icon={PackagePlus}
-                            onClick={() =>
-                                navigate(
-                                    "/admin/equipment/create",
-                                )
-                            }
+                            onClick={() => navigate("/admin/equipment/create")}
                         >
                             Crear equipo
                         </AdminButton>
@@ -436,9 +258,7 @@ export function EquipmentAdmin() {
                             variant="secondary"
                             icon={RefreshCcw}
                             loading={loading}
-                            onClick={() =>
-                                void reloadEquipment()
-                            }
+                            onClick={() => void reloadEquipment()}
                         >
                             Recargar equipos
                         </AdminButton>
@@ -458,52 +278,32 @@ export function EquipmentAdmin() {
                                 </h2>
 
                                 <p className="equipmentAdmin__sectionDescription">
-                                    Consulta, edita o elimina
-                                    las cámaras y objetivos
-                                    registrados.
+                                    Consulta, edita o elimina las cámaras y objetivos registrados.
                                 </p>
                             </div>
 
-                            {!loading &&
-                                !hasEquipmentError && (
-                                    <span className="equipmentAdmin__counter">
-                                        {
-                                            equipment.length
-                                        }
+                            {!loading && !hasEquipmentError && (
+                                <span className="equipmentAdmin__counter">
+                                    {equipment.length}
 
-                                        {equipment.length ===
-                                        1
-                                            ? " equipo"
-                                            : " equipos"}
-                                    </span>
-                                )}
+                                    {equipment.length === 1 ? " equipo" : " equipos"}
+                                </span>
+                            )}
                         </div>
 
                         {hasEquipmentError && (
-                            <div
-                                className="equipmentAdmin__error"
-                                role="alert"
-                            >
+                            <div className="equipmentAdmin__error" role="alert">
                                 <div className="equipmentAdmin__errorContent">
-                                    <strong>
-                                        No se han podido
-                                        cargar los equipos
-                                    </strong>
+                                    <strong>No se han podido cargar los equipos</strong>
 
-                                    <span>
-                                        {getErrorMessage(
-                                            equipmentError,
-                                        )}
-                                    </span>
+                                    <span>{getErrorMessage(equipmentError)}</span>
                                 </div>
 
                                 <AdminButton
                                     variant="secondary"
                                     size="sm"
                                     icon={RefreshCcw}
-                                    onClick={() =>
-                                        void reloadEquipment()
-                                    }
+                                    onClick={() => void reloadEquipment()}
                                 >
                                     Reintentar
                                 </AdminButton>
@@ -512,24 +312,11 @@ export function EquipmentAdmin() {
 
                         {!hasEquipmentError && (
                             <AdminTable<IEquipment>
-                                columns={
-                                    columns
-                                }
-                                data={
-                                    equipment
-                                }
-                                getRowKey={(
-                                    item:
-                                    IEquipment,
-                                ) =>
-                                    item.id
-                                }
-                                loading={
-                                    loading
-                                }
-                                emptyIcon={
-                                    Camera
-                                }
+                                columns={columns}
+                                data={equipment}
+                                getRowKey={(item: IEquipment) => item.id}
+                                loading={loading}
+                                emptyIcon={Camera}
                                 emptyTitle="No hay equipos"
                                 emptyDescription="Todavía no se ha creado ningún equipo. Utiliza «Crear equipo» para añadir el primero."
                                 ariaLabel="Listado de equipos"

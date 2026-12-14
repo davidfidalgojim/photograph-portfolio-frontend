@@ -15,12 +15,7 @@ const HEADING_TAGS: Record<HeadingLevel, HeadingTag> = {
     3: "h3",
 };
 
-export function Heading({
-                            level = 1,
-                            children,
-                            className = "",
-                            ...props
-                        }: HeadingProps) {
+export function Heading({ level = 1, children, className = "", ...props }: HeadingProps) {
     const tag = HEADING_TAGS[level];
 
     return createElement(

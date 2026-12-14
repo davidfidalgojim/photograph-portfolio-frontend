@@ -11,10 +11,6 @@
     overflow: hidden;
 }
 
-/* =========================
-   Scroll container
-   ========================= */
-
 .adminTable__scroll {
     width: 100%;
 
@@ -22,9 +18,7 @@
     overflow-y: hidden;
 
     scrollbar-width: thin;
-    scrollbar-color:
-            var(--color-border-strong)
-            transparent;
+    scrollbar-color: var(--color-border-strong) transparent;
 }
 
 .adminTable__scroll::-webkit-scrollbar {
@@ -41,10 +35,6 @@
     border-radius: var(--radius-full);
 }
 
-/* =========================
-   Table
-   ========================= */
-
 .adminTable__table {
     width: 100%;
 
@@ -56,26 +46,14 @@
     color: var(--color-text);
 }
 
-/* =========================
-   Header
-   ========================= */
-
 .adminTable__head {
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-bg-muted) 72%,
-                    var(--color-surface)
-            );
+    background: color-mix(in srgb, var(--color-bg-muted) 72%, var(--color-surface));
 }
 
-.adminTable__head
-.adminTable__cell {
+.adminTable__head .adminTable__cell {
     height: 48px;
 
-    padding:
-            0
-            var(--space-4);
+    padding: 0 var(--space-4);
 
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-bold);
@@ -86,35 +64,24 @@
 
     color: var(--color-text-muted);
 
-    border-bottom: 1px solid
-    var(--color-border);
+    border-bottom: 1px solid var(--color-border);
 
     white-space: nowrap;
 }
 
-/* =========================
-   Rows
-   ========================= */
-
 .adminTable__row {
     background: var(--color-surface);
 
-    transition:
-            background-color
-            var(--transition-base);
+    transition: background-color var(--transition-base);
 }
 
 .adminTable__row:not(:last-child) {
-    border-bottom: 1px solid
-    var(--color-border-soft);
+    border-bottom: 1px solid var(--color-border-soft);
 }
 
-.adminTable__body
-.adminTable__row:hover {
+.adminTable__body .adminTable__row:hover {
     background: var(--color-surface-hover);
 }
-
-/* Clickable row */
 
 .adminTable__row--clickable {
     cursor: pointer;
@@ -123,23 +90,15 @@
 .adminTable__row--clickable:focus-visible {
     position: relative;
 
-    outline: 2px solid
-    var(--color-border-focus);
+    outline: 2px solid var(--color-border-focus);
 
     outline-offset: -2px;
 }
 
-/* =========================
-   Cells
-   ========================= */
-
-.adminTable__body
-.adminTable__cell {
+.adminTable__body .adminTable__cell {
     min-height: 58px;
 
-    padding:
-            var(--space-3)
-            var(--space-4);
+    padding: var(--space-3) var(--space-4);
 
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-regular);
@@ -149,8 +108,6 @@
 
     vertical-align: middle;
 }
-
-/* Alignment */
 
 .adminTable__cell--left {
     text-align: left;
@@ -163,10 +120,6 @@
 .adminTable__cell--right {
     text-align: right;
 }
-
-/* =========================
-   Common helpers
-   ========================= */
 
 .adminTable__primaryText {
     display: block;
@@ -188,8 +141,6 @@
     color: var(--color-text-muted);
 }
 
-/* ID */
-
 .adminTable__id {
     font-family: var(--font-family-mono);
     font-size: var(--font-size-xs);
@@ -198,16 +149,10 @@
     color: var(--color-text-subtle);
 }
 
-/* =========================
-   Badge
-   ========================= */
-
 .adminTable__badge {
     min-height: 27px;
 
-    padding:
-            0
-            var(--space-2);
+    padding: 0 var(--space-2);
 
     display: inline-flex;
     align-items: center;
@@ -245,10 +190,6 @@
     background: var(--color-error-muted);
 }
 
-/* =========================
-   Actions
-   ========================= */
-
 .adminTable__actions {
     display: inline-flex;
     align-items: center;
@@ -276,9 +217,9 @@
     cursor: pointer;
 
     transition:
-            color var(--transition-fast),
-            background-color var(--transition-fast),
-            border-color var(--transition-fast);
+        color var(--transition-fast),
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
 }
 
 .adminTable__action:hover {
@@ -294,12 +235,7 @@
 
     background: var(--color-brand-muted);
 
-    border-color:
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 25%,
-                    var(--color-border)
-            );
+    border-color: color-mix(in srgb, var(--color-brand) 25%, var(--color-border));
 }
 
 .adminTable__action--danger:hover {
@@ -307,17 +243,8 @@
 
     background: var(--color-error-muted);
 
-    border-color:
-            color-mix(
-                    in srgb,
-                    var(--color-error) 25%,
-                    var(--color-border)
-            );
+    border-color: color-mix(in srgb, var(--color-error) 25%, var(--color-border));
 }
-
-/* =========================
-   Loading / empty state
-   ========================= */
 
 .adminTable__state {
     width: 100%;
@@ -359,11 +286,7 @@
 }
 
 .adminTable__stateIcon--loading svg {
-    animation:
-            adminTableSpin
-            0.8s
-            linear
-            infinite;
+    animation: adminTableSpin 0.8s linear infinite;
 }
 
 .adminTable__stateTitle {
@@ -390,33 +313,19 @@
     }
 }
 
-/* =========================
-   Tablet
-   ========================= */
-
 @media (max-width: 900px) {
     .adminTable__cell--hideTablet {
         display: none;
     }
 
-    .adminTable__body
-    .adminTable__cell {
-        padding:
-                var(--space-3)
-                var(--space-3);
+    .adminTable__body .adminTable__cell {
+        padding: var(--space-3) var(--space-3);
     }
 
-    .adminTable__head
-    .adminTable__cell {
-        padding:
-                0
-                var(--space-3);
+    .adminTable__head .adminTable__cell {
+        padding: 0 var(--space-3);
     }
 }
-
-/* =========================
-   Mobile
-   ========================= */
 
 @media (max-width: 640px) {
     .adminTable {
@@ -427,18 +336,14 @@
         display: none;
     }
 
-    .adminTable__head
-    .adminTable__cell {
+    .adminTable__head .adminTable__cell {
         height: 44px;
 
         font-size: 0.68rem;
     }
 
-    .adminTable__body
-    .adminTable__cell {
-        padding:
-                var(--space-3)
-                var(--space-3);
+    .adminTable__body .adminTable__cell {
+        padding: var(--space-3) var(--space-3);
 
         font-size: var(--font-size-sm);
     }
@@ -446,9 +351,7 @@
     .adminTable__state {
         min-height: 190px;
 
-        padding:
-                var(--space-8)
-                var(--space-4);
+        padding: var(--space-8) var(--space-4);
     }
 
     .adminTable__stateIcon {

@@ -1,17 +1,10 @@
-import {
-    Aperture,
-    Camera,
-    Save,
-} from "lucide-react";
+import { Aperture, Camera, Save } from "lucide-react";
 
-import {
-    type FormEvent,
-    useState,
-} from "react";
+import { type FormEvent, useState } from "react";
 
 import "./equipment-form.css";
-import type {EquipmentType} from "../../services/equipment/IEquipment.interfaces.ts";
-import {AdminButton} from "../../components/Button/AdminButton.tsx";
+import type { EquipmentType } from "../../services/equipment/IEquipment.interfaces.ts";
+import { AdminButton } from "../../components/Button/AdminButton.tsx";
 
 export interface EquipmentFormValues {
     name: string;
@@ -27,9 +20,7 @@ interface EquipmentFormProps {
 
     serverError?: string | null;
 
-    onSubmit: (
-        values: EquipmentFormValues,
-    ) => void | Promise<void>;
+    onSubmit: (values: EquipmentFormValues) => void | Promise<void>;
 
     onCancel: () => void;
 }
@@ -40,52 +31,37 @@ const DEFAULT_VALUES: EquipmentFormValues = {
 };
 
 export function EquipmentForm({
-                                  mode,
-                                  initialValues = DEFAULT_VALUES,
-                                  loading = false,
-                                  serverError = null,
-                                  onSubmit,
-                                  onCancel,
-                              }: EquipmentFormProps) {
-    const [values, setValues] =
-        useState<EquipmentFormValues>(
-            initialValues,
-        );
+    mode,
+    initialValues = DEFAULT_VALUES,
+    loading = false,
+    serverError = null,
+    onSubmit,
+    onCancel,
+}: EquipmentFormProps) {
+    const [values, setValues] = useState<EquipmentFormValues>(initialValues);
 
-    const [nameError, setNameError] =
-        useState<string | null>(null);
+    const [nameError, setNameError] = useState<string | null>(null);
 
-    const updateType = (
-        type: EquipmentType,
-    ) => {
-        setValues(
-            (currentValues) => ({
-                ...currentValues,
-                type,
-            }),
-        );
+    const updateType = (type: EquipmentType) => {
+        setValues((currentValues) => ({
+            ...currentValues,
+            type,
+        }));
     };
 
-    const handleSubmit = async (
-        event: FormEvent<HTMLFormElement>,
-    ) => {
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        const trimmedName =
-            values.name.trim();
+        const trimmedName = values.name.trim();
 
         if (!trimmedName) {
-            setNameError(
-                "El nombre del equipo es obligatorio.",
-            );
+            setNameError("El nombre del equipo es obligatorio.");
 
             return;
         }
 
         if (trimmedName.length > 100) {
-            setNameError(
-                "El nombre no puede superar los 100 caracteres.",
-            );
+            setNameError("El nombre no puede superar los 100 caracteres.");
 
             return;
         }
@@ -99,29 +75,18 @@ export function EquipmentForm({
     };
 
     return (
-        <form
-            className="equipmentForm"
-            onSubmit={handleSubmit}
-            noValidate
-        >
+        <form className="equipmentForm" onSubmit={handleSubmit} noValidate>
             <div className="equipmentForm__section">
                 <div className="equipmentForm__sectionHeader">
-                    <h2 className="equipmentForm__sectionTitle">
-                        Información del equipo
-                    </h2>
+                    <h2 className="equipmentForm__sectionTitle">Información del equipo</h2>
 
                     <p className="equipmentForm__sectionDescription">
-                        Indica el nombre y selecciona
-                        si se trata de una cámara o de
-                        un objetivo.
+                        Indica el nombre y selecciona si se trata de una cámara o de un objetivo.
                     </p>
                 </div>
 
                 <div className="equipmentForm__field">
-                    <label
-                        className="equipmentForm__label"
-                        htmlFor="equipment-name"
-                    >
+                    <label className="equipmentForm__label" htmlFor="equipment-name">
                         Nombre
                     </label>
 
@@ -129,9 +94,7 @@ export function EquipmentForm({
                         id="equipment-name"
                         className={[
                             "equipmentForm__input",
-                            nameError
-                                ? "equipmentForm__input--error"
-                                : "",
+                            nameError ? "equipmentForm__input--error" : "",
                         ]
                             .filter(Boolean)
                             .join(" ")}
@@ -143,49 +106,30 @@ export function EquipmentForm({
                         disabled={loading}
                         autoComplete="off"
                         onChange={(event) => {
-                            setValues(
-                                (
-                                    currentValues,
-                                ) => ({
-                                    ...currentValues,
+                            setValues((currentValues) => ({
+                                ...currentValues,
 
-                                    name:
-                                    event
-                                        .target
-                                        .value,
-                                }),
-                            );
+                                name: event.target.value,
+                            }));
 
                             if (nameError) {
-                                setNameError(
-                                    null,
-                                );
+                                setNameError(null);
                             }
                         }}
                     />
 
-                    {nameError && (
-                        <span className="equipmentForm__fieldError">
-                            {nameError}
-                        </span>
-                    )}
+                    {nameError && <span className="equipmentForm__fieldError">{nameError}</span>}
                 </div>
 
-                <fieldset
-                    className="equipmentForm__typeFieldset"
-                    disabled={loading}
-                >
-                    <legend className="equipmentForm__label">
-                        Tipo de equipo
-                    </legend>
+                <fieldset className="equipmentForm__typeFieldset" disabled={loading}>
+                    <legend className="equipmentForm__label">Tipo de equipo</legend>
 
                     <div className="equipmentForm__typeGrid">
                         <label
                             className={[
                                 "equipmentForm__typeOption",
 
-                                values.type ===
-                                "camera"
+                                values.type === "camera"
                                     ? "equipmentForm__typeOption--selected"
                                     : "",
                             ]
@@ -197,34 +141,18 @@ export function EquipmentForm({
                                 type="radio"
                                 name="type"
                                 value="camera"
-                                checked={
-                                    values.type ===
-                                    "camera"
-                                }
-                                onChange={() =>
-                                    updateType(
-                                        "camera",
-                                    )
-                                }
+                                checked={values.type === "camera"}
+                                onChange={() => updateType("camera")}
                             />
 
                             <span className="equipmentForm__typeIcon">
-                                <Camera
-                                    size={23}
-                                    strokeWidth={1.8}
-                                    aria-hidden="true"
-                                />
+                                <Camera size={23} strokeWidth={1.8} aria-hidden="true" />
                             </span>
 
                             <span className="equipmentForm__typeContent">
-                                <strong>
-                                    Cámara
-                                </strong>
+                                <strong>Cámara</strong>
 
-                                <span>
-                                    Cuerpos de cámara
-                                    disponibles.
-                                </span>
+                                <span>Cuerpos de cámara disponibles.</span>
                             </span>
                         </label>
 
@@ -232,8 +160,7 @@ export function EquipmentForm({
                             className={[
                                 "equipmentForm__typeOption",
 
-                                values.type ===
-                                "objective"
+                                values.type === "objective"
                                     ? "equipmentForm__typeOption--selected"
                                     : "",
                             ]
@@ -245,44 +172,25 @@ export function EquipmentForm({
                                 type="radio"
                                 name="type"
                                 value="objective"
-                                checked={
-                                    values.type ===
-                                    "objective"
-                                }
-                                onChange={() =>
-                                    updateType(
-                                        "objective",
-                                    )
-                                }
+                                checked={values.type === "objective"}
+                                onChange={() => updateType("objective")}
                             />
 
                             <span className="equipmentForm__typeIcon">
-                                <Aperture
-                                    size={23}
-                                    strokeWidth={1.8}
-                                    aria-hidden="true"
-                                />
+                                <Aperture size={23} strokeWidth={1.8} aria-hidden="true" />
                             </span>
 
                             <span className="equipmentForm__typeContent">
-                                <strong>
-                                    Objetivo
-                                </strong>
+                                <strong>Objetivo</strong>
 
-                                <span>
-                                    Lentes y objetivos
-                                    disponibles.
-                                </span>
+                                <span>Lentes y objetivos disponibles.</span>
                             </span>
                         </label>
                     </div>
                 </fieldset>
 
                 {serverError && (
-                    <div
-                        className="equipmentForm__serverError"
-                        role="alert"
-                    >
+                    <div className="equipmentForm__serverError" role="alert">
                         {serverError}
                     </div>
                 )}
@@ -293,9 +201,7 @@ export function EquipmentForm({
                     type="button"
                     variant="secondary"
                     disabled={loading}
-                    onClick={
-                        onCancel
-                    }
+                    onClick={onCancel}
                 >
                     Cancelar
                 </AdminButton>
@@ -307,9 +213,7 @@ export function EquipmentForm({
                     loading={loading}
                     disabled={loading}
                 >
-                    {mode === "create"
-                        ? "Crear equipo"
-                        : "Guardar cambios"}
+                    {mode === "create" ? "Crear equipo" : "Guardar cambios"}
                 </AdminButton>
             </div>
         </form>

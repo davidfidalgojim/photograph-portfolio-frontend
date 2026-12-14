@@ -8,11 +8,7 @@ interface LoadingProps {
     fullPage?: boolean;
 }
 
-export function Loading({
-                            text = "Cargando...",
-                            size = "md",
-                            fullPage = false,
-                        }: LoadingProps) {
+export function Loading({ text = "Cargando...", size = "md", fullPage = false }: LoadingProps) {
     return (
         <div className={fullPage ? "loading loading--fullPage" : "loading"}>
             <div className={`loading__spinner loading__spinner--${size}`} />

@@ -1,5 +1,5 @@
 import { apiFetch, getRefreshToken } from "../api.ts";
-import type {IAuthResponse, ILoginRequest, IRegisterRequest, IUser} from "./IAuth.interfaces.ts";
+import type { IAuthResponse, ILoginRequest, IRegisterRequest, IUser } from "./IAuth.interfaces.ts";
 
 export function loginRequest(data: ILoginRequest) {
     return apiFetch<IAuthResponse>("/auth/login", {
@@ -24,15 +24,13 @@ export function logoutRequest() {
 
     return apiFetch<{ message: string }>("/auth/logout", {
         method: "POST",
-        keepalive:true,
+        keepalive: true,
         body: JSON.stringify({ refreshToken }),
     });
 }
 
 export function verifyEmail(token: string) {
-    return apiFetch<{ message: string }>(
-        `/auth/verify-email?token=${encodeURIComponent(token)}`
-    );
+    return apiFetch<{ message: string }>(`/auth/verify-email?token=${encodeURIComponent(token)}`);
 }
 
 export function resetPasswordRequest(data: {
@@ -47,7 +45,5 @@ export function resetPasswordRequest(data: {
 }
 
 export function meRequest() {
-    return apiFetch<IUser>(
-        "/auth/me",
-    );
+    return apiFetch<IUser>("/auth/me");
 }

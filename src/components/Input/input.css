@@ -25,9 +25,9 @@
     color: var(--color-text);
     font-size: var(--font-size-sm);
     transition:
-            border-color var(--transition-base),
-            background var(--transition-base),
-            box-shadow var(--transition-base);
+        border-color var(--transition-base),
+        background var(--transition-base),
+        box-shadow var(--transition-base);
 }
 
 .portfolio-input::placeholder {

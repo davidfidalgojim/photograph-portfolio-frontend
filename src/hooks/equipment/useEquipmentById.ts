@@ -1,16 +1,8 @@
-import {
-    useCallback,
-    useEffect,
-    useState,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import {
-    getEquipmentByIdRequest,
-} from "../../services/equipment/equipmentService.ts";
+import { getEquipmentByIdRequest } from "../../services/equipment/equipmentService.ts";
 
-import type {
-    IEquipment,
-} from "../../services/equipment/IEquipment.interfaces.ts";
+import type { IEquipment } from "../../services/equipment/IEquipment.interfaces.ts";
 
 interface EquipmentState {
     requestId: number | string | null;
@@ -18,23 +10,16 @@ interface EquipmentState {
     error: string | null;
 }
 
-export function useEquipmentById(
-    id?: number | string,
-) {
-    const [state, setState] =
-        useState<EquipmentState>({
-            requestId: null,
-            equipment: null,
-            error: null,
-        });
+export function useEquipmentById(id?: number | string) {
+    const [state, setState] = useState<EquipmentState>({
+        requestId: null,
+        equipment: null,
+        error: null,
+    });
 
-    const [reloading, setReloading] =
-        useState(false);
+    const [reloading, setReloading] = useState(false);
 
-    const hasValidId =
-        id !== undefined &&
-        id !== null &&
-        id !== "";
+    const hasValidId = id !== undefined && id !== null && id !== "";
 
     useEffect(() => {
         if (!hasValidId) {
@@ -73,65 +58,46 @@ export function useEquipmentById(
         return () => {
             cancelled = true;
         };
-    }, [
-        id,
-        hasValidId,
-    ]);
+    }, [id, hasValidId]);
 
-    const reloadEquipment =
-        useCallback(async () => {
-            if (!hasValidId) {
-                return;
-            }
+    const reloadEquipment = useCallback(async () => {
+        if (!hasValidId) {
+            return;
+        }
 
-            setReloading(true);
+        setReloading(true);
 
-            try {
-                const response =
-                    await getEquipmentByIdRequest(
-                        id,
-                    );
+        try {
+            const response = await getEquipmentByIdRequest(id);
 
-                setState({
-                    requestId: id,
-                    equipment: response,
-                    error: null,
-                });
-            } catch (requestError) {
-                setState({
-                    requestId: id,
-                    equipment: null,
-                    error:
-                        requestError instanceof Error
-                            ? requestError.message
-                            : "No se ha podido cargar el equipo.",
-                });
-            } finally {
-                setReloading(false);
-            }
-        }, [
-            id,
-            hasValidId,
-        ]);
+            setState({
+                requestId: id,
+                equipment: response,
+                error: null,
+            });
+        } catch (requestError) {
+            setState({
+                requestId: id,
+                equipment: null,
+                error:
+                    requestError instanceof Error
+                        ? requestError.message
+                        : "No se ha podido cargar el equipo.",
+            });
+        } finally {
+            setReloading(false);
+        }
+    }, [id, hasValidId]);
 
-    const loading =
-        hasValidId &&
-        (
-            state.requestId !== id ||
-            reloading
-        );
+    const loading = hasValidId && (state.requestId !== id || reloading);
 
-    const error =
-        !hasValidId
-            ? "No se ha indicado un equipo válido."
-            : state.requestId === id
-                ? state.error
-                : null;
+    const error = !hasValidId
+        ? "No se ha indicado un equipo válido."
+        : state.requestId === id
+          ? state.error
+          : null;
 
-    const equipment =
-        state.requestId === id
-            ? state.equipment
-            : null;
+    const equipment = state.requestId === id ? state.equipment : null;
 
     return {
         equipment,

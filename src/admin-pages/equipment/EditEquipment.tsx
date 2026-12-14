@@ -83,12 +83,7 @@ export function EditEquipment() {
             navigate(
                 "/admin/equipment",
             );
-        } catch {
-            /*
-             * El hook ya almacena
-             * el error.
-             */
-        }
+        } catch {}
     };
 
     if (loadingEquipment) {

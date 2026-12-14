@@ -1,4 +1,3 @@
-
 .categoriesAdmin {
     width: 100%;
     min-height: 100vh;
@@ -265,8 +264,8 @@
         border-radius: 50px;
         background: var(--color-bg-muted, #13171d);
         transition:
-                background-color 180ms ease,
-                border-color 180ms ease;
+            background-color 180ms ease,
+            border-color 180ms ease;
 
         &::before {
             content: "";
@@ -278,8 +277,8 @@
             border-radius: 50%;
             background: var(--color-text-subtle, #cbd0d7);
             transition:
-                    transform 180ms ease,
-                    background-color 180ms ease;
+                transform 180ms ease,
+                background-color 180ms ease;
         }
     }
 
@@ -485,7 +484,7 @@
 .categoriesAdmin__orderControls {
     display: flex;
     align-items: center;
-    gap: .3rem;
+    gap: 0.3rem;
 }
 .categoriesAdmin__grip {
     display: grid;
@@ -493,7 +492,15 @@
     width: 1.4rem;
     color: var(--staff-accent, #bb9af8);
 }
-.categoriesAdmin__grip[draggable=true] { cursor: grab; }
-.categoriesAdmin__grip[draggable=true]:active { cursor: grabbing; }
-.categoriesAdmin__table tr[data-dragged=true] { opacity: .5; }
-.categoriesAdmin__table tr[data-drop=true] { background: #2e2440; }
+.categoriesAdmin__grip[draggable="true"] {
+    cursor: grab;
+}
+.categoriesAdmin__grip[draggable="true"]:active {
+    cursor: grabbing;
+}
+.categoriesAdmin__table tr[data-dragged="true"] {
+    opacity: 0.5;
+}
+.categoriesAdmin__table tr[data-drop="true"] {
+    background: #2e2440;
+}

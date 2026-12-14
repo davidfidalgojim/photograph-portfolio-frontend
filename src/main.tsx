@@ -10,13 +10,10 @@ import App from "./App";
 import "./App.css";
 import "./index.css";
 
-const rootElement =
-    document.getElementById("root");
+const rootElement = document.getElementById("root");
 
 if (!rootElement) {
-    throw new Error(
-        'No existe el elemento con id "root".',
-    );
+    throw new Error('No existe el elemento con id "root".');
 }
 
 createRoot(rootElement).render(

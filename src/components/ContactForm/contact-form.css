@@ -9,15 +9,10 @@
     animation: none !important;
 
     transition:
-            background-color var(--transition-base),
-            border-color var(--transition-base),
-            box-shadow var(--transition-base) !important;
+        background-color var(--transition-base),
+        border-color var(--transition-base),
+        box-shadow var(--transition-base) !important;
 }
-
-
-/* =========================================================
-   Disable card movement
-   ========================================================= */
 
 .portfolio-contact-form-card:hover,
 .portfolio-contact-form-card:active,
@@ -31,11 +26,6 @@
     animation: none !important;
 }
 
-
-/* =========================================================
-   Form
-   ========================================================= */
-
 .portfolio-contact-form {
     width: 100%;
 
@@ -47,11 +37,6 @@
     transform: none;
 }
 
-
-/* =========================================================
-   Header
-   ========================================================= */
-
 .portfolio-contact-form__header {
     display: flex;
     flex-direction: column;
@@ -59,52 +44,27 @@
     gap: var(--space-3);
 }
 
-
 .portfolio-contact-form__subtitle {
     max-width: 38rem;
 
     margin: 0;
 
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    font-size:
-            var(--font-size-sm);
+    font-size: var(--font-size-sm);
 
-    line-height:
-            var(--line-height-relaxed);
+    line-height: var(--line-height-relaxed);
 }
-
-
-/* =========================================================
-   Grid
-   ========================================================= */
 
 .portfolio-contact-form__grid {
     width: 100%;
 
     display: grid;
 
-    grid-template-columns:
-        repeat(
-            2,
-            minmax(0, 1fr)
-        );
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 
-    gap:
-            var(--space-4);
+    gap: var(--space-4);
 }
-
-
-/* =========================================================
-   Inputs / fields
-   ========================================================= */
-
-/*
- * Estos selectores evitan que el propio formulario
- * pueda desplazarse visualmente al entrar en foco
- * alguno de sus campos.
- */
 
 .portfolio-contact-form input,
 .portfolio-contact-form textarea,
@@ -112,12 +72,11 @@
     transform: none;
 
     transition:
-            color var(--transition-base),
-            background-color var(--transition-base),
-            border-color var(--transition-base),
-            box-shadow var(--transition-base);
+        color var(--transition-base),
+        background-color var(--transition-base),
+        border-color var(--transition-base),
+        box-shadow var(--transition-base);
 }
-
 
 .portfolio-contact-form input:hover,
 .portfolio-contact-form textarea:hover,
@@ -131,11 +90,6 @@
     transform: none;
 }
 
-
-/* =========================================================
-   Footer
-   ========================================================= */
-
 .portfolio-contact-form__footer {
     width: 100%;
 
@@ -143,65 +97,41 @@
     align-items: center;
     justify-content: space-between;
 
-    gap:
-            var(--space-4);
+    gap: var(--space-4);
 }
-
-
-/* =========================================================
-   Success
-   ========================================================= */
 
 .portfolio-contact-form__success {
     margin: 0;
 
-    color:
-            var(--color-success);
+    color: var(--color-success);
 
-    font-size:
-            var(--font-size-sm);
+    font-size: var(--font-size-sm);
 
-    font-weight:
-            var(--font-weight-medium);
+    font-weight: var(--font-weight-medium);
 
     line-height: 1.5;
 }
 
-
-/* =========================================================
-   Submit button
-   ========================================================= */
-
 .portfolio-contact-form__button {
-    min-height:
-            var(--button-height-md);
+    min-height: var(--button-height-md);
 
-    padding:
-            0
-            var(--space-5);
+    padding: 0 var(--space-5);
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
 
-    border:
-            1px solid
-            transparent;
+    border: 1px solid transparent;
 
-    border-radius:
-            var(--radius-full);
+    border-radius: var(--radius-full);
 
-    background:
-            var(--color-brand);
+    background: var(--color-brand);
 
-    color:
-            var(--color-text);
+    color: var(--color-text);
 
-    font-size:
-            var(--font-size-sm);
+    font-size: var(--font-size-sm);
 
-    font-weight:
-            var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
 
     line-height: 1;
 
@@ -214,46 +144,28 @@
     animation: none !important;
 
     transition:
-            background-color var(--transition-base),
-            box-shadow var(--transition-base),
-            opacity var(--transition-base);
+        background-color var(--transition-base),
+        box-shadow var(--transition-base),
+        opacity var(--transition-base);
 }
-
-
-/* =========================================================
-   Button hover
-   ========================================================= */
 
 .portfolio-contact-form__button:hover:not(:disabled) {
-    background:
-            var(--color-brand-hover);
+    background: var(--color-brand-hover);
 
-    box-shadow:
-            var(--shadow-glow);
+    box-shadow: var(--shadow-glow);
 
     transform: none !important;
     translate: none !important;
     scale: 1 !important;
 }
-
-
-/* =========================================================
-   Button active
-   ========================================================= */
 
 .portfolio-contact-form__button:active:not(:disabled) {
-    background:
-            var(--color-brand-hover);
+    background: var(--color-brand-hover);
 
     transform: none !important;
     translate: none !important;
     scale: 1 !important;
 }
-
-
-/* =========================================================
-   Button focus
-   ========================================================= */
 
 .portfolio-contact-form__button:focus:not(:disabled),
 .portfolio-contact-form__button:focus-visible:not(:disabled) {
@@ -262,42 +174,19 @@
     scale: 1 !important;
 }
 
-
 .portfolio-contact-form__button:focus-visible {
-    outline:
-            2px solid
-            var(--color-border-focus);
+    outline: 2px solid var(--color-border-focus);
 
-    outline-offset:
-            3px;
+    outline-offset: 3px;
 }
-
-
-/* =========================================================
-   Button disabled
-   ========================================================= */
 
 .portfolio-contact-form__button:disabled {
-    cursor:
-            not-allowed;
+    cursor: not-allowed;
 
-    opacity:
-            0.6;
+    opacity: 0.6;
 
-    transform:
-            none !important;
+    transform: none !important;
 }
-
-
-/* =========================================================
-   Disable movement from Card component
-   ========================================================= */
-
-/*
- * Si Card.tsx aplica transformaciones en hover,
- * active o focus-within, estas reglas tienen
- * prioridad dentro del formulario de contacto.
- */
 
 .portfolio-contact-form-card[class],
 .portfolio-contact-form-card[class]:hover,
@@ -305,94 +194,51 @@
 .portfolio-contact-form-card[class]:focus,
 .portfolio-contact-form-card[class]:focus-visible,
 .portfolio-contact-form-card[class]:focus-within {
-    transform:
-            none !important;
+    transform: none !important;
 
-    translate:
-            none !important;
+    translate: none !important;
 
-    scale:
-            1 !important;
+    scale: 1 !important;
 }
 
+.portfolio-contact-form-card .portfolio-contact-form,
+.portfolio-contact-form-card .portfolio-contact-form:hover,
+.portfolio-contact-form-card .portfolio-contact-form:active,
+.portfolio-contact-form-card .portfolio-contact-form:focus-within {
+    transform: none !important;
 
-/* =========================================================
-   Disable movement for descendants
-   ========================================================= */
+    translate: none !important;
 
-/*
- * No anulamos todos los estilos visuales.
- * Solo impedimos desplazamientos/escala.
- */
-
-.portfolio-contact-form-card
-.portfolio-contact-form,
-.portfolio-contact-form-card
-.portfolio-contact-form:hover,
-.portfolio-contact-form-card
-.portfolio-contact-form:active,
-.portfolio-contact-form-card
-.portfolio-contact-form:focus-within {
-    transform:
-            none !important;
-
-    translate:
-            none !important;
-
-    scale:
-            1 !important;
+    scale: 1 !important;
 }
 
-
-/* =========================================================
-   Reduced motion
-   ========================================================= */
-
-@media (
-prefers-reduced-motion:
-        reduce
-) {
+@media (prefers-reduced-motion: reduce) {
     .portfolio-contact-form-card,
     .portfolio-contact-form,
     .portfolio-contact-form__button,
     .portfolio-contact-form input,
     .portfolio-contact-form textarea,
     .portfolio-contact-form select {
-        animation:
-                none !important;
+        animation: none !important;
 
-        transition:
-                none !important;
+        transition: none !important;
 
-        transform:
-                none !important;
+        transform: none !important;
     }
 }
 
-
-/* =========================================================
-   Mobile
-   ========================================================= */
-
 @media (max-width: 640px) {
-
     .portfolio-contact-form__grid {
-        grid-template-columns:
-            1fr;
+        grid-template-columns: 1fr;
     }
-
 
     .portfolio-contact-form__footer {
-        align-items:
-                stretch;
+        align-items: stretch;
 
-        flex-direction:
-                column-reverse;
+        flex-direction: column-reverse;
     }
 
-
     .portfolio-contact-form__button {
-        width:
-                100%;
+        width: 100%;
     }
 }

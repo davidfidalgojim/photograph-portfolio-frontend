@@ -1,0 +1,196 @@
+.staff-stats-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 0.75rem;
+    margin: 1.25rem 0;
+}
+.staff-stats .staff-stats-metrics button {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    text-align: left;
+    padding: 1rem;
+    min-width: 0;
+}
+.staff-stats .staff-stats-metrics button[aria-pressed="true"] {
+    background: #302541;
+    border-color: var(--staff-accent);
+}
+.staff-stats-metrics svg {
+    color: var(--staff-accent);
+}
+.staff-stats-metrics strong {
+    grid-column: 1 / -1;
+    font-size: 1.85rem;
+}
+.staff-stats-metrics small {
+    grid-column: 1 / -1;
+    color: #c9c1d5;
+}
+.staff-stats-panel {
+    padding: clamp(0.8rem, 2vw, 1.4rem);
+    margin: 1rem 0;
+    border: 1px solid #39333f;
+    border-radius: 0.8rem;
+    background: #18161d;
+}
+.staff-stats-panel h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.85rem;
+}
+.staff-chart-scroll,
+.staff-stats-table {
+    overflow-x: auto;
+}
+.staff-chart {
+    display: flex;
+    list-style: none;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0 0 0.6rem;
+}
+.staff-chart li {
+    flex: 1 0 3.2rem;
+    display: grid;
+    gap: 0.15rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.staff-chart-track {
+    height: 8rem;
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    border-bottom: 1px solid #554b60;
+    background: repeating-linear-gradient(
+        to top,
+        transparent 0 calc(25% - 1px),
+        #302838 calc(25% - 1px) 25%
+    );
+}
+.staff-chart-track span {
+    width: min(60%, 1.75rem);
+    border-radius: 0.3rem 0.3rem 0 0;
+    background: var(--staff-accent);
+}
+.staff-chart small,
+.staff-stats-photo small {
+    color: #bfb6cc;
+}
+.staff-stats-search {
+    display: grid;
+    gap: 0.25rem;
+    max-width: 23rem;
+}
+.staff-stats-table {
+    margin-top: 0.75rem;
+}
+.staff-stats-table table {
+    width: 100%;
+    min-width: 32rem;
+    border-collapse: collapse;
+    text-align: left;
+}
+.staff-stats-table :is(th, td) {
+    padding: 0.6rem;
+    border-bottom: 1px solid #38323f;
+}
+.staff-stats-table td {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.staff-stats-table thead th:not(:first-child) {
+    text-align: right;
+}
+.staff-stats-photo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.staff-stats-photo img {
+    width: 4.5rem;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    border-radius: 0.4rem;
+}
+.staff-stats-photo small {
+    display: block;
+    font-weight: normal;
+}
+
+.audience-section-title {
+    margin: 1.65rem 0 0.75rem;
+}
+.audience-metrics > div {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    padding: 1rem;
+    border: 1px solid #494252;
+    border-radius: 0.65rem;
+    background: #25222e;
+}
+.audience-metrics > div > span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.audience-rankings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 0.8rem;
+}
+.audience-ranking {
+    margin: 0;
+    min-width: 0;
+}
+.audience-ranking ol {
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.7rem;
+    list-style: none;
+}
+.audience-ranking li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 0.1rem 0.75rem;
+    overflow-wrap: anywhere;
+}
+.audience-ranking meter {
+    grid-column: 1/-1;
+    width: 100%;
+    height: 0.55rem;
+}
+.audience-ranking meter::-webkit-meter-bar {
+    background: #312a3a;
+    border: 0;
+}
+.audience-ranking meter::-webkit-meter-optimum-value {
+    background: var(--staff-accent);
+}
+.audience-ranking meter::-moz-meter-bar {
+    background: var(--staff-accent);
+}
+.audience-chart-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    margin-bottom: 0.6rem;
+}
+.audience-chart-heading .staff-action-row {
+    margin: 0;
+}
+.audience-chart-heading [aria-pressed="true"] {
+    border-color: var(--staff-accent) !important;
+}
+.audience-notes {
+    color: #bfb6cc;
+    font-size: 0.88rem;
+}

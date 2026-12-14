@@ -1,17 +1,8 @@
-import {
-    useCallback,
-    useEffect,
-    useState,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import {
-    getEventsRequest,
-} from "../../services/events/events.service.ts";
+import { getEventsRequest } from "../../services/events/events.service.ts";
 
-import type {
-    IEvent,
-} from "../../services/events/IEvent.interfaces.ts";
-
+import type { IEvent } from "../../services/events/IEvent.interfaces.ts";
 
 interface EventsRequestState {
     version: number;
@@ -21,27 +12,17 @@ interface EventsRequestState {
     error: unknown;
 }
 
-
 export function useEvents() {
-    const [
-        reloadVersion,
-        setReloadVersion,
-    ] = useState(0);
+    const [reloadVersion, setReloadVersion] = useState(0);
 
-
-    const [
-        state,
-        setState,
-    ] = useState<EventsRequestState>({
+    const [state, setState] = useState<EventsRequestState>({
         version: -1,
         events: [],
         error: null,
     });
 
-
     useEffect(() => {
         let cancelled = false;
-
 
         getEventsRequest()
             .then((data) => {
@@ -50,14 +31,11 @@ export function useEvents() {
                 }
 
                 setState({
-                    version:
-                    reloadVersion,
+                    version: reloadVersion,
 
-                    events:
-                    data,
+                    events: data,
 
-                    error:
-                        null,
+                    error: null,
                 });
             })
             .catch((requestError) => {
@@ -66,53 +44,28 @@ export function useEvents() {
                 }
 
                 setState({
-                    version:
-                    reloadVersion,
+                    version: reloadVersion,
 
-                    events:
-                        [],
+                    events: [],
 
-                    error:
-                    requestError,
+                    error: requestError,
                 });
             });
-
 
         return () => {
             cancelled = true;
         };
-    }, [
-        reloadVersion,
-    ]);
+    }, [reloadVersion]);
 
+    const reloadEvents = useCallback(() => {
+        setReloadVersion((current) => current + 1);
+    }, []);
 
-    const reloadEvents =
-        useCallback(() => {
-            setReloadVersion(
-                (current) =>
-                    current + 1,
-            );
-        }, []);
+    const loading = state.version !== reloadVersion;
 
+    const events = state.version === reloadVersion ? state.events : [];
 
-    const loading =
-        state.version !==
-        reloadVersion;
-
-
-    const events =
-        state.version ===
-        reloadVersion
-            ? state.events
-            : [];
-
-
-    const error =
-        state.version ===
-        reloadVersion
-            ? state.error
-            : null;
-
+    const error = state.version === reloadVersion ? state.error : null;
 
     return {
         events,

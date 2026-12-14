@@ -8,7 +8,6 @@ export interface IContactSettings {
     updated_at: string;
 }
 
-
 export interface IUpdateContactEmailRequest {
     email: string;
 }

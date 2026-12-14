@@ -21,23 +21,17 @@
     white-space: nowrap;
 
     transition:
-            color var(--transition-fast),
-            background-color var(--transition-fast),
-            border-color var(--transition-fast),
-            box-shadow var(--transition-fast),
-            transform var(--transition-fast);
+        color var(--transition-fast),
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        transform var(--transition-fast);
 }
-
-/* =========================
-   Sizes
-   ========================= */
 
 .adminButton--sm {
     min-height: var(--button-height-sm);
 
-    padding:
-            0
-            var(--space-3);
+    padding: 0 var(--space-3);
 
     font-size: var(--font-size-xs);
 }
@@ -45,9 +39,7 @@
 .adminButton--md {
     min-height: var(--button-height-md);
 
-    padding:
-            0
-            var(--space-4);
+    padding: 0 var(--space-4);
 
     font-size: var(--font-size-sm);
 }
@@ -55,18 +47,12 @@
 .adminButton--lg {
     min-height: var(--button-height-lg);
 
-    padding:
-            0
-            var(--space-5);
+    padding: 0 var(--space-5);
 
     font-size: var(--font-size-md);
 
     border-radius: var(--radius-lg);
 }
-
-/* =========================
-   Primary
-   ========================= */
 
 .adminButton--primary {
     color: var(--color-brand-contrast);
@@ -81,13 +67,7 @@
 
     border-color: var(--color-brand-hover);
 
-    box-shadow:
-            0 5px 16px
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 22%,
-                    transparent
-            );
+    box-shadow: 0 5px 16px color-mix(in srgb, var(--color-brand) 22%, transparent);
 
     transform: translateY(-1px);
 }
@@ -102,10 +82,6 @@
     box-shadow: none;
 }
 
-/* =========================
-   Secondary
-   ========================= */
-
 .adminButton--secondary {
     color: var(--color-text);
 
@@ -119,12 +95,7 @@
 
     background: var(--color-surface-hover);
 
-    border-color:
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 35%,
-                    var(--color-border)
-            );
+    border-color: color-mix(in srgb, var(--color-brand) 35%, var(--color-border));
 
     transform: translateY(-1px);
 }
@@ -135,21 +106,12 @@
     transform: translateY(0);
 }
 
-/* =========================
-   Danger
-   ========================= */
-
 .adminButton--danger {
     color: var(--color-error);
 
     background: var(--color-error-muted);
 
-    border-color:
-            color-mix(
-                    in srgb,
-                    var(--color-error) 25%,
-                    var(--color-border)
-            );
+    border-color: color-mix(in srgb, var(--color-error) 25%, var(--color-border));
 }
 
 .adminButton--danger:hover:not(:disabled) {
@@ -159,13 +121,7 @@
 
     border-color: var(--color-error);
 
-    box-shadow:
-            0 5px 16px
-            color-mix(
-                    in srgb,
-                    var(--color-error) 20%,
-                    transparent
-            );
+    box-shadow: 0 5px 16px color-mix(in srgb, var(--color-error) 20%, transparent);
 
     transform: translateY(-1px);
 }
@@ -179,10 +135,6 @@
 
     box-shadow: none;
 }
-
-/* =========================
-   Ghost
-   ========================= */
 
 .adminButton--ghost {
     color: var(--color-text-muted);
@@ -202,10 +154,6 @@
     background: var(--color-surface-active);
 }
 
-/* =========================
-   Icon
-   ========================= */
-
 .adminButton__icon,
 .adminButton__spinner {
     flex: 0 0 auto;
@@ -220,11 +168,7 @@
 }
 
 .adminButton__spinner {
-    animation:
-            adminButtonSpin
-            0.75s
-            linear
-            infinite;
+    animation: adminButtonSpin 0.75s linear infinite;
 }
 
 @keyframes adminButtonSpin {
@@ -232,10 +176,6 @@
         transform: rotate(360deg);
     }
 }
-
-/* =========================
-   Icon only
-   ========================= */
 
 .adminButton--iconOnly.adminButton--sm {
     width: var(--button-height-sm);
@@ -255,26 +195,14 @@
     padding: 0;
 }
 
-/* =========================
-   Full width
-   ========================= */
-
 .adminButton--fullWidth {
     width: 100%;
 }
-
-/* =========================
-   Focus
-   ========================= */
 
 .adminButton:focus-visible {
     outline: 2px solid var(--color-border-focus);
     outline-offset: 3px;
 }
-
-/* =========================
-   Disabled
-   ========================= */
 
 .adminButton:disabled {
     cursor: not-allowed;
@@ -285,17 +213,11 @@
     box-shadow: none;
 }
 
-/* =========================
-   Responsive
-   ========================= */
-
 @media (max-width: 640px) {
     .adminButton--lg {
         min-height: var(--button-height-md);
 
-        padding:
-                0
-                var(--space-4);
+        padding: 0 var(--space-4);
 
         font-size: var(--font-size-sm);
     }

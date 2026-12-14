@@ -32,20 +32,13 @@
 .equipmentForm__sectionDescription {
     max-width: 34rem;
 
-    margin:
-            var(--space-1)
-            0
-            0;
+    margin: var(--space-1) 0 0;
 
     color: var(--color-text-muted);
 
     font-size: var(--font-size-sm);
     line-height: 1.55;
 }
-
-/* =========================
-   Field
-   ========================= */
 
 .equipmentForm__field {
     width: 100%;
@@ -68,9 +61,7 @@
     width: 100%;
     min-height: 46px;
 
-    padding:
-            0
-            var(--space-4);
+    padding: 0 var(--space-4);
 
     color: var(--color-text);
     background: var(--color-bg);
@@ -84,9 +75,9 @@
     font-size: var(--font-size-sm);
 
     transition:
-            border-color var(--transition-base),
-            box-shadow var(--transition-base),
-            background-color var(--transition-base);
+        border-color var(--transition-base),
+        box-shadow var(--transition-base),
+        background-color var(--transition-base);
 }
 
 .equipmentForm__input::placeholder {
@@ -94,24 +85,13 @@
 }
 
 .equipmentForm__input:hover:not(:disabled) {
-    border-color:
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 30%,
-                    var(--color-border)
-            );
+    border-color: color-mix(in srgb, var(--color-brand) 30%, var(--color-border));
 }
 
 .equipmentForm__input:focus {
     border-color: var(--color-border-focus);
 
-    box-shadow:
-            0 0 0 3px
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 14%,
-                    transparent
-            );
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 14%, transparent);
 }
 
 .equipmentForm__input:disabled {
@@ -130,10 +110,6 @@
     line-height: 1.4;
 }
 
-/* =========================
-   Type
-   ========================= */
-
 .equipmentForm__typeFieldset {
     margin: 0;
     padding: 0;
@@ -141,18 +117,13 @@
     border: 0;
 }
 
-.equipmentForm__typeFieldset
-.equipmentForm__label {
+.equipmentForm__typeFieldset .equipmentForm__label {
     margin-bottom: var(--space-3);
 }
 
 .equipmentForm__typeGrid {
     display: grid;
-    grid-template-columns:
-            repeat(
-                    2,
-                    minmax(0, 1fr)
-            );
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 
     gap: var(--space-3);
 
@@ -180,42 +151,21 @@
     border-radius: var(--radius-lg);
 
     transition:
-            border-color var(--transition-base),
-            background-color var(--transition-base),
-            box-shadow var(--transition-base);
+        border-color var(--transition-base),
+        background-color var(--transition-base),
+        box-shadow var(--transition-base);
 }
 
 .equipmentForm__typeOption:hover {
-    border-color:
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 32%,
-                    var(--color-border)
-            );
+    border-color: color-mix(in srgb, var(--color-brand) 32%, var(--color-border));
 }
 
 .equipmentForm__typeOption--selected {
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-brand-muted) 72%,
-                    var(--color-surface)
-            );
+    background: color-mix(in srgb, var(--color-brand-muted) 72%, var(--color-surface));
 
-    border-color:
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 55%,
-                    var(--color-border)
-            );
+    border-color: color-mix(in srgb, var(--color-brand) 55%, var(--color-border));
 
-    box-shadow:
-            0 0 0 2px
-            color-mix(
-                    in srgb,
-                    var(--color-brand) 8%,
-                    transparent
-            );
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-brand) 8%, transparent);
 }
 
 .equipmentForm__typeRadio {
@@ -268,26 +218,15 @@
     line-height: 1.4;
 }
 
-/* =========================
-   Server error
-   ========================= */
-
 .equipmentForm__serverError {
     margin-top: var(--space-5);
 
-    padding:
-            var(--space-3)
-            var(--space-4);
+    padding: var(--space-3) var(--space-4);
 
     color: var(--color-error);
     background: var(--color-error-muted);
 
-    border: 1px solid
-    color-mix(
-            in srgb,
-            var(--color-error) 24%,
-            var(--color-border)
-    );
+    border: 1px solid color-mix(in srgb, var(--color-error) 24%, var(--color-border));
 
     border-radius: var(--radius-lg);
 
@@ -295,33 +234,18 @@
     line-height: 1.5;
 }
 
-/* =========================
-   Footer
-   ========================= */
-
 .equipmentForm__footer {
-    padding:
-            var(--space-4)
-            var(--space-6);
+    padding: var(--space-4) var(--space-6);
 
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: var(--space-3);
 
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-bg-muted) 50%,
-                    var(--color-surface)
-            );
+    background: color-mix(in srgb, var(--color-bg-muted) 50%, var(--color-surface));
 
     border-top: 1px solid var(--color-border);
 }
-
-/* =========================
-   Mobile
-   ========================= */
 
 @media (max-width: 640px) {
     .equipmentForm__section {
@@ -338,8 +262,7 @@
         flex-direction: column-reverse;
     }
 
-    .equipmentForm__footer
-    .adminButton {
+    .equipmentForm__footer .adminButton {
         width: 100%;
     }
 }

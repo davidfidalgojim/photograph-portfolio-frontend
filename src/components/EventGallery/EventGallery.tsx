@@ -18,19 +18,11 @@ import type {
     IEventImage,
 } from "../../services/event-image/IEventImage.interfaces.ts";
 
-
 interface EventGalleryProps {
     images: IEventImage[];
 
     eventTitle: string;
 }
-
-
-/*
- * =========================================================
- * Cloudinary
- * =========================================================
- */
 
 function getCloudinaryImageUrl(
     secureUrl: string,
@@ -53,13 +45,6 @@ function getCloudinaryImageUrl(
     );
 }
 
-
-/*
- * =========================================================
- * Component
- * =========================================================
- */
-
 export function EventGallery({
                                  images,
                                  eventTitle,
@@ -80,22 +65,18 @@ export function EventGallery({
             false,
         );
 
-
     const loadingTimeoutRef =
         useRef<number | null>(
             null,
         );
 
-
     const hasImages =
         images.length >
         0;
 
-
     const isLightboxOpen =
         selectedIndex !==
         null;
-
 
     const selectedImage =
         selectedIndex !== null
@@ -103,13 +84,6 @@ export function EventGallery({
                 selectedIndex
                 ]
             : null;
-
-
-    /*
-     * =========================================================
-     * Loading helpers
-     * =========================================================
-     */
 
     function clearLoadingTimeout() {
         if (
@@ -127,7 +101,6 @@ export function EventGallery({
             null;
     }
 
-
     function startImageLoading() {
         clearLoadingTimeout();
 
@@ -136,17 +109,8 @@ export function EventGallery({
         );
     }
 
-
     function finishImageLoading() {
         clearLoadingTimeout();
-
-        /*
-         * Dejamos unos milisegundos para que
-         * el cambio visual sea perceptible.
-         *
-         * Si prefieres que desaparezca inmediatamente,
-         * cambia 150 por 0.
-         */
 
         loadingTimeoutRef.current =
             window.setTimeout(
@@ -162,13 +126,6 @@ export function EventGallery({
             );
     }
 
-
-    /*
-     * =========================================================
-     * Open / Close
-     * =========================================================
-     */
-
     function openLightbox(
         index: number,
     ) {
@@ -178,7 +135,6 @@ export function EventGallery({
             index,
         );
     }
-
 
     function closeLightbox() {
         clearLoadingTimeout();
@@ -191,13 +147,6 @@ export function EventGallery({
             null,
         );
     }
-
-
-    /*
-     * =========================================================
-     * Navigation
-     * =========================================================
-     */
 
     function showPrevious() {
         if (
@@ -230,7 +179,6 @@ export function EventGallery({
         );
     }
 
-
     function showNext() {
         if (
             images.length <=
@@ -260,13 +208,6 @@ export function EventGallery({
             },
         );
     }
-
-
-    /*
-     * =========================================================
-     * Bloquear scroll mientras el lightbox está abierto
-     * =========================================================
-     */
 
     useEffect(
         () => {
@@ -314,13 +255,6 @@ export function EventGallery({
         ],
     );
 
-
-    /*
-     * =========================================================
-     * Keyboard
-     * =========================================================
-     */
-
     useEffect(
         () => {
             if (
@@ -348,7 +282,6 @@ export function EventGallery({
 
                     return;
                 }
-
 
                 if (
                     event.key ===
@@ -392,7 +325,6 @@ export function EventGallery({
                     return;
                 }
 
-
                 if (
                     event.key ===
                     "ArrowRight"
@@ -433,12 +365,10 @@ export function EventGallery({
                 }
             }
 
-
             window.addEventListener(
                 "keydown",
                 handleKeyDown,
             );
-
 
             return () => {
                 window.removeEventListener(
@@ -452,13 +382,6 @@ export function EventGallery({
             isLightboxOpen,
         ],
     );
-
-
-    /*
-     * =========================================================
-     * Cleanup
-     * =========================================================
-     */
 
     useEffect(
         () => {
@@ -476,32 +399,16 @@ export function EventGallery({
         [],
     );
 
-
-    /*
-     * =========================================================
-     * Empty
-     * =========================================================
-     */
-
     if (
         !hasImages
     ) {
         return null;
     }
 
-
-    /*
-     * =========================================================
-     * Render
-     * =========================================================
-     */
-
     return (
         <section className="eventGallery">
 
-            {/* =================================================
-                Header
-            ================================================= */}
+
 
             <div className="eventGallery__header">
 
@@ -519,13 +426,11 @@ export function EventGallery({
 
                     </span>
 
-
                     <h2>
                         Fotografías del reportaje
                     </h2>
 
                 </div>
-
 
                 <span className="eventGallery__count">
 
@@ -543,9 +448,6 @@ export function EventGallery({
             </div>
 
 
-            {/* =================================================
-                Gallery
-            ================================================= */}
 
             <div className="eventGallery__grid">
 
@@ -596,7 +498,6 @@ export function EventGallery({
                                     decoding="async"
                                 />
 
-
                                 <span className="eventGallery__itemOverlay">
 
                                     <Images
@@ -619,9 +520,6 @@ export function EventGallery({
             </div>
 
 
-            {/* =================================================
-                Lightbox
-            ================================================= */}
 
             {selectedImage &&
                 selectedIndex !==
@@ -645,7 +543,7 @@ export function EventGallery({
                         }
                     >
 
-                        {/* Close */}
+
 
                         <button
                             type="button"
@@ -665,7 +563,6 @@ export function EventGallery({
                         </button>
 
 
-                        {/* Previous */}
 
                         {images.length >
                             1 && (
@@ -692,7 +589,6 @@ export function EventGallery({
                             )}
 
 
-                        {/* Content */}
 
                         <div className="eventGallery__lightboxContent">
 
@@ -714,7 +610,6 @@ export function EventGallery({
 
                                     </div>
                                 )}
-
 
                                 <img
                                     key={
@@ -755,7 +650,6 @@ export function EventGallery({
 
                             </div>
 
-
                             <div className="eventGallery__lightboxFooter">
 
                                 <span>
@@ -782,7 +676,6 @@ export function EventGallery({
                         </div>
 
 
-                        {/* Next */}
 
                         {images.length >
                             1 && (

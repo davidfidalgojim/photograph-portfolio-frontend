@@ -1,6 +1,4 @@
-import {
-    type ChangeEvent,
-} from "react";
+import { type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import "./language-selector.css";
@@ -36,33 +34,26 @@ const DEFAULT_LANGUAGES: readonly LanguageOption[] = [
 ];
 
 function normalizeLanguage(language: string | undefined) {
-    return language
-        ?.trim()
-        .toLowerCase()
-        .split("-")[0];
+    return language?.trim().toLowerCase().split("-")[0];
 }
 
 export function LanguageSelector({
-                                     languages = DEFAULT_LANGUAGES,
-                                     className = "",
-                                 }: LanguageSelectorProps) {
+    languages = DEFAULT_LANGUAGES,
+    className = "",
+}: LanguageSelectorProps) {
     const { i18n } = useTranslation();
 
     const currentLanguage = normalizeLanguage(i18n.language);
 
     const activeLanguage =
-        languages.find(
-            (language) =>
-                normalizeLanguage(language.code) === currentLanguage,
-        ) ?? languages[0];
+        languages.find((language) => normalizeLanguage(language.code) === currentLanguage) ??
+        languages[0];
 
     if (!activeLanguage) {
         return null;
     }
 
-    async function handleLanguageChange(
-        event: ChangeEvent<HTMLSelectElement>,
-    ) {
+    async function handleLanguageChange(event: ChangeEvent<HTMLSelectElement>) {
         const nextLanguageCode = event.currentTarget.value;
 
         console.log("ANTES:", {
@@ -82,20 +73,14 @@ export function LanguageSelector({
                 languages: i18n.languages,
             });
 
-            window.localStorage.setItem(
-                "portfolio-language",
-                nextLanguageCode,
-            );
+            window.localStorage.setItem("portfolio-language", nextLanguageCode);
         } catch (error) {
             console.error(error);
         }
     }
 
     return (
-        <label
-            className={`language-selector ${className}`.trim()}
-        >
-
+        <label className={`language-selector ${className}`.trim()}>
             <span className="language-selector__control">
                 <svg
                     className="language-selector__icon"
@@ -119,10 +104,7 @@ export function LanguageSelector({
                     }}
                 >
                     {languages.map((language) => (
-                        <option
-                            key={language.code}
-                            value={language.code}
-                        >
+                        <option key={language.code} value={language.code}>
                             {language.shortLabel} — {language.label}
                         </option>
                     ))}
@@ -136,11 +118,7 @@ export function LanguageSelector({
                     strokeWidth="1.8"
                     aria-hidden="true"
                 >
-                    <path
-                        d="m6 8 4 4 4-4"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    />
+                    <path d="m6 8 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
             </span>
         </label>

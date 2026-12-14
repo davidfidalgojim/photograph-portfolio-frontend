@@ -1,8 +1,4 @@
-import {
-    forwardRef,
-    useId,
-    type TextareaHTMLAttributes,
-} from "react";
+import { forwardRef, useId, type TextareaHTMLAttributes } from "react";
 
 import "./textarea.css";
 
@@ -14,27 +10,15 @@ interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
 }
 
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
-    (
-        {
-            label,
-            error,
-            hint,
-            fullWidth = true,
-            className = "",
-            id,
-            name,
-            ...props
-        },
-        ref,
-    ) => {
+    ({ label, error, hint, fullWidth = true, className = "", id, name, ...props }, ref) => {
         const generatedId = useId();
         const textareaId = id ?? name ?? generatedId;
 
         const descriptionId = error
             ? `${textareaId}-error`
             : hint
-                ? `${textareaId}-hint`
-                : undefined;
+              ? `${textareaId}-hint`
+              : undefined;
 
         return (
             <div
@@ -46,10 +30,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
                     .join(" ")}
             >
                 {label && (
-                    <label
-                        className="portfolio-textarea-label"
-                        htmlFor={textareaId}
-                    >
+                    <label className="portfolio-textarea-label" htmlFor={textareaId}>
                         {label}
                     </label>
                 )}
@@ -71,19 +52,13 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
                 />
 
                 {error && (
-                    <p
-                        id={`${textareaId}-error`}
-                        className="portfolio-textarea-error"
-                    >
+                    <p id={`${textareaId}-error`} className="portfolio-textarea-error">
                         {error}
                     </p>
                 )}
 
                 {!error && hint && (
-                    <p
-                        id={`${textareaId}-hint`}
-                        className="portfolio-textarea-hint"
-                    >
+                    <p id={`${textareaId}-hint`} className="portfolio-textarea-hint">
                         {hint}
                     </p>
                 )}

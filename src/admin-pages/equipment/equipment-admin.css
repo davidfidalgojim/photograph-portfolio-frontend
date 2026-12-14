@@ -2,18 +2,11 @@
     width: 100%;
     min-height: 100vh;
 
-    padding:
-            var(--space-10)
-            var(--section-padding-x)
-            var(--space-16);
+    padding: var(--space-10) var(--section-padding-x) var(--space-16);
 
     background:
-            radial-gradient(
-                    circle at 18% 0%,
-                    var(--color-brand-soft),
-                    transparent 30rem
-            ),
-            var(--color-bg);
+        radial-gradient(circle at 18% 0%, var(--color-brand-soft), transparent 30rem),
+        var(--color-bg);
 
     color: var(--color-text);
 }
@@ -25,20 +18,12 @@
     margin: 0 auto;
 }
 
-/* =========================
-   Back
-   ========================= */
-
 .equipmentAdmin__back {
     display: flex;
     justify-content: flex-start;
 
     margin-bottom: 1rem;
 }
-
-/* =========================
-   Header
-   ========================= */
 
 .equipmentAdmin__header {
     width: 100%;
@@ -87,10 +72,7 @@
 .equipmentAdmin__description {
     max-width: 38rem;
 
-    margin:
-            var(--space-2)
-            0
-            0;
+    margin: var(--space-2) 0 0;
 
     font-family: var(--font-family-base);
     font-size: var(--font-size-sm);
@@ -113,21 +95,12 @@
 
     background: var(--color-brand-muted);
 
-    border: 1px solid
-    color-mix(
-            in srgb,
-            var(--color-brand) 20%,
-            var(--color-border)
-    );
+    border: 1px solid color-mix(in srgb, var(--color-brand) 20%, var(--color-border));
 
     border-radius: var(--radius-xl);
 
     box-shadow: var(--shadow-sm);
 }
-
-/* =========================
-   Navigation
-   ========================= */
 
 .equipmentAdmin__navigation {
     width: 100%;
@@ -150,14 +123,9 @@
     -webkit-backdrop-filter: blur(14px);
 }
 
-.equipmentAdmin__navigation
-.adminButton {
+.equipmentAdmin__navigation .adminButton {
     min-width: 170px;
 }
-
-/* =========================
-   Content
-   ========================= */
 
 .equipmentAdmin__content {
     width: 100%;
@@ -186,10 +154,7 @@
 }
 
 .equipmentAdmin__sectionDescription {
-    margin:
-            var(--space-1)
-            0
-            0;
+    margin: var(--space-1) 0 0;
 
     font-family: var(--font-family-base);
     font-size: var(--font-size-sm);
@@ -198,16 +163,10 @@
     color: var(--color-text-muted);
 }
 
-/* =========================
-   Counter
-   ========================= */
-
 .equipmentAdmin__counter {
     min-height: 30px;
 
-    padding:
-            0
-            var(--space-3);
+    padding: 0 var(--space-3);
 
     flex: 0 0 auto;
 
@@ -219,12 +178,7 @@
 
     background: var(--color-brand-muted);
 
-    border: 1px solid
-    color-mix(
-            in srgb,
-            var(--color-brand) 15%,
-            transparent
-    );
+    border: 1px solid color-mix(in srgb, var(--color-brand) 15%, transparent);
 
     border-radius: var(--radius-full);
 
@@ -232,10 +186,6 @@
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-semibold);
 }
-
-/* =========================
-   Table
-   ========================= */
 
 .equipmentAdmin__iconCell {
     display: flex;
@@ -255,12 +205,7 @@
 
     background: var(--color-brand-muted);
 
-    border: 1px solid
-    color-mix(
-            in srgb,
-            var(--color-brand) 18%,
-            var(--color-border)
-    );
+    border: 1px solid color-mix(in srgb, var(--color-brand) 18%, var(--color-border));
 
     border-radius: var(--radius-lg);
 }
@@ -273,16 +218,10 @@
     gap: var(--space-2);
 }
 
-/* =========================
-   Type badge
-   ========================= */
-
 .equipmentAdmin__typeBadge {
     min-height: 27px;
 
-    padding:
-            0
-            var(--space-3);
+    padding: 0 var(--space-3);
 
     display: inline-flex;
     align-items: center;
@@ -305,10 +244,6 @@
     background: var(--color-bg-muted);
 }
 
-/* =========================
-   Actions
-   ========================= */
-
 .equipmentAdmin__rowActions {
     display: inline-flex;
     align-items: center;
@@ -316,21 +251,14 @@
     gap: var(--space-2);
 }
 
-.equipmentAdmin__rowActions
-.adminButton {
+.equipmentAdmin__rowActions .adminButton {
     flex: 0 0 auto;
 }
-
-/* =========================
-   Error
-   ========================= */
 
 .equipmentAdmin__error {
     width: 100%;
 
-    padding:
-            var(--space-4)
-            var(--space-5);
+    padding: var(--space-4) var(--space-5);
 
     display: flex;
     align-items: center;
@@ -341,12 +269,7 @@
 
     background: var(--color-error-muted);
 
-    border: 1px solid
-    color-mix(
-            in srgb,
-            var(--color-error) 22%,
-            var(--color-border)
-    );
+    border: 1px solid color-mix(in srgb, var(--color-error) 22%, var(--color-border));
 
     border-radius: var(--radius-lg);
 }
@@ -384,19 +307,11 @@
     font-size: var(--font-size-sm);
 }
 
-/* =========================
-   Desktop
-   ========================= */
-
 @media (min-width: 1200px) {
     .equipmentAdmin {
         padding-top: var(--space-12);
     }
 }
-
-/* =========================
-   Tablet
-   ========================= */
 
 @media (max-width: 900px) {
     .equipmentAdmin {
@@ -407,25 +322,17 @@
         margin-bottom: var(--space-6);
     }
 
-    .equipmentAdmin__navigation
-    .adminButton {
+    .equipmentAdmin__navigation .adminButton {
         flex: 1;
         min-width: 0;
     }
 }
 
-/* =========================
-   Mobile
-   ========================= */
-
 @media (max-width: 640px) {
     .equipmentAdmin {
         min-height: 100dvh;
 
-        padding:
-                var(--space-6)
-                var(--space-4)
-                var(--space-10);
+        padding: var(--space-6) var(--space-4) var(--space-10);
     }
 
     .equipmentAdmin__header {
@@ -453,8 +360,7 @@
         flex-direction: column;
     }
 
-    .equipmentAdmin__navigation
-    .adminButton {
+    .equipmentAdmin__navigation .adminButton {
         width: 100%;
     }
 
@@ -473,9 +379,7 @@
     .equipmentAdmin__counter {
         min-height: 27px;
 
-        padding:
-                0
-                var(--space-2);
+        padding: 0 var(--space-2);
 
         font-size: 0.68rem;
     }
@@ -487,15 +391,10 @@
         flex-direction: column;
     }
 
-    .equipmentAdmin__error
-    .adminButton {
+    .equipmentAdmin__error .adminButton {
         width: 100%;
     }
 }
-
-/* =========================
-   Small mobile
-   ========================= */
 
 @media (max-width: 440px) {
     .equipmentAdmin__headerIcon {

@@ -1,8 +1,4 @@
-import {
-    useCallback,
-    useEffect,
-    useState,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
     createSocialLinkRequest,
@@ -17,526 +13,172 @@ import type {
     IUpdateSocialLinkRequest,
 } from "../../services/social-link/ISocialLink.interfaces.ts";
 
-
-/*
- * =========================================================
- * Error helper
- * =========================================================
- */
-
-function getErrorMessage(
-    error:
-    unknown,
-): string {
-    if (
-        error instanceof
-        Error
-    ) {
+function getErrorMessage(error: unknown): string {
+    if (error instanceof Error) {
         return error.message;
     }
 
-
-    return (
-        "Ha ocurrido un error inesperado."
-    );
+    return "Ha ocurrido un error inesperado.";
 }
 
+function sortSocialLinks(links: ISocialLink[]): ISocialLink[] {
+    return [...links].sort((first, second) => {
+        if (first.sort_order !== second.sort_order) {
+            return first.sort_order - second.sort_order;
+        }
 
-/*
- * =========================================================
- * Sort helper
- * =========================================================
- */
-
-function sortSocialLinks(
-    links:
-    ISocialLink[],
-): ISocialLink[] {
-    return [
-        ...links,
-    ].sort(
-        (
-            first,
-            second,
-        ) => {
-            if (
-                first.sort_order !==
-                second.sort_order
-            ) {
-                return (
-                    first.sort_order -
-                    second.sort_order
-                );
-            }
-
-
-            return (
-                first.id -
-                second.id
-            );
-        },
-    );
+        return first.id - second.id;
+    });
 }
-
-
-/*
- * =========================================================
- * Hook
- * =========================================================
- */
 
 export function useSocialLinks() {
-    const [
-        socialLinks,
-        setSocialLinks,
-    ] =
-        useState<
-            ISocialLink[]
-        >(
-            [],
-        );
+    const [socialLinks, setSocialLinks] = useState<ISocialLink[]>([]);
 
+    const [loading, setLoading] = useState(true);
 
-    /*
-     * Empieza en true porque al montar
-     * hacemos automáticamente la primera
-     * petición.
-     */
-    const [
-        loading,
-        setLoading,
-    ] =
-        useState(
-            true,
-        );
+    const [creating, setCreating] = useState(false);
 
+    const [updatingId, setUpdatingId] = useState<number | null>(null);
 
-    const [
-        creating,
-        setCreating,
-    ] =
-        useState(
-            false,
-        );
+    const [deletingId, setDeletingId] = useState<number | null>(null);
 
+    const [error, setError] = useState<string | null>(null);
 
-    const [
-        updatingId,
-        setUpdatingId,
-    ] =
-        useState<
-            number |
-            null
-        >(
-            null,
-        );
+    useEffect(() => {
+        let cancelled = false;
 
+        getSocialLinksRequest()
+            .then((data) => {
+                if (cancelled) {
+                    return;
+                }
 
-    const [
-        deletingId,
-        setDeletingId,
-    ] =
-        useState<
-            number |
-            null
-        >(
-            null,
-        );
+                setSocialLinks(sortSocialLinks(data));
 
+                setError(null);
+            })
+            .catch((requestError: unknown) => {
+                if (cancelled) {
+                    return;
+                }
 
-    const [
-        error,
-        setError,
-    ] =
-        useState<
-            string |
-            null
-        >(
-            null,
-        );
+                setError(getErrorMessage(requestError));
+            })
+            .finally(() => {
+                if (cancelled) {
+                    return;
+                }
 
+                setLoading(false);
+            });
 
-    /*
-     * =========================================================
-     * Initial load
-     * =========================================================
-     *
-     * No llamamos a load() desde aquí.
-     *
-     * La petición se ejecuta directamente
-     * y los setState ocurren cuando la
-     * Promise responde.
-     */
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
-    useEffect(
-        () => {
-            let cancelled =
-                false;
+    const load = useCallback(async () => {
+        try {
+            setLoading(true);
 
+            setError(null);
 
-            getSocialLinksRequest()
-                .then(
-                    (
-                        data,
-                    ) => {
-                        if (
-                            cancelled
-                        ) {
-                            return;
-                        }
+            const data = await getSocialLinksRequest();
 
+            const sorted = sortSocialLinks(data);
 
-                        setSocialLinks(
-                            sortSocialLinks(
-                                data,
-                            ),
-                        );
+            setSocialLinks(sorted);
 
+            return sorted;
+        } catch (requestError) {
+            const message = getErrorMessage(requestError);
 
-                        setError(
-                            null,
-                        );
-                    },
-                )
-                .catch(
-                    (
-                        requestError:
-                        unknown,
-                    ) => {
-                        if (
-                            cancelled
-                        ) {
-                            return;
-                        }
+            setError(message);
 
+            throw requestError;
+        } finally {
+            setLoading(false);
+        }
+    }, []);
 
-                        setError(
-                            getErrorMessage(
-                                requestError,
-                            ),
-                        );
-                    },
-                )
-                .finally(
-                    () => {
-                        if (
-                            cancelled
-                        ) {
-                            return;
-                        }
+    const createSocialLink = useCallback(async (data: ICreateSocialLinkRequest) => {
+        try {
+            setCreating(true);
 
+            setError(null);
 
-                        setLoading(
-                            false,
-                        );
-                    },
+            const created = await createSocialLinkRequest(data);
+
+            setSocialLinks((current) => sortSocialLinks([...current, created]));
+
+            return created;
+        } catch (requestError) {
+            const message = getErrorMessage(requestError);
+
+            setError(message);
+
+            throw requestError;
+        } finally {
+            setCreating(false);
+        }
+    }, []);
+
+    const updateSocialLink = useCallback(
+        async (
+            id: number,
+
+            data: IUpdateSocialLinkRequest,
+        ) => {
+            try {
+                setUpdatingId(id);
+
+                setError(null);
+
+                const updated = await updateSocialLinkRequest(id, data);
+
+                setSocialLinks((current) =>
+                    sortSocialLinks(
+                        current.map((socialLink) => (socialLink.id === id ? updated : socialLink)),
+                    ),
                 );
 
+                return updated;
+            } catch (requestError) {
+                const message = getErrorMessage(requestError);
 
-            return () => {
-                cancelled =
-                    true;
-            };
+                setError(message);
+
+                throw requestError;
+            } finally {
+                setUpdatingId(null);
+            }
         },
         [],
     );
 
+    const deleteSocialLink = useCallback(async (id: number) => {
+        try {
+            setDeletingId(id);
 
-    /*
-     * =========================================================
-     * Manual reload
-     * =========================================================
-     *
-     * Esta función sí puede hacer
-     * setLoading(true), porque se utilizará
-     * desde handlers, botones, reintentos, etc.
-     */
+            setError(null);
 
-    const load =
-        useCallback(
-            async () => {
-                try {
-                    setLoading(
-                        true,
-                    );
+            await deleteSocialLinkRequest(id);
 
+            setSocialLinks((current) => current.filter((socialLink) => socialLink.id !== id));
+        } catch (requestError) {
+            const message = getErrorMessage(requestError);
 
-                    setError(
-                        null,
-                    );
+            setError(message);
 
+            throw requestError;
+        } finally {
+            setDeletingId(null);
+        }
+    }, []);
 
-                    const data =
-                        await getSocialLinksRequest();
-
-
-                    const sorted =
-                        sortSocialLinks(
-                            data,
-                        );
-
-
-                    setSocialLinks(
-                        sorted,
-                    );
-
-
-                    return sorted;
-                } catch (
-                    requestError
-                    ) {
-                    const message =
-                        getErrorMessage(
-                            requestError,
-                        );
-
-
-                    setError(
-                        message,
-                    );
-
-
-                    throw requestError;
-                } finally {
-                    setLoading(
-                        false,
-                    );
-                }
-            },
-            [],
-        );
-
-
-    /*
-     * =========================================================
-     * Create
-     * =========================================================
-     */
-
-    const createSocialLink =
-        useCallback(
-            async (
-                data:
-                ICreateSocialLinkRequest,
-            ) => {
-                try {
-                    setCreating(
-                        true,
-                    );
-
-
-                    setError(
-                        null,
-                    );
-
-
-                    const created =
-                        await createSocialLinkRequest(
-                            data,
-                        );
-
-
-                    setSocialLinks(
-                        (
-                            current,
-                        ) =>
-                            sortSocialLinks([
-                                ...current,
-                                created,
-                            ]),
-                    );
-
-
-                    return created;
-                } catch (
-                    requestError
-                    ) {
-                    const message =
-                        getErrorMessage(
-                            requestError,
-                        );
-
-
-                    setError(
-                        message,
-                    );
-
-
-                    throw requestError;
-                } finally {
-                    setCreating(
-                        false,
-                    );
-                }
-            },
-            [],
-        );
-
-
-    /*
-     * =========================================================
-     * Update
-     * =========================================================
-     */
-
-    const updateSocialLink =
-        useCallback(
-            async (
-                id:
-                number,
-
-                data:
-                IUpdateSocialLinkRequest,
-            ) => {
-                try {
-                    setUpdatingId(
-                        id,
-                    );
-
-
-                    setError(
-                        null,
-                    );
-
-
-                    const updated =
-                        await updateSocialLinkRequest(
-                            id,
-                            data,
-                        );
-
-
-                    setSocialLinks(
-                        (
-                            current,
-                        ) =>
-                            sortSocialLinks(
-                                current.map(
-                                    (
-                                        socialLink,
-                                    ) =>
-                                        socialLink.id ===
-                                        id
-                                            ? updated
-                                            : socialLink,
-                                ),
-                            ),
-                    );
-
-
-                    return updated;
-                } catch (
-                    requestError
-                    ) {
-                    const message =
-                        getErrorMessage(
-                            requestError,
-                        );
-
-
-                    setError(
-                        message,
-                    );
-
-
-                    throw requestError;
-                } finally {
-                    setUpdatingId(
-                        null,
-                    );
-                }
-            },
-            [],
-        );
-
-
-    /*
-     * =========================================================
-     * Delete
-     * =========================================================
-     */
-
-    const deleteSocialLink =
-        useCallback(
-            async (
-                id:
-                number,
-            ) => {
-                try {
-                    setDeletingId(
-                        id,
-                    );
-
-
-                    setError(
-                        null,
-                    );
-
-
-                    await deleteSocialLinkRequest(
-                        id,
-                    );
-
-
-                    setSocialLinks(
-                        (
-                            current,
-                        ) =>
-                            current.filter(
-                                (
-                                    socialLink,
-                                ) =>
-                                    socialLink.id !==
-                                    id,
-                            ),
-                    );
-                } catch (
-                    requestError
-                    ) {
-                    const message =
-                        getErrorMessage(
-                            requestError,
-                        );
-
-
-                    setError(
-                        message,
-                    );
-
-
-                    throw requestError;
-                } finally {
-                    setDeletingId(
-                        null,
-                    );
-                }
-            },
-            [],
-        );
-
-
-    /*
-     * =========================================================
-     * Clear error
-     * =========================================================
-     */
-
-    const clearError =
-        useCallback(
-            () => {
-                setError(
-                    null,
-                );
-            },
-            [],
-        );
-
-
-    /*
-     * =========================================================
-     * Return
-     * =========================================================
-     */
+    const clearError = useCallback(() => {
+        setError(null);
+    }, []);
 
     return {
         socialLinks,

@@ -9,22 +9,17 @@ import {
     type FormEvent,
 } from "react";
 
-import {
-    ArrowLeft,
-    Check,
-    ImagePlus,
-    Save,
-    Trash2,
-    UploadCloud,
-} from "lucide-react";
+import { ArrowLeft, Check, ImagePlus, Save, Trash2, UploadCloud } from "lucide-react";
 
 import "./category-form.scss";
-import {Input} from "../../../newComponentes/Input/Input.tsx";
-import type {ICategory, ICreateCategoryRequest} from "../../../services/categories/ICategory.interfaces.ts";
-import {AdminButton} from "../../../newComponentes/Button/AdminButton.tsx";
+import { Input } from "../../../components/site/Input/Input.tsx";
+import type {
+    ICategory,
+    ICreateCategoryRequest,
+} from "../../../services/categories/ICategory.interfaces.ts";
+import { AdminButton } from "../../../components/site/Button/AdminButton.tsx";
 
-export type CategoryFormValues =
-    Required<ICreateCategoryRequest>;
+export type CategoryFormValues = Required<ICreateCategoryRequest>;
 
 export interface CategoryFormSubmitValues {
     values: CategoryFormValues;
@@ -36,9 +31,7 @@ interface CategoryFormProps {
     category?: ICategory;
     loading?: boolean;
     serverError?: string | null;
-    onSubmit: (
-        data: CategoryFormSubmitValues
-    ) => void | Promise<void>;
+    onSubmit: (data: CategoryFormSubmitValues) => void | Promise<void>;
     onCancel: () => void;
 }
 
@@ -54,62 +47,50 @@ const INITIAL_VALUES: CategoryFormValues = {
     isOnLanding: false,
 };
 
-const ALLOWED_TYPES = [
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-    "image/avif",
-];
-
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 
 export function CategoryForm({
-                                 mode,
-                                 category,
-                                 loading = false,
-                                 serverError = null,
-                                 onSubmit,
-                                 onCancel,
-                             }: CategoryFormProps) {
-    const [values, setValues] = useState<CategoryFormValues>(
-        () =>
-            category
-                ? {
-                    name_esp: category.name_esp,
-                    name_eng: category.name_eng,
-                    isOnLanding: category.isOnLanding,
-                }
-                : { ...INITIAL_VALUES }
+    mode,
+    category,
+    loading = false,
+    serverError = null,
+    onSubmit,
+    onCancel,
+}: CategoryFormProps) {
+    const [values, setValues] = useState<CategoryFormValues>(() =>
+        category
+            ? {
+                  name_esp: category.name_esp,
+                  name_eng: category.name_eng,
+                  isOnLanding: category.isOnLanding,
+              }
+            : { ...INITIAL_VALUES },
     );
 
-    const [errors, setErrors] =
-        useState<CategoryFormErrors>({});
+    const [errors, setErrors] = useState<CategoryFormErrors>({});
 
-    const [coverFile, setCoverFile] =
-        useState<File | null>(null);
+    const [coverFile, setCoverFile] = useState<File | null>(null);
 
-    const [previewUrl, setPreviewUrl] =
-        useState<string | null>(null);
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
     const [dragging, setDragging] = useState(false);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    useEffect(() => () => {
-        if (previewUrl) URL.revokeObjectURL(previewUrl);
-    }, [previewUrl]);
+    useEffect(
+        () => () => {
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+        },
+        [previewUrl],
+    );
 
-    const currentCover =
-        previewUrl ?? category?.coverImageUrl ?? null;
+    const currentCover = previewUrl ?? category?.coverImageUrl ?? null;
 
-    const hasExistingCover =
-        Boolean(category?.coverImageUrl);
+    const hasExistingCover = Boolean(category?.coverImageUrl);
 
     const isEdit = mode === "edit";
 
-    function updateName(
-        field: "name_esp" | "name_eng",
-        value: string
-    ) {
+    function updateName(field: "name_esp" | "name_eng", value: string) {
         setValues((current) => ({
             ...current,
             [field]: value,
@@ -156,9 +137,7 @@ export function CategoryForm({
         }));
     }
 
-    function handleFileChange(
-        event: ChangeEvent<HTMLInputElement>
-    ) {
+    function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
         selectFile(event.target.files?.[0] ?? null);
 
         event.target.value = "";
@@ -183,11 +162,7 @@ export function CategoryForm({
     }
 
     function handleDragLeave(event: DragEvent<HTMLDivElement>) {
-        if (
-            !event.currentTarget.contains(
-                event.relatedTarget as Node | null
-            )
-        ) {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
             setDragging(false);
         }
     }
@@ -220,9 +195,7 @@ export function CategoryForm({
         }));
     }
 
-    async function handleSubmit(
-        event: FormEvent<HTMLFormElement>
-    ) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         if (loading) return;
@@ -230,22 +203,15 @@ export function CategoryForm({
         const nextErrors: CategoryFormErrors = {};
 
         if (!values.name_esp.trim()) {
-            nextErrors.name_esp =
-                "El nombre en español es obligatorio.";
+            nextErrors.name_esp = "El nombre en español es obligatorio.";
         }
 
         if (!values.name_eng.trim()) {
-            nextErrors.name_eng =
-                "El nombre en inglés es obligatorio.";
+            nextErrors.name_eng = "El nombre en inglés es obligatorio.";
         }
 
-        if (
-            values.isOnLanding &&
-            !coverFile &&
-            !hasExistingCover
-        ) {
-            nextErrors.cover =
-                "Debes añadir una portada para mostrar la categoría en la landing.";
+        if (values.isOnLanding && !coverFile && !hasExistingCover) {
+            nextErrors.cover = "Debes añadir una portada para mostrar la categoría en la landing.";
         }
 
         setErrors(nextErrors);
@@ -265,25 +231,16 @@ export function CategoryForm({
     }
 
     return (
-        <form
-            className="categoryForm"
-            onSubmit={handleSubmit}
-            noValidate
-            aria-busy={loading}
-        >
+        <form className="categoryForm" onSubmit={handleSubmit} noValidate aria-busy={loading}>
             <section className="categoryForm__panel">
                 <div className="categoryForm__panelHeader">
                     <div className="categoryForm__panelHeading">
-            <span className="categoryForm__step">
-              01
-            </span>
+                        <span className="categoryForm__step">01</span>
 
                         <div>
                             <h2>Información de la categoría</h2>
 
-                            <p>
-                                Los nombres que aparecerán en tu portfolio.
-                            </p>
+                            <p>Los nombres que aparecerán en tu portfolio.</p>
                         </div>
                     </div>
                 </div>
@@ -301,12 +258,7 @@ export function CategoryForm({
                         autoComplete="off"
                         maxLength={100}
                         required
-                        onChange={(event) =>
-                            updateName(
-                                "name_esp",
-                                event.target.value
-                            )
-                        }
+                        onChange={(event) => updateName("name_esp", event.target.value)}
                     />
 
                     <Input
@@ -321,12 +273,7 @@ export function CategoryForm({
                         autoComplete="off"
                         maxLength={100}
                         required
-                        onChange={(event) =>
-                            updateName(
-                                "name_eng",
-                                event.target.value
-                            )
-                        }
+                        onChange={(event) => updateName("name_eng", event.target.value)}
                     />
                 </div>
             </section>
@@ -334,17 +281,12 @@ export function CategoryForm({
             <section className="categoryForm__panel">
                 <div className="categoryForm__panelHeader">
                     <div className="categoryForm__panelHeading">
-            <span className="categoryForm__step">
-              02
-            </span>
+                        <span className="categoryForm__step">02</span>
 
                         <div>
                             <h2>Fotografía de portada</h2>
 
-                            <p>
-                                Imagen que representará esta categoría
-                                en la página principal.
-                            </p>
+                            <p>Imagen que representará esta categoría en la página principal.</p>
                         </div>
                     </div>
                 </div>
@@ -358,11 +300,7 @@ export function CategoryForm({
                             />
                         ) : (
                             <div className="categoryForm__coverPlaceholder">
-                                <ImagePlus
-                                    size={31}
-                                    strokeWidth={1.5}
-                                    aria-hidden="true"
-                                />
+                                <ImagePlus size={31} strokeWidth={1.5} aria-hidden="true" />
 
                                 <span>Sin portada</span>
                             </div>
@@ -375,26 +313,21 @@ export function CategoryForm({
                                 {coverFile
                                     ? "Nueva fotografía seleccionada"
                                     : hasExistingCover
-                                        ? "Fotografía actual"
-                                        : "Añade una fotografía"}
+                                      ? "Fotografía actual"
+                                      : "Añade una fotografía"}
                             </strong>
 
                             <p>
-                                Para conseguir un buen resultado,
-                                utiliza una fotografía vertical
-                                de 900 × 1200 píxeles.
+                                Para conseguir un buen resultado, utiliza una fotografía vertical de
+                                900 × 1200 píxeles.
                             </p>
                         </div>
 
                         <div
                             className={[
                                 "categoryForm__dropzone",
-                                dragging
-                                    ? "categoryForm__dropzone--active"
-                                    : "",
-                                loading
-                                    ? "categoryForm__dropzone--disabled"
-                                    : "",
+                                dragging ? "categoryForm__dropzone--active" : "",
+                                loading ? "categoryForm__dropzone--disabled" : "",
                             ]
                                 .filter(Boolean)
                                 .join(" ")}
@@ -402,36 +335,26 @@ export function CategoryForm({
                             onDragLeave={handleDragLeave}
                             onDrop={handleDrop}
                         >
-              <span className="categoryForm__dropIcon">
-                <UploadCloud
-                    size={24}
-                    strokeWidth={1.7}
-                    aria-hidden="true"
-                />
-              </span>
+                            <span className="categoryForm__dropIcon">
+                                <UploadCloud size={24} strokeWidth={1.7} aria-hidden="true" />
+                            </span>
 
-                            <strong>
-                                Arrastra aquí tu fotografía
-                            </strong>
+                            <strong>Arrastra aquí tu fotografía</strong>
 
-                            <span>
-                O selecciónala desde tu dispositivo
-              </span>
+                            <span>O selecciónala desde tu dispositivo</span>
 
                             <button
                                 type="button"
                                 className="categoryForm__chooseButton"
                                 disabled={loading}
-                                onClick={() =>
-                                    fileInputRef.current?.click()
-                                }
+                                onClick={() => fileInputRef.current?.click()}
                             >
                                 Seleccionar fotografía
                             </button>
 
                             <span className="categoryForm__fileHint">
-                JPG, PNG, WebP o AVIF · Máximo 30 MB
-              </span>
+                                JPG, PNG, WebP o AVIF · Máximo 30 MB
+                            </span>
                         </div>
 
                         <input
@@ -448,10 +371,7 @@ export function CategoryForm({
                         {coverFile && (
                             <div className="categoryForm__selectedFile">
                                 <div className="categoryForm__selectedFileInfo">
-                                    <Check
-                                        size={16}
-                                        aria-hidden="true"
-                                    />
+                                    <Check size={16} aria-hidden="true" />
 
                                     <span>{coverFile.name}</span>
                                 </div>
@@ -462,20 +382,13 @@ export function CategoryForm({
                                     disabled={loading}
                                     onClick={discardSelectedFile}
                                 >
-                                    <Trash2
-                                        size={16}
-                                        strokeWidth={1.8}
-                                        aria-hidden="true"
-                                    />
+                                    <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
                                 </button>
                             </div>
                         )}
 
                         {errors.cover && (
-                            <p
-                                className="categoryForm__fieldError"
-                                role="alert"
-                            >
+                            <p className="categoryForm__fieldError" role="alert">
                                 {errors.cover}
                             </p>
                         )}
@@ -486,31 +399,22 @@ export function CategoryForm({
             <section className="categoryForm__panel">
                 <div className="categoryForm__panelHeader">
                     <div className="categoryForm__panelHeading">
-            <span className="categoryForm__step">
-              03
-            </span>
+                        <span className="categoryForm__step">03</span>
 
                         <div>
                             <h2>Visibilidad</h2>
 
-                            <p>
-                                Configura su aparición en la página principal.
-                            </p>
+                            <p>Configura su aparición en la página principal.</p>
                         </div>
                     </div>
                 </div>
 
                 <label className="categoryForm__visibility">
-          <span className="categoryForm__visibilityText">
-            <strong>
-              Mostrar en la landing
-            </strong>
+                    <span className="categoryForm__visibilityText">
+                        <strong>Mostrar en la landing</strong>
 
-            <span>
-              La categoría aparecerá en la sección
-              de categorías destacadas.
-            </span>
-          </span>
+                        <span>La categoría aparecerá en la sección de categorías destacadas.</span>
+                    </span>
 
                     <input
                         type="checkbox"
@@ -519,26 +423,17 @@ export function CategoryForm({
                         onChange={toggleLanding}
                     />
 
-                    <span
-                        className="categoryForm__switch"
-                        aria-hidden="true"
-                    />
+                    <span className="categoryForm__switch" aria-hidden="true" />
                 </label>
 
                 <p className="categoryForm__visibilityNote">
-                    Las categorías no destacadas seguirán
-                    disponibles para clasificar reportajes.
+                    Las categorías no destacadas seguirán disponibles para clasificar reportajes.
                 </p>
             </section>
 
             {serverError && (
-                <div
-                    className="categoryForm__error"
-                    role="alert"
-                >
-                    <strong>
-                        No se han podido guardar los cambios
-                    </strong>
+                <div className="categoryForm__error" role="alert">
+                    <strong>No se han podido guardar los cambios</strong>
 
                     <span>{serverError}</span>
                 </div>
@@ -555,15 +450,8 @@ export function CategoryForm({
                     Cancelar
                 </AdminButton>
 
-                <AdminButton
-                    type="submit"
-                    variant="primary"
-                    icon={Save}
-                    loading={loading}
-                >
-                    {isEdit
-                        ? "Guardar cambios"
-                        : "Crear categoría"}
+                <AdminButton type="submit" variant="primary" icon={Save} loading={loading}>
+                    {isEdit ? "Guardar cambios" : "Crear categoría"}
                 </AdminButton>
             </div>
         </form>

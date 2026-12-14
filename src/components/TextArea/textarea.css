@@ -28,9 +28,9 @@
     font-size: var(--font-size-sm);
     line-height: var(--line-height-normal);
     transition:
-            border-color var(--transition-base),
-            background var(--transition-base),
-            box-shadow var(--transition-base);
+        border-color var(--transition-base),
+        background var(--transition-base),
+        box-shadow var(--transition-base);
 }
 
 .portfolio-textarea::placeholder {

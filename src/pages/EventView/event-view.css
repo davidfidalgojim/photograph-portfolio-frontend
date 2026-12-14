@@ -9,41 +9,24 @@
     padding-bottom: var(--space-20);
 
     background:
-            radial-gradient(
-                    circle at top right,
-                    var(--color-brand-muted),
-                    transparent 34rem
-            ),
-            radial-gradient(
-                    circle at bottom left,
-                    var(--color-info-muted),
-                    transparent 30rem
-            ),
-            var(--color-bg);
+        radial-gradient(circle at top right, var(--color-brand-muted), transparent 34rem),
+        radial-gradient(circle at bottom left, var(--color-info-muted), transparent 30rem),
+        var(--color-bg);
 
     color: var(--color-text);
 
     transition:
-            background-color var(--transition-base),
-            color var(--transition-base);
+        background-color var(--transition-base),
+        color var(--transition-base);
 }
-
-
-/* =========================================================
-   Topbar
-   ========================================================= */
 
 .portfolio-event-view__topbar {
     width: 100%;
     max-width: var(--container-lg);
 
-    margin:
-            0
-            auto;
+    margin: 0 auto;
 
-    padding:
-            var(--space-6)
-            var(--section-padding-x);
+    padding: var(--space-6) var(--section-padding-x);
 
     display: flex;
     align-items: center;
@@ -51,7 +34,6 @@
 
     gap: var(--space-4);
 }
-
 
 .portfolio-event-view__back {
     display: inline-flex;
@@ -69,27 +51,23 @@
     text-decoration: none;
 
     transition:
-            color var(--transition-base),
-            transform var(--transition-base);
+        color var(--transition-base),
+        transform var(--transition-base);
 
     &:hover {
         color: var(--color-text);
 
-        transform:
-                translateX(-2px);
+        transform: translateX(-2px);
     }
 
     &:focus-visible {
-        outline:
-                2px solid
-                var(--color-border-focus);
+        outline: 2px solid var(--color-border-focus);
 
         outline-offset: 4px;
 
         border-radius: var(--radius-sm);
     }
 }
-
 
 .portfolio-event-view__preferences {
     display: flex;
@@ -98,68 +76,38 @@
     gap: var(--space-4);
 }
 
-
-/* =========================================================
-   Eyebrow
-   ========================================================= */
-
 .portfolio-event-view__eyebrow {
     display: inline-flex;
     align-items: center;
 
     width: fit-content;
 
-    padding:
-            var(--space-2)
-            var(--space-3);
+    padding: var(--space-2) var(--space-3);
 
-    border:
-            1px solid
-            var(--color-border);
+    border: 1px solid var(--color-border);
 
-    border-radius:
-            var(--radius-full);
+    border-radius: var(--radius-full);
 
-    background:
-            var(--color-brand-muted);
+    background: var(--color-brand-muted);
 
-    color:
-            var(--color-brand-hover);
+    color: var(--color-brand-hover);
 
-    font-size:
-            var(--font-size-xs);
+    font-size: var(--font-size-xs);
 
-    font-weight:
-            var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
 
-    letter-spacing:
-            0.08em;
+    letter-spacing: 0.08em;
 
-    text-transform:
-            uppercase;
+    text-transform: uppercase;
 }
-
-
-/* =========================================================
-   Hero
-   ========================================================= */
 
 .portfolio-event-view__hero {
     width: 100%;
     max-width: var(--container-lg);
 
-    margin:
-            0
-            auto;
+    margin: 0 auto;
 
-    padding:
-            clamp(
-                    var(--space-12),
-                    10vw,
-                    var(--space-20)
-            )
-            var(--section-padding-x)
-            var(--space-12);
+    padding: clamp(var(--space-12), 10vw, var(--space-20)) var(--section-padding-x) var(--space-12);
 
     display: grid;
 
@@ -171,7 +119,6 @@
 
     gap: var(--space-16);
 }
-
 
 .portfolio-event-view__hero-main {
     min-width: 0;
@@ -190,30 +137,17 @@
 
         overflow-wrap: anywhere;
 
-        font-size:
-                clamp(
-                        2.5rem,
-                        5vw,
-                        4.8rem
-                );
+        font-size: clamp(2.5rem, 5vw, 4.8rem);
 
         line-height: 1;
 
-        letter-spacing:
-                -0.045em;
+        letter-spacing: -0.045em;
 
-        text-align:
-                justify;
+        text-align: justify;
 
-        text-align-last:
-                left;
+        text-align-last: left;
     }
 }
-
-
-/* =========================================================
-   Metadata
-   ========================================================= */
 
 .portfolio-event-view__meta {
     width: 100%;
@@ -222,11 +156,8 @@
     display: flex;
     flex-direction: column;
 
-    border-top:
-            1px solid
-            var(--color-border);
+    border-top: 1px solid var(--color-border);
 }
-
 
 .portfolio-event-view__meta-item {
     display: grid;
@@ -237,15 +168,10 @@
 
     gap: var(--space-4);
 
-    padding:
-            var(--space-5)
-            0;
+    padding: var(--space-5) 0;
 
-    border-bottom:
-            1px solid
-            var(--color-border);
+    border-bottom: 1px solid var(--color-border);
 }
-
 
 .portfolio-event-view__meta-icon {
     width: 2.6rem;
@@ -257,20 +183,14 @@
 
     flex-shrink: 0;
 
-    border:
-            1px solid
-            var(--color-border);
+    border: 1px solid var(--color-border);
 
-    border-radius:
-            var(--radius-full);
+    border-radius: var(--radius-full);
 
-    background:
-            var(--color-surface);
+    background: var(--color-surface);
 
-    color:
-            var(--color-brand-hover);
+    color: var(--color-brand-hover);
 }
-
 
 .portfolio-event-view__meta-content {
     min-width: 0;
@@ -281,44 +201,29 @@
     gap: var(--space-1);
 
     span {
-        color:
-                var(--color-text-subtle);
+        color: var(--color-text-subtle);
 
-        font-size:
-                var(--font-size-xs);
+        font-size: var(--font-size-xs);
 
-        font-weight:
-                var(--font-weight-semibold);
+        font-weight: var(--font-weight-semibold);
 
-        letter-spacing:
-                0.06em;
+        letter-spacing: 0.06em;
 
-        text-transform:
-                uppercase;
+        text-transform: uppercase;
     }
 
     strong {
-        overflow-wrap:
-                anywhere;
+        overflow-wrap: anywhere;
 
-        color:
-                var(--color-text);
+        color: var(--color-text);
 
-        font-size:
-                var(--font-size-sm);
+        font-size: var(--font-size-sm);
 
-        font-weight:
-                var(--font-weight-semibold);
+        font-weight: var(--font-weight-semibold);
 
-        line-height:
-                var(--line-height-relaxed);
+        line-height: var(--line-height-relaxed);
     }
 }
-
-
-/* =========================================================
-   Equipment values
-   ========================================================= */
 
 .portfolio-event-view__equipment-list {
     min-width: 0;
@@ -337,68 +242,31 @@
     }
 }
 
-
-/* =========================================================
-   Divider
-   ========================================================= */
-
 .portfolio-event-view__divider {
-    width:
-            calc(
-                    100% -
-                    (
-                    var(--section-padding-x) *
-                    2
-                    )
-            );
+    width: calc(100% - (var(--section-padding-x) * 2));
 
-    max-width:
-            calc(
-                    var(--container-lg) -
-                    (
-                    var(--section-padding-x) *
-                    2
-                    )
-            );
+    max-width: calc(var(--container-lg) - (var(--section-padding-x) * 2));
 
     height: 1px;
 
-    margin:
-            0
-            auto;
+    margin: 0 auto;
 
-    background:
-            var(--color-border);
+    background: var(--color-border);
 }
-
-
-/* =========================================================
-   Story
-   ========================================================= */
 
 .portfolio-event-view__story {
     width: 100%;
     max-width: var(--container-lg);
 
-    margin:
-            0
-            auto;
+    margin: 0 auto;
 
-    padding:
-            var(--space-16)
-            var(--section-padding-x)
-            var(--space-20);
+    padding: var(--space-16) var(--section-padding-x) var(--space-20);
 
     display: flex;
     flex-direction: column;
 
     gap: var(--space-10);
 }
-
-
-/* =========================================================
-   Story heading
-   ========================================================= */
 
 .portfolio-event-view__story-heading {
     width: 100%;
@@ -419,41 +287,24 @@
     }
 }
 
-
-/* =========================================================
-   Story content
-   ========================================================= */
-
 .portfolio-event-view__story-content {
     width: 100%;
     max-width: none;
 
-    color:
-            var(--color-text-muted);
+    color: var(--color-text-muted);
 
-    font-size:
-            clamp(
-                    var(--font-size-md),
-                    1.5vw,
-                    var(--font-size-lg)
-            );
+    font-size: clamp(var(--font-size-md), 1.5vw, var(--font-size-lg));
 
-    line-height:
-            1.85;
+    line-height: 1.85;
 
     p {
         width: 100%;
 
-        margin:
-                0
-                0
-                var(--space-6);
+        margin: 0 0 var(--space-6);
 
-        text-align:
-                justify;
+        text-align: justify;
 
-        text-wrap:
-                pretty;
+        text-wrap: pretty;
 
         &:last-child {
             margin-bottom: 0;
@@ -461,150 +312,93 @@
     }
 
     strong {
-        color:
-                var(--color-text);
+        color: var(--color-text);
 
-        font-weight:
-                var(--font-weight-bold);
+        font-weight: var(--font-weight-bold);
     }
 
     em {
-        color:
-                var(--color-text);
+        color: var(--color-text);
 
-        font-style:
-                italic;
+        font-style: italic;
     }
 
     u {
-        color:
-                var(--color-text);
+        color: var(--color-text);
 
-        text-decoration:
-                underline;
+        text-decoration: underline;
 
-        text-decoration-thickness:
-                0.08em;
+        text-decoration-thickness: 0.08em;
 
-        text-underline-offset:
-                0.16em;
+        text-underline-offset: 0.16em;
 
-        text-decoration-color:
-                color-mix(
-                        in srgb,
-                        var(--color-brand) 65%,
-                        transparent
-                );
+        text-decoration-color: color-mix(in srgb, var(--color-brand) 65%, transparent);
     }
 
     s {
-        color:
-                var(--color-text-subtle);
+        color: var(--color-text-subtle);
 
-        text-decoration-thickness:
-                0.08em;
+        text-decoration-thickness: 0.08em;
     }
 
     mark {
-        padding:
-                0.08em
-                0.25em;
+        padding: 0.08em 0.25em;
 
-        color:
-                var(--color-text);
+        color: var(--color-text);
 
-        background:
-                var(--color-brand-muted);
+        background: var(--color-brand-muted);
 
-        border-radius:
-                var(--radius-sm);
+        border-radius: var(--radius-sm);
     }
 
     code {
-        padding:
-                0.12em
-                0.38em;
+        padding: 0.12em 0.38em;
 
-        color:
-                var(--color-brand-hover);
+        color: var(--color-brand-hover);
 
-        background:
-                var(--color-brand-muted);
+        background: var(--color-brand-muted);
 
-        border:
-                1px solid
-                var(--color-border);
+        border: 1px solid var(--color-border);
 
-        border-radius:
-                var(--radius-sm);
+        border-radius: var(--radius-sm);
 
         font-family:
-                ui-monospace,
-                SFMono-Regular,
-                Menlo,
-                Monaco,
-                Consolas,
-                "Liberation Mono",
-                monospace;
+            ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
-        font-size:
-                0.88em;
+        font-size: 0.88em;
     }
 }
-
-
-/* =========================================================
-   Gallery
-   ========================================================= */
 
 .portfolio-event-view__gallery {
     width: 100%;
     max-width: var(--container-lg);
 
-    margin:
-            0
-            auto;
+    margin: 0 auto;
 
-    padding:
-            0
-            var(--section-padding-x)
-            var(--space-20);
+    padding: 0 var(--section-padding-x) var(--space-20);
 }
-
-
-/* =========================================================
-   Gallery states
-   ========================================================= */
 
 .portfolio-event-view__gallery-state {
     width: 100%;
 
     min-height: 7rem;
 
-    padding:
-            var(--space-5)
-            var(--space-6);
+    padding: var(--space-5) var(--space-6);
 
     display: flex;
     align-items: center;
 
     gap: var(--space-4);
 
-    color:
-            var(--color-brand-hover);
+    color: var(--color-brand-hover);
 
-    background:
-            var(--color-surface);
+    background: var(--color-surface);
 
-    border:
-            1px solid
-            var(--color-border);
+    border: 1px solid var(--color-border);
 
-    border-radius:
-            var(--radius-xl);
+    border-radius: var(--radius-xl);
 
-    box-shadow:
-            var(--shadow-sm);
+    box-shadow: var(--shadow-sm);
 
     > svg {
         flex-shrink: 0;
@@ -620,74 +414,44 @@
     }
 
     strong {
-        color:
-                var(--color-text);
+        color: var(--color-text);
 
-        font-size:
-                var(--font-size-sm);
+        font-size: var(--font-size-sm);
 
-        font-weight:
-                var(--font-weight-bold);
+        font-weight: var(--font-weight-bold);
     }
 
     span {
-        color:
-                var(--color-text-muted);
+        color: var(--color-text-muted);
 
-        font-size:
-                var(--font-size-xs);
+        font-size: var(--font-size-xs);
 
-        line-height:
-                1.5;
+        line-height: 1.5;
     }
 }
 
-
 .portfolio-event-view__gallery-state--error {
-    color:
-            var(--color-error);
+    color: var(--color-error);
 
-    background:
-            color-mix(
-                    in srgb,
-                    var(--color-error) 4%,
-                    var(--color-surface)
-            );
+    background: color-mix(in srgb, var(--color-error) 4%, var(--color-surface));
 
-    border-color:
-            color-mix(
-                    in srgb,
-                    var(--color-error) 20%,
-                    var(--color-border)
-            );
+    border-color: color-mix(in srgb, var(--color-error) 20%, var(--color-border));
 }
-
-
-/* =========================================================
-   Footer
-   ========================================================= */
 
 .portfolio-event-view__footer {
     width: 100%;
     max-width: var(--container-lg);
 
-    margin:
-            0
-            auto;
+    margin: 0 auto;
 
-    padding:
-            0
-            var(--section-padding-x);
+    padding: 0 var(--section-padding-x);
 }
-
 
 .portfolio-event-view__back-bottom {
     width: 100%;
     min-height: 5rem;
 
-    padding:
-            0
-            var(--space-6);
+    padding: 0 var(--space-6);
 
     display: flex;
     align-items: center;
@@ -695,88 +459,58 @@
 
     gap: var(--space-3);
 
-    border:
-            1px solid
-            var(--color-border);
+    border: 1px solid var(--color-border);
 
-    border-radius:
-            var(--radius-xl);
+    border-radius: var(--radius-xl);
 
-    background:
-            var(--color-surface);
+    background: var(--color-surface);
 
-    color:
-            var(--color-text);
+    color: var(--color-text);
 
-    font-size:
-            var(--font-size-sm);
+    font-size: var(--font-size-sm);
 
-    font-weight:
-            var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
 
-    text-decoration:
-            none;
+    text-decoration: none;
 
     transition:
-            background-color var(--transition-base),
-            border-color var(--transition-base),
-            transform var(--transition-base),
-            box-shadow var(--transition-base);
+        background-color var(--transition-base),
+        border-color var(--transition-base),
+        transform var(--transition-base),
+        box-shadow var(--transition-base);
 
     &:hover {
-        border-color:
-                var(--color-border-strong);
+        border-color: var(--color-border-strong);
 
-        background:
-                var(--color-surface-hover);
+        background: var(--color-surface-hover);
 
-        box-shadow:
-                var(--shadow-sm);
+        box-shadow: var(--shadow-sm);
 
-        transform:
-                translateY(-1px);
+        transform: translateY(-1px);
     }
 
     &:active {
-        background:
-                var(--color-surface-active);
+        background: var(--color-surface-active);
 
-        transform:
-                translateY(0);
+        transform: translateY(0);
     }
 
     &:focus-visible {
-        outline:
-                2px solid
-                var(--color-border-focus);
+        outline: 2px solid var(--color-border-focus);
 
-        outline-offset:
-                3px;
+        outline-offset: 3px;
     }
 }
-
-
-/* =========================================================
-   Loading / Error page
-   ========================================================= */
 
 .portfolio-event-view__state {
     width: 100%;
     max-width: var(--container-md);
 
-    min-height:
-            calc(
-                    100vh -
-                    8rem
-            );
+    min-height: calc(100vh - 8rem);
 
-    margin:
-            0
-            auto;
+    margin: 0 auto;
 
-    padding:
-            var(--space-20)
-            var(--section-padding-x);
+    padding: var(--space-20) var(--section-padding-x);
 
     display: flex;
     flex-direction: column;
@@ -797,344 +531,219 @@
 
         margin: 0;
 
-        color:
-                var(--color-text-muted);
+        color: var(--color-text-muted);
 
-        font-size:
-                var(--font-size-md);
+        font-size: var(--font-size-md);
 
-        line-height:
-                var(--line-height-relaxed);
+        line-height: var(--line-height-relaxed);
     }
 }
-
-
-/* =========================================================
-   Primary error link
-   ========================================================= */
 
 .portfolio-event-view__primary-link {
     display: inline-flex;
     align-items: center;
     justify-content: center;
 
-    min-height:
-            var(--button-height-lg);
+    min-height: var(--button-height-lg);
 
-    margin-top:
-            var(--space-2);
+    margin-top: var(--space-2);
 
-    padding:
-            0
-            var(--space-6);
+    padding: 0 var(--space-6);
 
-    border:
-            1px solid
-            transparent;
+    border: 1px solid transparent;
 
-    border-radius:
-            var(--radius-full);
+    border-radius: var(--radius-full);
 
-    background:
-            var(--color-brand);
+    background: var(--color-brand);
 
-    color:
-            var(--color-brand-contrast);
+    color: var(--color-brand-contrast);
 
-    font-size:
-            var(--font-size-sm);
+    font-size: var(--font-size-sm);
 
-    font-weight:
-            var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
 
-    text-decoration:
-            none;
+    text-decoration: none;
 
     transition:
-            background-color var(--transition-base),
-            transform var(--transition-base),
-            box-shadow var(--transition-base);
+        background-color var(--transition-base),
+        transform var(--transition-base),
+        box-shadow var(--transition-base);
 
     &:hover {
-        background:
-                var(--color-brand-hover);
+        background: var(--color-brand-hover);
 
-        box-shadow:
-                var(--shadow-glow);
+        box-shadow: var(--shadow-glow);
 
-        transform:
-                translateY(-1px);
+        transform: translateY(-1px);
     }
 
     &:active {
-        background:
-                var(--color-brand-active);
+        background: var(--color-brand-active);
 
-        transform:
-                translateY(0);
+        transform: translateY(0);
     }
 
     &:focus-visible {
-        outline:
-                2px solid
-                var(--color-border-focus);
+        outline: 2px solid var(--color-border-focus);
 
-        outline-offset:
-                3px;
+        outline-offset: 3px;
     }
 }
 
-
-/* =========================================================
-   Tablet
-   ========================================================= */
-
 @media (max-width: 960px) {
-
     .portfolio-event-view__hero {
-        grid-template-columns:
-            1fr;
+        grid-template-columns: 1fr;
 
-        gap:
-                var(--space-10);
+        gap: var(--space-10);
     }
-
 
     .portfolio-event-view__hero-main {
         h1 {
-            max-width:
-                    16ch;
+            max-width: 16ch;
         }
     }
-
 
     .portfolio-event-view__meta {
         display: grid;
 
-        grid-template-columns:
-            repeat(
-                2,
-                minmax(0, 1fr)
-            );
+        grid-template-columns: repeat(2, minmax(0, 1fr));
 
-        gap:
-                var(--space-4);
+        gap: var(--space-4);
 
-        border-top:
-                0;
+        border-top: 0;
     }
-
 
     .portfolio-event-view__meta-item {
-        padding:
-                var(--space-4);
+        padding: var(--space-4);
 
-        border:
-                1px solid
-                var(--color-border);
+        border: 1px solid var(--color-border);
 
-        border-radius:
-                var(--radius-xl);
+        border-radius: var(--radius-xl);
 
-        background:
-                var(--color-surface);
+        background: var(--color-surface);
     }
-
 
     .portfolio-event-view__meta-item--equipment {
-        grid-column:
-                1 / -1;
+        grid-column: 1 / -1;
     }
-
 
     .portfolio-event-view__story {
-        gap:
-                var(--space-8);
+        gap: var(--space-8);
     }
-
 
     .portfolio-event-view__story-content {
-        font-size:
-                var(--font-size-md);
+        font-size: var(--font-size-md);
 
-        line-height:
-                1.8;
+        line-height: 1.8;
     }
 }
-
-
-/* =========================================================
-   Mobile
-   ========================================================= */
 
 @media (max-width: 640px) {
-
     .portfolio-event-view {
-        padding-bottom:
-                var(--space-12);
+        padding-bottom: var(--space-12);
     }
-
 
     .portfolio-event-view__topbar {
-        align-items:
-                flex-start;
+        align-items: flex-start;
 
-        padding-top:
-                var(--space-4);
+        padding-top: var(--space-4);
     }
-
 
     .portfolio-event-view__preferences {
-        gap:
-                var(--space-2);
+        gap: var(--space-2);
     }
-
 
     .portfolio-event-view__hero {
-        padding-top:
-                var(--space-10);
+        padding-top: var(--space-10);
 
-        gap:
-                var(--space-8);
+        gap: var(--space-8);
     }
-
 
     .portfolio-event-view__hero-main {
-        gap:
-                var(--space-4);
+        gap: var(--space-4);
 
         h1 {
-            max-width:
-                    none;
+            max-width: none;
 
-            font-size:
-                    clamp(
-                            2.2rem,
-                            10vw,
-                            3.5rem
-                    );
+            font-size: clamp(2.2rem, 10vw, 3.5rem);
 
-            text-align:
-                    left;
+            text-align: left;
         }
     }
-
 
     .portfolio-event-view__meta {
-        grid-template-columns:
-            1fr;
+        grid-template-columns: 1fr;
     }
-
 
     .portfolio-event-view__story {
-        padding-top:
-                var(--space-12);
+        padding-top: var(--space-12);
 
-        padding-bottom:
-                var(--space-14);
+        padding-bottom: var(--space-14);
 
-        gap:
-                var(--space-6);
+        gap: var(--space-6);
     }
 
-
     .portfolio-event-view__story-content {
-        font-size:
-                var(--font-size-md);
+        font-size: var(--font-size-md);
 
-        line-height:
-                var(--line-height-relaxed);
+        line-height: var(--line-height-relaxed);
 
         p {
-            text-align:
-                    left;
+            text-align: left;
         }
     }
 
-
     .portfolio-event-view__gallery {
-        padding-bottom:
-                var(--space-14);
+        padding-bottom: var(--space-14);
     }
-
 
     .portfolio-event-view__gallery-state {
-        align-items:
-                flex-start;
+        align-items: flex-start;
 
-        padding:
-                var(--space-4);
+        padding: var(--space-4);
     }
-
 
     .portfolio-event-view__state {
-        padding-top:
-                var(--space-12);
+        padding-top: var(--space-12);
     }
 
-
     .portfolio-event-view__back-bottom {
-        min-height:
-                4.5rem;
+        min-height: 4.5rem;
     }
 }
 
-
-/* =========================================================
-   Small mobile
-   ========================================================= */
-
 @media (max-width: 440px) {
-
     .portfolio-event-view__topbar {
-        gap:
-                var(--space-3);
+        gap: var(--space-3);
     }
-
 
     .portfolio-event-view__back {
         span {
-            display:
-                    none;
+            display: none;
         }
     }
 
-
     .portfolio-event-view__hero {
-        padding-top:
-                var(--space-8);
+        padding-top: var(--space-8);
     }
-
 
     .portfolio-event-view__hero-main {
         h1 {
-            font-size:
-                    clamp(
-                            2.4rem,
-                            12vw,
-                            3.6rem
-                    );
+            font-size: clamp(2.4rem, 12vw, 3.6rem);
         }
     }
 
-
     .portfolio-event-view__meta-item {
-        padding:
-                var(--space-3);
+        padding: var(--space-3);
     }
-
 
     .portfolio-event-view__story {
-        padding-top:
-                var(--space-10);
+        padding-top: var(--space-10);
 
-        padding-bottom:
-                var(--space-12);
+        padding-bottom: var(--space-12);
     }
 
-
     .portfolio-event-view__gallery {
-        padding-bottom:
-                var(--space-12);
+        padding-bottom: var(--space-12);
     }
 }

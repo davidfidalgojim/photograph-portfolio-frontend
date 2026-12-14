@@ -1,6 +1,6 @@
 import { MAX_IMAGE_UPLOAD_BYTES } from "../../../services/image-upload-limits";
-import type {ICreateEventRequest} from "../../../services/events/IEvent.interfaces";
-import StaffPicker from "../../../newComponents/StaffPicker";
+import type { ICreateEventRequest } from "../../../services/events/IEvent.interfaces";
+import StaffPicker from "../../../components/StaffPicker";
 import {
     ArrowLeft,
     Bike,
@@ -29,29 +29,19 @@ import {
     type LucideIcon,
 } from "lucide-react";
 
-import {
-    type ChangeEvent,
-    type FormEvent,
-    useState,
-} from "react";
+import { type ChangeEvent, type FormEvent, useState } from "react";
 
-import {
-    Input,
-} from "../../../components/Input/Input.tsx";
+import { Input } from "../../../components/Input/Input.tsx";
 
-import {
-    AdminButton,
-} from "../../../components/Button/AdminButton.tsx";
+import { AdminButton } from "../../../components/Button/AdminButton.tsx";
 
-import {
-    DateSelector,
-} from "../../../components/DateSelector/DateSelector.tsx";
+import { DateSelector } from "../../../components/DateSelector/DateSelector.tsx";
 
 import "./event-form.css";
-import type {EventFrontPageSelection} from "../../../services/events/IEventFrontPage.interfaces.ts";
-import type {IEventImage} from "../../../services/event-image/event-images.service.ts";
-import {usePortfolioCategories} from "../../../hooks/usePortfolioCategories.ts";
-import {useEquipment} from "../../../hooks/equipment/useEquipment.ts";
+import type { EventFrontPageSelection } from "../../../services/events/IEventFrontPage.interfaces.ts";
+import type { IEventImage } from "../../../services/event-image/event-images.service.ts";
+import { usePortfolioCategories } from "../../../hooks/usePortfolioCategories.ts";
+import { useEquipment } from "../../../hooks/equipment/useEquipment.ts";
 
 export interface EventFormValues {
     title_esp: string;
@@ -69,26 +59,12 @@ export interface EventFormValues {
 
     is_selected: boolean;
 
-    /*
-     * IDs de categorías que se enviarán al backend.
-     */
     category_ids: number[];
 
-    /*
-     * IDs de equipamientos que se enviarán al backend.
-     */
     equipment_ids: number[];
 }
 
-
-/*
- * =========================================================
- * Category icons
- * =========================================================
- */
-
-const CATEGORY_ICONS:
-    Record<string, LucideIcon> = {
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
     mountain: Mountain,
 
     car: Car,
@@ -116,64 +92,31 @@ const CATEGORY_ICONS:
     tag: Tag,
 };
 
+function getCategoryIcon(iconName?: string | null): LucideIcon {
+    const normalized = (iconName ?? "")
+        .trim()
+        .replace(/[\s_-]/g, "")
+        .toLowerCase();
 
-function getCategoryIcon(
-    iconName?: string | null,
-): LucideIcon {
-    const normalized =
-        (iconName ?? "")
-            .trim()
-            .replace(
-                /[\s_-]/g,
-                "",
-            )
-            .toLowerCase();
-
-
-    return (
-        CATEGORY_ICONS[
-            normalized
-            ] ??
-        Tag
-    );
+    return CATEGORY_ICONS[normalized] ?? Tag;
 }
 
+function getEquipmentDisplayName(item: unknown): string {
+    const equipmentItem = item as {
+        id?: number;
+        name?: string;
+        name_esp?: string;
+        name_eng?: string;
+        title?: string;
+        title_esp?: string;
+        title_eng?: string;
+    };
 
-/*
- * =========================================================
- * Equipment helpers
- * =========================================================
- */
+    const spanishName = equipmentItem.name_esp?.trim() || equipmentItem.title_esp?.trim() || "";
 
-function getEquipmentDisplayName(
-    item: unknown,
-): string {
-    const equipmentItem =
-        item as {
-            id?: number;
-            name?: string;
-            name_esp?: string;
-            name_eng?: string;
-            title?: string;
-            title_esp?: string;
-            title_eng?: string;
-        };
+    const englishName = equipmentItem.name_eng?.trim() || equipmentItem.title_eng?.trim() || "";
 
-    const spanishName =
-        equipmentItem.name_esp?.trim() ||
-        equipmentItem.title_esp?.trim() ||
-        "";
-
-    const englishName =
-        equipmentItem.name_eng?.trim() ||
-        equipmentItem.title_eng?.trim() ||
-        "";
-
-    if (
-        spanishName &&
-        englishName &&
-        spanishName !== englishName
-    ) {
+    if (spanishName && englishName && spanishName !== englishName) {
         return `${spanishName} — ${englishName}`;
     }
 
@@ -182,1029 +125,436 @@ function getEquipmentDisplayName(
         englishName ||
         equipmentItem.name?.trim() ||
         equipmentItem.title?.trim() ||
-        (equipmentItem.id !== undefined
-            ? `Equipo #${equipmentItem.id}`
-            : "Equipo sin nombre")
+        (equipmentItem.id !== undefined ? `Equipo #${equipmentItem.id}` : "Equipo sin nombre")
     );
 }
-
-
-/*
- * =========================================================
- * Internal front page
- * =========================================================
- */
 
 type FrontPageDraft =
     | {
-    type:
-        "existing";
+          type: "existing";
 
-    imageId:
-        number;
-}
+          imageId: number;
+      }
     | {
-    type:
-        "new";
+          type: "new";
 
-    fileKey:
-        string;
-}
+          fileKey: string;
+      }
     | null;
 
-
-/*
- * =========================================================
- * Props
- * =========================================================
- */
-
 interface EventFormProps {
-    mode:
-        | "create"
-        | "edit";
+    mode: "create" | "edit";
 
-    initialValues?:
-        EventFormValues;
+    initialValues?: EventFormValues;
 
-    existingImages?:
-        IEventImage[];
+    existingImages?: IEventImage[];
 
-    existingImagesLoading?:
-        boolean;
+    existingImagesLoading?: boolean;
 
-    existingImagesError?:
-        boolean;
+    existingImagesError?: boolean;
 
-    initialFrontPageId?:
-        number |
-        null;
+    initialFrontPageId?: number | null;
 
-    loading?:
-        boolean;
+    loading?: boolean;
 
-    serverError?:
-        string |
-        null;
+    serverError?: string | null;
 
     onSubmit: (
-        values:
-        ICreateEventRequest,
+        values: ICreateEventRequest,
 
-        images:
-        File[],
+        images: File[],
 
-        frontPage:
-        EventFrontPageSelection,
-    ) =>
-        void |
-        Promise<void>;
+        frontPage: EventFrontPageSelection,
+    ) => void | Promise<void>;
 
-    onCancel:
-        () => void;
+    onCancel: () => void;
 }
-
-
-/*
- * =========================================================
- * Errors
- * =========================================================
- */
 
 interface EventFormErrors {
-    title_esp?:
-        string;
+    title_esp?: string;
 
-    title_eng?:
-        string;
+    title_eng?: string;
 
+    description_esp?: string;
 
-    description_esp?:
-        string;
+    description_eng?: string;
 
-    description_eng?:
-        string;
+    event_date?: string;
 
-    event_date?:
-        string;
-
-    location?:
-        string;
+    location?: string;
 }
 
+const EMPTY_VALUES: EventFormValues = {
+    title_esp: "",
 
-/*
- * =========================================================
- * Defaults
- * =========================================================
- */
+    title_eng: "",
 
-const EMPTY_VALUES:
-    EventFormValues = {
-    title_esp:
-        "",
+    description_esp: "",
 
-    title_eng:
-        "",
+    description_eng: "",
 
-    description_esp:
-        "",
+    event_date: "",
 
-    description_eng:
-        "",
-
-    event_date:
-        "",
-
-    location:
-        "",
+    location: "",
 
     introduction: "",
-    is_selected:
-        true,
+    is_selected: true,
 
-    category_ids:
-        [],
+    category_ids: [],
 
-    equipment_ids:
-        [],
+    equipment_ids: [],
 };
 
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-const ALLOWED_IMAGE_TYPES = [
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-];
-
-
-
-
-/*
- * =========================================================
- * File helpers
- * =========================================================
- */
-
-function formatFileSize(
-    bytes: number,
-): string {
-    if (
-        bytes <
-        1024 *
-        1024
-    ) {
-        return `${Math.round(
-            bytes /
-            1024,
-        )} KB`;
+function formatFileSize(bytes: number): string {
+    if (bytes < 1024 * 1024) {
+        return `${Math.round(bytes / 1024)} KB`;
     }
 
-
-    return `${(
-        bytes /
-        (
-            1024 *
-            1024
-        )
-    ).toFixed(
-        1,
-    )} MB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-
-function getFileKey(
-    file: File,
-): string {
-    return [
-        file.name,
-        file.size,
-        file.lastModified,
-    ].join(
-        "-",
-    );
+function getFileKey(file: File): string {
+    return [file.name, file.size, file.lastModified].join("-");
 }
 
+function getCloudinaryPreviewUrl(secureUrl: string): string {
+    const marker = "/image/upload/";
 
-/*
- * =========================================================
- * Cloudinary preview
- * =========================================================
- */
-
-function getCloudinaryPreviewUrl(
-    secureUrl: string,
-): string {
-    const marker =
-        "/image/upload/";
-
-
-    if (
-        !secureUrl.includes(
-            marker,
-        )
-    ) {
+    if (!secureUrl.includes(marker)) {
         return secureUrl;
     }
 
-
-    return secureUrl.replace(
-        marker,
-        `${marker}f_auto,q_auto,c_fill,w_500,h_350/`,
-    );
+    return secureUrl.replace(marker, `${marker}f_auto,q_auto,c_fill,w_500,h_350/`);
 }
 
-
-/*
- * =========================================================
- * Component
- * =========================================================
- */
-
 export function EventForm({
-                              mode,
+    mode,
 
-                              initialValues =
-                              EMPTY_VALUES,
+    initialValues = EMPTY_VALUES,
 
-                              existingImages =
-                              [],
+    existingImages = [],
 
-                              existingImagesLoading =
-                              false,
+    existingImagesLoading = false,
 
-                              existingImagesError =
-                              false,
+    existingImagesError = false,
 
-                              initialFrontPageId =
-                              null,
+    initialFrontPageId = null,
 
-                              loading =
-                              false,
+    loading = false,
 
-                              serverError,
+    serverError,
 
-                              onSubmit,
+    onSubmit,
 
-                              onCancel,
-                          }: EventFormProps) {
-
+    onCancel,
+}: EventFormProps) {
     const {
         categories,
 
-        loading:
-            categoriesLoading,
+        loading: categoriesLoading,
 
-        error:
-            categoriesError,
-    } =
-        usePortfolioCategories();
-
+        error: categoriesError,
+    } = usePortfolioCategories();
 
     const {
         equipment,
 
-        loading:
-            equipmentLoading,
+        loading: equipmentLoading,
 
-        error:
-            equipmentError,
+        error: equipmentError,
 
         reloadEquipment,
-    } =
-        useEquipment();
+    } = useEquipment();
 
+    const [values, setValues] = useState<EventFormValues>({
+        ...initialValues,
 
-    /*
-     * =====================================================
-     * Form values
-     * =====================================================
-     */
+        category_ids: initialValues.category_ids ?? [],
 
-    const [
-        values,
-        setValues,
-    ] =
-        useState<EventFormValues>({
-            ...initialValues,
+        equipment_ids: initialValues.equipment_ids ?? [],
+    });
 
-            category_ids:
-                initialValues.category_ids ??
-                [],
+    const [errors, setErrors] = useState<EventFormErrors>({});
 
-            equipment_ids:
-                initialValues.equipment_ids ??
-                [],
-        });
+    const [selectedImages, setSelectedImages] = useState<File[]>([]);
 
+    const [imagesError, setImagesError] = useState<string | null>(null);
 
-    const [
-        errors,
-        setErrors,
-    ] =
-        useState<EventFormErrors>(
-            {},
-        );
+    const [frontPage, setFrontPage] = useState<FrontPageDraft>(
+        initialFrontPageId !== null
+            ? {
+                  type: "existing",
 
-
-    /*
-     * =====================================================
-     * New images
-     * =====================================================
-     */
-
-    const [
-        selectedImages,
-        setSelectedImages,
-    ] =
-        useState<File[]>(
-            [],
-        );
-
-
-    const [
-        imagesError,
-        setImagesError,
-    ] =
-        useState<string | null>(
-            null,
-        );
-
-
-    /*
-     * =====================================================
-     * Front page
-     * =====================================================
-     */
-
-    const [
-        frontPage,
-        setFrontPage,
-    ] =
-        useState<FrontPageDraft>(
-            initialFrontPageId !==
-            null
-                ? {
-                    type:
-                        "existing",
-
-                    imageId:
-                    initialFrontPageId,
-                }
-                : null,
-        );
-
-
-    /*
-     * =====================================================
-     * Fields
-     * =====================================================
-     */
+                  imageId: initialFrontPageId,
+              }
+            : null,
+    );
 
     const handleChange = (
-        field:
-        Exclude<
-            keyof EventFormValues,
-            "is_selected" |
-            "category_ids" |
-            "equipment_ids"
-        >,
+        field: Exclude<keyof EventFormValues, "is_selected" | "category_ids" | "equipment_ids">,
 
-        value:
-        string,
+        value: string,
     ) => {
-        setValues(
-            (
-                current,
-            ) => ({
-                ...current,
+        setValues((current) => ({
+            ...current,
 
-                [field]:
-                value,
-            }),
-        );
+            [field]: value,
+        }));
 
+        setErrors((current) => ({
+            ...current,
 
-        setErrors(
-            (
-                current,
-            ) => ({
-                ...current,
-
-                [field]:
-                undefined,
-            }),
-        );
+            [field]: undefined,
+        }));
     };
 
-
-    /*
-     * =====================================================
-     * Categories
-     * =====================================================
-     */
-
-    function toggleCategory(
-        categoryId: number,
-    ) {
-        if (
-            loading
-        ) {
+    function toggleCategory(categoryId: number) {
+        if (loading) {
             return;
         }
 
+        setValues((current) => {
+            const alreadySelected = current.category_ids.includes(categoryId);
 
-        setValues(
-            (
-                current,
-            ) => {
-                const alreadySelected =
-                    current.category_ids.includes(
-                        categoryId,
-                    );
-
-
-                return {
-                    ...current,
-
-                    category_ids:
-                        alreadySelected
-                            ? current.category_ids.filter(
-                                (
-                                    id,
-                                ) =>
-                                    id !==
-                                    categoryId,
-                            )
-                            : [
-                                ...current.category_ids,
-                                categoryId,
-                            ],
-                };
-            },
-        );
-    }
-
-
-    /*
-     * =====================================================
-     * Equipment
-     * =====================================================
-     */
-
-    function addEquipment(
-        equipmentId: number,
-    ) {
-        if (
-            loading ||
-            !Number.isFinite(
-                equipmentId,
-            )
-        ) {
-            return;
-        }
-
-
-        setValues(
-            (
-                current,
-            ) => {
-                if (
-                    current.equipment_ids.includes(
-                        equipmentId,
-                    )
-                ) {
-                    return current;
-                }
-
-
-                return {
-                    ...current,
-
-                    equipment_ids: [
-                        ...current.equipment_ids,
-                        equipmentId,
-                    ],
-                };
-            },
-        );
-    }
-
-
-    function removeEquipment(
-        equipmentId: number,
-    ) {
-        if (
-            loading
-        ) {
-            return;
-        }
-
-
-        setValues(
-            (
-                current,
-            ) => ({
+            return {
                 ...current,
 
-                equipment_ids:
-                    current.equipment_ids.filter(
-                        (
-                            id,
-                        ) =>
-                            id !==
-                            equipmentId,
-                    ),
-            }),
-        );
+                category_ids: alreadySelected
+                    ? current.category_ids.filter((id) => id !== categoryId)
+                    : [...current.category_ids, categoryId],
+            };
+        });
     }
 
+    function addEquipment(equipmentId: number) {
+        if (loading || !Number.isFinite(equipmentId)) {
+            return;
+        }
+
+        setValues((current) => {
+            if (current.equipment_ids.includes(equipmentId)) {
+                return current;
+            }
+
+            return {
+                ...current,
+
+                equipment_ids: [...current.equipment_ids, equipmentId],
+            };
+        });
+    }
+
+    function removeEquipment(equipmentId: number) {
+        if (loading) {
+            return;
+        }
+
+        setValues((current) => ({
+            ...current,
+
+            equipment_ids: current.equipment_ids.filter((id) => id !== equipmentId),
+        }));
+    }
 
     function clearEquipment() {
-        if (
-            loading
-        ) {
+        if (loading) {
             return;
         }
 
-
-        setValues(
-            (
-                current,
-            ) => ({
-                ...current,
-                equipment_ids: [],
-            }),
-        );
+        setValues((current) => ({
+            ...current,
+            equipment_ids: [],
+        }));
     }
 
+    const toggleSelected = () => {
+        setValues((current) => ({
+            ...current,
 
-    /*
-     * =====================================================
-     * Selected Work
-     * =====================================================
-     */
-
-    const toggleSelected =
-        () => {
-            setValues(
-                (
-                    current,
-                ) => ({
-                    ...current,
-
-                    is_selected:
-                        !current.is_selected,
-                }),
-            );
-        };
-
-
-    /*
-     * =====================================================
-     * Images
-     * =====================================================
-     */
-
-    const handleImagesChange = (
-        event:
-        ChangeEvent<HTMLInputElement>,
-    ) => {
-        const files =
-            Array.from(
-                event.target.files ??
-                [],
-            );
-
-
-        event.target.value =
-            "";
-
-
-        if (
-            files.length ===
-            0
-        ) {
-            return;
-        }
-
-
-        const invalidType =
-            files.find(
-                (
-                    file,
-                ) =>
-                    !ALLOWED_IMAGE_TYPES.includes(
-                        file.type,
-                    ),
-            );
-
-
-        if (
-            invalidType
-        ) {
-            setImagesError(
-                `El archivo "${invalidType.name}" no tiene un formato permitido.`,
-            );
-
-            return;
-        }
-
-
-        const tooLarge =
-            files.find(
-                (
-                    file,
-                ) =>
-                    file.size >
-                    MAX_IMAGE_UPLOAD_BYTES,
-            );
-
-
-        if (
-            tooLarge
-        ) {
-            setImagesError(
-                `La fotografía "${tooLarge.name}" supera los 30 MB.`,
-            );
-
-            return;
-        }
-
-
-        setImagesError(
-            null,
-        );
-
-
-        setSelectedImages(
-            (
-                current,
-            ) => {
-                const existingKeys =
-                    new Set(
-                        current.map(
-                            getFileKey,
-                        ),
-                    );
-
-
-                const newFiles =
-                    files.filter(
-                        (
-                            file,
-                        ) =>
-                            !existingKeys.has(
-                                getFileKey(
-                                    file,
-                                ),
-                            ),
-                    );
-
-
-                return [
-                    ...current,
-                    ...newFiles,
-                ];
-            },
-        );
+            is_selected: !current.is_selected,
+        }));
     };
 
+    const handleImagesChange = (event: ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(event.target.files ?? []);
 
-    /*
-     * =====================================================
-     * Remove image
-     * =====================================================
-     */
+        event.target.value = "";
 
-    const handleRemoveImage = (
-        fileToRemove:
-        File,
-    ) => {
-        const key =
-            getFileKey(
-                fileToRemove,
-            );
+        if (files.length === 0) {
+            return;
+        }
 
+        const invalidType = files.find((file) => !ALLOWED_IMAGE_TYPES.includes(file.type));
 
-        setSelectedImages(
-            (
-                current,
-            ) =>
-                current.filter(
-                    (
-                        file,
-                    ) =>
-                        getFileKey(
-                            file,
-                        ) !==
-                        key,
-                ),
-        );
+        if (invalidType) {
+            setImagesError(`El archivo "${invalidType.name}" no tiene un formato permitido.`);
 
+            return;
+        }
 
-        setFrontPage(
-            (
-                current,
-            ) => {
-                if (
-                    current?.type ===
-                    "new" &&
-                    current.fileKey ===
-                    key
-                ) {
-                    return null;
-                }
+        const tooLarge = files.find((file) => file.size > MAX_IMAGE_UPLOAD_BYTES);
 
+        if (tooLarge) {
+            setImagesError(`La fotografía "${tooLarge.name}" supera los 30 MB.`);
 
-                return current;
-            },
-        );
+            return;
+        }
+
+        setImagesError(null);
+
+        setSelectedImages((current) => {
+            const existingKeys = new Set(current.map(getFileKey));
+
+            const newFiles = files.filter((file) => !existingKeys.has(getFileKey(file)));
+
+            return [...current, ...newFiles];
+        });
     };
 
+    const handleRemoveImage = (fileToRemove: File) => {
+        const key = getFileKey(fileToRemove);
 
-    /*
-     * =====================================================
-     * Clear images
-     * =====================================================
-     */
+        setSelectedImages((current) => current.filter((file) => getFileKey(file) !== key));
 
-    const handleClearImages =
-        () => {
-            setSelectedImages(
-                [],
-            );
+        setFrontPage((current) => {
+            if (current?.type === "new" && current.fileKey === key) {
+                return null;
+            }
 
+            return current;
+        });
+    };
 
-            setImagesError(
-                null,
-            );
+    const handleClearImages = () => {
+        setSelectedImages([]);
 
+        setImagesError(null);
 
-            setFrontPage(
-                (
-                    current,
-                ) =>
-                    current?.type ===
-                    "new"
-                        ? null
-                        : current,
-            );
-        };
+        setFrontPage((current) => (current?.type === "new" ? null : current));
+    };
 
-
-    /*
-     * =====================================================
-     * Existing cover
-     * =====================================================
-     */
-
-    const handleExistingFrontPage = (
-        imageId:
-        number,
-    ) => {
+    const handleExistingFrontPage = (imageId: number) => {
         setFrontPage({
-            type:
-                "existing",
+            type: "existing",
 
             imageId,
         });
 
-
-        setImagesError(
-            null,
-        );
+        setImagesError(null);
     };
 
-
-    /*
-     * =====================================================
-     * New cover
-     * =====================================================
-     */
-
-    const handleNewFrontPage = (
-        file:
-        File,
-    ) => {
+    const handleNewFrontPage = (file: File) => {
         setFrontPage({
-            type:
-                "new",
+            type: "new",
 
-            fileKey:
-                getFileKey(
-                    file,
-                ),
+            fileKey: getFileKey(file),
         });
 
-
-        setImagesError(
-            null,
-        );
+        setImagesError(null);
     };
-
-
-    /*
-     * =====================================================
-     * Validation
-     * =====================================================
-     */
 
     const useFirstNewImageAsCover =
         frontPage === null && initialFrontPageId === null && selectedImages.length > 0;
 
-    const validate =
-        () => {
-            const nextErrors:
-                EventFormErrors = {};
+    const validate = () => {
+        const nextErrors: EventFormErrors = {};
 
+        if (!values.title_esp.trim()) {
+            nextErrors.title_esp = "El título en español es obligatorio.";
+        }
 
-            if (
-                !values.title_esp.trim()
-            ) {
-                nextErrors.title_esp =
-                    "El título en español es obligatorio.";
-            }
+        if (!values.title_eng.trim()) {
+            nextErrors.title_eng = "El título en inglés es obligatorio.";
+        }
 
+        if (!values.description_esp.trim()) {
+            nextErrors.description_esp = "La descripción en español es obligatoria.";
+        }
 
-            if (
-                !values.title_eng.trim()
-            ) {
-                nextErrors.title_eng =
-                    "El título en inglés es obligatorio.";
-            }
+        if (!values.description_eng.trim()) {
+            nextErrors.description_eng = "La descripción en inglés es obligatoria.";
+        }
 
+        if (!values.event_date) {
+            nextErrors.event_date = "Debes seleccionar la fecha del evento.";
+        }
 
-            if (
-                !values.description_esp.trim()
-            ) {
-                nextErrors.description_esp =
-                    "La descripción en español es obligatoria.";
-            }
+        if (!values.location.trim()) {
+            nextErrors.location = "La ubicación es obligatoria.";
+        }
 
+        setErrors(nextErrors);
 
-            if (
-                !values.description_eng.trim()
-            ) {
-                nextErrors.description_eng =
-                    "La descripción en inglés es obligatoria.";
-            }
-
-
-            if (
-                !values.event_date
-            ) {
-                nextErrors.event_date =
-                    "Debes seleccionar la fecha del evento.";
-            }
-
-
-            if (
-                !values.location.trim()
-            ) {
-                nextErrors.location =
-                    "La ubicación es obligatoria.";
-            }
-
-
-            setErrors(
-                nextErrors,
+        if (values.is_selected && !useFirstNewImageAsCover && frontPage === null) {
+            setImagesError(
+                "Para mostrar este evento en Selected Work debes elegir una fotografía de portada.",
             );
 
+            return false;
+        }
 
-            if (
-                values.is_selected &&
-                !useFirstNewImageAsCover &&
-                frontPage ===
-                null
-            ) {
-                setImagesError(
-                    "Para mostrar este evento en Selected Work debes elegir una fotografía de portada.",
-                );
+        return Object.keys(nextErrors).length === 0;
+    };
 
-
-                return false;
-            }
-
-
-            return (
-                Object.keys(
-                    nextErrors,
-                ).length ===
-                0
-            );
-        };
-
-
-    /*
-     * =====================================================
-     * Submit
-     * =====================================================
-     */
-
-    const handleSubmit = async (
-        event:
-        FormEvent<HTMLFormElement>,
-    ) => {
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-
-        if (
-            !validate() ||
-            loading
-        ) {
+        if (!validate() || loading) {
             return;
         }
 
-
         let frontPageSelection: EventFrontPageSelection = useFirstNewImageAsCover
-            ? {type: "new", fileIndex: 0}
+            ? { type: "new", fileIndex: 0 }
             : null;
 
-
-        if (
-            frontPage?.type ===
-            "existing"
-        ) {
+        if (frontPage?.type === "existing") {
             frontPageSelection = {
-                type:
-                    "existing",
+                type: "existing",
 
-                imageId:
-                frontPage.imageId,
+                imageId: frontPage.imageId,
             };
         }
 
+        if (frontPage?.type === "new") {
+            const fileIndex = selectedImages.findIndex(
+                (file) => getFileKey(file) === frontPage.fileKey,
+            );
 
-        if (
-            frontPage?.type ===
-            "new"
-        ) {
-            const fileIndex =
-                selectedImages.findIndex(
-                    (
-                        file,
-                    ) =>
-                        getFileKey(
-                            file,
-                        ) ===
-                        frontPage.fileKey,
-                );
-
-
-            if (
-                fileIndex ===
-                -1
-            ) {
-                setImagesError(
-                    "No se ha podido identificar la fotografía de portada.",
-                );
+            if (fileIndex === -1) {
+                setImagesError("No se ha podido identificar la fotografía de portada.");
 
                 return;
             }
 
-
             frontPageSelection = {
-                type:
-                    "new",
+                type: "new",
 
                 fileIndex,
             };
         }
 
-
         await onSubmit(
             {
-                title_esp:
-                    values.title_esp.trim(),
+                title_esp: values.title_esp.trim(),
 
-                title_eng:
-                    values.title_eng.trim(),
+                title_eng: values.title_eng.trim(),
 
-                description_esp:
-                    values.description_esp.trim(),
+                description_esp: values.description_esp.trim(),
 
-                description_eng:
-                    values.description_eng.trim(),
+                description_eng: values.description_eng.trim(),
 
-                event_date:
-                values.event_date,
+                event_date: values.event_date,
 
-                location:
-                    values.location.trim(),
+                location: values.location.trim(),
 
-                is_selected:
-                values.is_selected,
+                is_selected: values.is_selected,
                 introduction: values.introduction.trim(),
-                /*
-                 * ESTO es lo que acabará
-                 * llegando al backend.
-                 */
-                category_ids:
-                values.category_ids,
 
-                equipment_ids:
-                values.equipment_ids,
+                category_ids: values.category_ids,
+
+                equipment_ids: values.equipment_ids,
             },
 
             selectedImages,
@@ -1213,1521 +563,880 @@ export function EventForm({
         );
     };
 
+    const isEdit = mode === "edit";
 
-    const isEdit =
-        mode ===
-        "edit";
-
-
-    const hasSelectedImages =
-        selectedImages.length >
-        0;
-
+    const hasSelectedImages = selectedImages.length > 0;
 
     return (
-        <form
-            className="eventForm"
-            onSubmit={
-                handleSubmit
-            }
-            noValidate
-        >
+        <form className="eventForm" onSubmit={handleSubmit} noValidate>
             <div className="eventForm__fields">
-
-                {/* =================================================
-                    Información principal
-                ================================================= */}
+                {}
 
                 <section className="eventForm__section">
-
                     <div className="eventForm__sectionHeading">
-
-                        <h2>
-                            Información principal
-                        </h2>
+                        <h2>Información principal</h2>
 
                         <p>
-                            Define los títulos con los que
-                            se mostrará el evento en ambos
-                            idiomas.
+                            Define los títulos con los que se mostrará el evento en ambos idiomas.
                         </p>
-
                     </div>
 
-
                     <div className="eventForm__twoColumns">
-
                         <Input
                             id="title_esp"
                             name="title_esp"
                             label="Título en español"
                             placeholder="Ej. Rally de Madrid"
-                            value={
-                                values.title_esp
-                            }
-                            onChange={
-                                (
-                                    event,
-                                ) =>
-                                    handleChange(
-                                        "title_esp",
-                                        event.target.value,
-                                    )
-                            }
-                            error={
-                                errors.title_esp
-                            }
-                            disabled={
-                                loading
-                            }
+                            value={values.title_esp}
+                            onChange={(event) => handleChange("title_esp", event.target.value)}
+                            error={errors.title_esp}
+                            disabled={loading}
                             autoComplete="off"
                             maxLength={255}
                         />
-
 
                         <Input
                             id="title_eng"
                             name="title_eng"
                             label="Título en inglés"
                             placeholder="Ej. Madrid Rally"
-                            value={
-                                values.title_eng
-                            }
-                            onChange={
-                                (
-                                    event,
-                                ) =>
-                                    handleChange(
-                                        "title_eng",
-                                        event.target.value,
-                                    )
-                            }
-                            error={
-                                errors.title_eng
-                            }
-                            disabled={
-                                loading
-                            }
+                            value={values.title_eng}
+                            onChange={(event) => handleChange("title_eng", event.target.value)}
+                            error={errors.title_eng}
+                            disabled={loading}
                             autoComplete="off"
                             maxLength={255}
                         />
-
                     </div>
-
                 </section>
 
-
-                {/* =================================================
-                    Descripción
-                ================================================= */}
+                {}
 
                 <section className="eventForm__section">
-
                     <div className="eventForm__sectionHeading">
+                        <h2>Descripción</h2>
 
-                        <h2>
-                            Descripción
-                        </h2>
-
-                        <p>
-                            Añade una descripción del
-                            reportaje en español e inglés.
-                        </p>
-
+                        <p>Añade una descripción del reportaje en español e inglés.</p>
                     </div>
-
 
                     <div className="eventForm__markdownHelp">
-
-                        <strong>
-                            Formato disponible
-                        </strong>
+                        <strong>Formato disponible</strong>
 
                         <div className="eventForm__markdownHelpGrid">
-
-            <span>
-                <code>**texto**</code>
-                <span>Negrita</span>
-            </span>
+                            <span>
+                                <code>**texto**</code>
+                                <span>Negrita</span>
+                            </span>
 
                             <span>
-                <code>*texto*</code>
-                <span>Cursiva</span>
-            </span>
+                                <code>*texto*</code>
+                                <span>Cursiva</span>
+                            </span>
 
                             <span>
-                <code>__texto__</code>
-                <span>Subrayado</span>
-            </span>
+                                <code>__texto__</code>
+                                <span>Subrayado</span>
+                            </span>
 
                             <span>
-                <code>~~texto~~</code>
-                <span>Tachado</span>
-            </span>
+                                <code>~~texto~~</code>
+                                <span>Tachado</span>
+                            </span>
 
                             <span>
-                <code>==texto==</code>
-                <span>Resaltado</span>
-            </span>
+                                <code>==texto==</code>
+                                <span>Resaltado</span>
+                            </span>
 
                             <span>
-                <code>{"`texto`"}</code>
-                <span>Código</span>
-            </span>
-
+                                <code>{"`texto`"}</code>
+                                <span>Código</span>
+                            </span>
                         </div>
 
-                        <p>
-                            Deja una línea en blanco para crear
-                            un nuevo párrafo.
-                        </p>
-
+                        <p>Deja una línea en blanco para crear un nuevo párrafo.</p>
                     </div>
-
 
                     <div className="eventForm__textareaField">
                         <label htmlFor="event-introduction">Descripción corta en español</label>
-                        <textarea id="event-introduction" name="introduction" rows={3} maxLength={2400}
-                            value={values.introduction} onChange={event => handleChange("introduction", event.target.value)}
-                            aria-describedby="event-introduction-help"/>
-                        <small id="event-introduction-help">Se usa en Últimos reportajes y al inicio del reportaje.</small>
+                        <textarea
+                            id="event-introduction"
+                            name="introduction"
+                            rows={3}
+                            maxLength={2400}
+                            value={values.introduction}
+                            onChange={(event) => handleChange("introduction", event.target.value)}
+                            aria-describedby="event-introduction-help"
+                        />
+                        <small id="event-introduction-help">
+                            Se usa en Últimos reportajes y al inicio del reportaje.
+                        </small>
                     </div>
 
                     <div className="eventForm__twoColumns">
-
                         <div className="eventForm__textareaField">
-
-                            <label htmlFor="description_esp">
-                                Descripción en español
-                            </label>
+                            <label htmlFor="description_esp">Descripción en español</label>
 
                             <textarea
                                 id="description_esp"
                                 name="description_esp"
                                 placeholder="Describe el evento..."
-                                value={
-                                    values.description_esp
-                                }
-                                disabled={
-                                    loading
-                                }
-                                aria-invalid={
-                                    errors.description_esp
-                                        ? "true"
-                                        : undefined
-                                }
-                                onChange={
-                                    (
-                                        event,
-                                    ) =>
-                                        handleChange(
-                                            "description_esp",
-                                            event.target.value,
-                                        )
+                                value={values.description_esp}
+                                disabled={loading}
+                                aria-invalid={errors.description_esp ? "true" : undefined}
+                                onChange={(event) =>
+                                    handleChange("description_esp", event.target.value)
                                 }
                             />
 
                             {errors.description_esp && (
-                                <span
-                                    className="eventForm__fieldError"
-                                    role="alert"
-                                >
-                                    {
-                                        errors.description_esp
-                                    }
+                                <span className="eventForm__fieldError" role="alert">
+                                    {errors.description_esp}
                                 </span>
                             )}
-
                         </div>
 
-
                         <div className="eventForm__textareaField">
-
-                            <label htmlFor="description_eng">
-                                Descripción en inglés
-                            </label>
+                            <label htmlFor="description_eng">Descripción en inglés</label>
 
                             <textarea
                                 id="description_eng"
                                 name="description_eng"
                                 placeholder="Describe the event..."
-                                value={
-                                    values.description_eng
-                                }
-                                disabled={
-                                    loading
-                                }
-                                aria-invalid={
-                                    errors.description_eng
-                                        ? "true"
-                                        : undefined
-                                }
-                                onChange={
-                                    (
-                                        event,
-                                    ) =>
-                                        handleChange(
-                                            "description_eng",
-                                            event.target.value,
-                                        )
+                                value={values.description_eng}
+                                disabled={loading}
+                                aria-invalid={errors.description_eng ? "true" : undefined}
+                                onChange={(event) =>
+                                    handleChange("description_eng", event.target.value)
                                 }
                             />
 
                             {errors.description_eng && (
-                                <span
-                                    className="eventForm__fieldError"
-                                    role="alert"
-                                >
-                                    {
-                                        errors.description_eng
-                                    }
+                                <span className="eventForm__fieldError" role="alert">
+                                    {errors.description_eng}
                                 </span>
                             )}
-
                         </div>
-
                     </div>
-
                 </section>
 
-
-                {/* =================================================
-                    Fecha y ubicación
-                ================================================= */}
+                {}
 
                 <section className="eventForm__section">
-
                     <div className="eventForm__sectionHeading">
+                        <h2>Fecha y ubicación</h2>
 
-                        <h2>
-                            Fecha y ubicación
-                        </h2>
-
-                        <p>
-                            Indica cuándo y dónde se realizó
-                            el reportaje fotográfico.
-                        </p>
-
+                        <p>Indica cuándo y dónde se realizó el reportaje fotográfico.</p>
                     </div>
 
-
                     <div className="eventForm__twoColumns">
-
                         <DateSelector
                             id="event_date"
                             name="event_date"
                             label="Fecha del evento"
-                            value={
-                                values.event_date
-                            }
-                            onChange={
-                                (
-                                    value,
-                                ) =>
-                                    handleChange(
-                                        "event_date",
-                                        value,
-                                    )
-                            }
-                            error={
-                                errors.event_date
-                            }
-                            disabled={
-                                loading
-                            }
+                            value={values.event_date}
+                            onChange={(value) => handleChange("event_date", value)}
+                            error={errors.event_date}
+                            disabled={loading}
                             required
                         />
-
 
                         <Input
                             id="location"
                             name="location"
                             label="Ubicación"
                             placeholder="Ej. Madrid, España"
-                            value={
-                                values.location
-                            }
-                            onChange={
-                                (
-                                    event,
-                                ) =>
-                                    handleChange(
-                                        "location",
-                                        event.target.value,
-                                    )
-                            }
-                            error={
-                                errors.location
-                            }
-                            disabled={
-                                loading
-                            }
+                            value={values.location}
+                            onChange={(event) => handleChange("location", event.target.value)}
+                            error={errors.location}
+                            disabled={loading}
                             autoComplete="off"
                             maxLength={255}
                         />
-
                     </div>
-
                 </section>
 
-
-                {/* =================================================
-                    Categorías
-                ================================================= */}
+                {}
 
                 <section className="eventForm__section">
-
                     <div className="eventForm__sectionHeading">
-
-                        <h2>
-                            Categorías
-                        </h2>
+                        <h2>Categorías</h2>
 
                         <p>
-                            Selecciona todas las categorías
-                            relacionadas con esta sesión.
-                            Después podrán utilizarse para
-                            filtrar el portfolio público.
+                            Selecciona todas las categorías relacionadas con esta sesión. Después
+                            podrán utilizarse para filtrar el portfolio público.
                         </p>
-
                     </div>
-
 
                     {categoriesLoading && (
                         <div className="eventForm__categoriesState">
-
                             <LoaderCircle
                                 size={18}
                                 className="eventForm__imageSpinner"
                                 aria-hidden="true"
                             />
 
-                            <span>
-                                Cargando categorías...
-                            </span>
-
+                            <span>Cargando categorías...</span>
                         </div>
                     )}
 
+                    {!categoriesLoading && categoriesError && (
+                        <div
+                            className="eventForm__categoriesState eventForm__categoriesState--error"
+                            role="alert"
+                        >
+                            <CircleAlert size={18} aria-hidden="true" />
 
-                    {!categoriesLoading &&
-                        categoriesError && (
-                            <div
-                                className="eventForm__categoriesState eventForm__categoriesState--error"
-                                role="alert"
-                            >
+                            <span>No se han podido cargar las categorías.</span>
+                        </div>
+                    )}
 
-                                <CircleAlert
-                                    size={18}
-                                    aria-hidden="true"
-                                />
+                    {!categoriesLoading && !categoriesError && categories.length === 0 && (
+                        <div className="eventForm__categoriesState">
+                            <Tag size={18} aria-hidden="true" />
 
-                                <span>
-                                    No se han podido cargar
-                                    las categorías.
-                                </span>
+                            <span>Todavía no hay categorías.</span>
+                        </div>
+                    )}
 
-                            </div>
-                        )}
+                    {!categoriesLoading && !categoriesError && categories.length > 0 && (
+                        <>
+                            <div className="eventForm__categories">
+                                {categories.map((category) => {
+                                    const selected = values.category_ids.includes(category.id);
 
+                                    const CategoryIcon = getCategoryIcon(category.lucide_icon);
 
-                    {!categoriesLoading &&
-                        !categoriesError &&
-                        categories.length ===
-                        0 && (
-                            <div className="eventForm__categoriesState">
+                                    return (
+                                        <button
+                                            key={category.id}
+                                            type="button"
+                                            className={[
+                                                "eventForm__category",
 
-                                <Tag
-                                    size={18}
-                                    aria-hidden="true"
-                                />
-
-                                <span>
-                                    Todavía no hay categorías.
-                                </span>
-
-                            </div>
-                        )}
-
-
-                    {!categoriesLoading &&
-                        !categoriesError &&
-                        categories.length >
-                        0 && (
-                            <>
-                                <div className="eventForm__categories">
-
-                                    {categories.map(
-                                        (
-                                            category,
-                                        ) => {
-                                            const selected =
-                                                values.category_ids.includes(
-                                                    category.id,
-                                                );
-
-
-                                            const CategoryIcon =
-                                                getCategoryIcon(
-                                                    category.lucide_icon,
-                                                );
-
-
-                                            return (
-                                                <button
-                                                    key={
-                                                        category.id
-                                                    }
-                                                    type="button"
-                                                    className={[
-                                                        "eventForm__category",
-
-                                                        selected
-                                                            ? "eventForm__category--selected"
-                                                            : "",
-                                                    ]
-                                                        .filter(
-                                                            Boolean,
-                                                        )
-                                                        .join(
-                                                            " ",
-                                                        )}
-                                                    aria-pressed={
-                                                        selected
-                                                    }
-                                                    disabled={
-                                                        loading
-                                                    }
-                                                    onClick={() =>
-                                                        toggleCategory(
-                                                            category.id,
-                                                        )
-                                                    }
-                                                >
-
-                                                    <span className="eventForm__categoryIcon">
-
-                                                        <CategoryIcon
-                                                            size={19}
-                                                            strokeWidth={1.9}
-                                                            aria-hidden="true"
-                                                        />
-
-                                                    </span>
-
-
-                                                    <span className="eventForm__categoryContent">
-
-                                                        <strong>
-                                                            {
-                                                                category.name_esp
-                                                            }
-                                                        </strong>
-
-                                                        <span>
-                                                            {
-                                                                category.name_eng
-                                                            }
-                                                        </span>
-
-                                                    </span>
-
-
-                                                    {selected && (
-                                                        <span className="eventForm__categoryCheck">
-
-                                                            <Check
-                                                                size={15}
-                                                                strokeWidth={2.5}
-                                                                aria-hidden="true"
-                                                            />
-
-                                                        </span>
-                                                    )}
-
-                                                </button>
-                                            );
-                                        },
-                                    )}
-
-                                </div>
-
-
-                                <div className="eventForm__categoriesSummary">
-
-                                    {values.category_ids.length ===
-                                    0
-                                        ? (
-                                            <span>
-                                                No hay categorías seleccionadas.
+                                                selected ? "eventForm__category--selected" : "",
+                                            ]
+                                                .filter(Boolean)
+                                                .join(" ")}
+                                            aria-pressed={selected}
+                                            disabled={loading}
+                                            onClick={() => toggleCategory(category.id)}
+                                        >
+                                            <span className="eventForm__categoryIcon">
+                                                <CategoryIcon
+                                                    size={19}
+                                                    strokeWidth={1.9}
+                                                    aria-hidden="true"
+                                                />
                                             </span>
-                                        )
-                                        : (
-                                            <span>
-                                                {
-                                                    values.category_ids.length
-                                                }
-                                                {" "}
-                                                {values.category_ids.length ===
-                                                1
-                                                    ? "categoría seleccionada"
-                                                    : "categorías seleccionadas"}
+
+                                            <span className="eventForm__categoryContent">
+                                                <strong>{category.name_esp}</strong>
+
+                                                <span>{category.name_eng}</span>
                                             </span>
-                                        )}
 
-                                </div>
-                            </>
-                        )}
+                                            {selected && (
+                                                <span className="eventForm__categoryCheck">
+                                                    <Check
+                                                        size={15}
+                                                        strokeWidth={2.5}
+                                                        aria-hidden="true"
+                                                    />
+                                                </span>
+                                            )}
+                                        </button>
+                                    );
+                                })}
+                            </div>
 
+                            <div className="eventForm__categoriesSummary">
+                                {values.category_ids.length === 0 ? (
+                                    <span>No hay categorías seleccionadas.</span>
+                                ) : (
+                                    <span>
+                                        {values.category_ids.length}{" "}
+                                        {values.category_ids.length === 1
+                                            ? "categoría seleccionada"
+                                            : "categorías seleccionadas"}
+                                    </span>
+                                )}
+                            </div>
+                        </>
+                    )}
                 </section>
 
-
-                {/* =================================================
-                    Equipamiento
-                ================================================= */}
+                {}
 
                 <section className="eventForm__section">
-
                     <div className="eventForm__sectionHeading">
-
-                        <h2>
-                            Equipamiento
-                        </h2>
+                        <h2>Equipamiento</h2>
 
                         <p>
-                            Añade todo el equipamiento utilizado
-                            en esta sesión. Puedes seleccionar
-                            tantos elementos como necesites y
-                            eliminarlos individualmente después.
+                            Añade todo el equipamiento utilizado en esta sesión. Puedes seleccionar
+                            tantos elementos como necesites y eliminarlos individualmente después.
                         </p>
-
                     </div>
-
 
                     {equipmentLoading && (
                         <div className="eventForm__equipmentState">
-
                             <LoaderCircle
                                 size={18}
                                 className="eventForm__imageSpinner"
                                 aria-hidden="true"
                             />
 
-                            <span>
-                                Cargando equipamiento...
-                            </span>
-
+                            <span>Cargando equipamiento...</span>
                         </div>
                     )}
 
+                    {!equipmentLoading && equipmentError && (
+                        <div
+                            className="eventForm__equipmentState eventForm__equipmentState--error"
+                            role="alert"
+                        >
+                            <div className="eventForm__equipmentStateContent">
+                                <CircleAlert size={18} aria-hidden="true" />
 
-                    {!equipmentLoading &&
-                        equipmentError && (
-                            <div
-                                className="eventForm__equipmentState eventForm__equipmentState--error"
-                                role="alert"
+                                <span>No se ha podido cargar el equipamiento.</span>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="eventForm__equipmentRetry"
+                                disabled={loading}
+                                onClick={() => {
+                                    void reloadEquipment();
+                                }}
                             >
+                                Reintentar
+                            </button>
+                        </div>
+                    )}
 
-                                <div className="eventForm__equipmentStateContent">
+                    {!equipmentLoading && !equipmentError && equipment.length === 0 && (
+                        <div className="eventForm__equipmentState">
+                            <Wrench size={18} aria-hidden="true" />
 
-                                    <CircleAlert
-                                        size={18}
-                                        aria-hidden="true"
+                            <span>Todavía no hay equipamiento disponible.</span>
+                        </div>
+                    )}
+
+                    {!equipmentLoading && !equipmentError && equipment.length > 0 && (
+                        <div className="eventForm__equipment">
+                            <div className="eventForm__equipmentPicker">
+                                <label htmlFor="event_equipment">Añadir equipamiento</label>
+
+                                <div className="eventForm__equipmentSelectWrap">
+                                    <StaffPicker
+                                        id="event_equipment"
+                                        label="Añadir equipamiento"
+                                        value=""
+                                        disabled={
+                                            loading ||
+                                            values.equipment_ids.length === equipment.length
+                                        }
+                                        placeholder={
+                                            values.equipment_ids.length === equipment.length
+                                                ? "Todo el equipamiento está seleccionado"
+                                                : "Selecciona un equipamiento"
+                                        }
+                                        options={equipment
+                                            .filter(
+                                                (item) => !values.equipment_ids.includes(item.id),
+                                            )
+                                            .map((item) => ({
+                                                value: String(item.id),
+                                                label: getEquipmentDisplayName(item),
+                                            }))}
+                                        onChange={(value) => addEquipment(Number(value))}
                                     />
-
-                                    <span>
-                                        No se ha podido cargar el equipamiento.
-                                    </span>
-
                                 </div>
 
-
-                                <button
-                                    type="button"
-                                    className="eventForm__equipmentRetry"
-                                    disabled={
-                                        loading
-                                    }
-                                    onClick={() => {
-                                        void reloadEquipment();
-                                    }}
-                                >
-                                    Reintentar
-                                </button>
-
-                            </div>
-                        )}
-
-
-                    {!equipmentLoading &&
-                        !equipmentError &&
-                        equipment.length ===
-                        0 && (
-                            <div className="eventForm__equipmentState">
-
-                                <Wrench
-                                    size={18}
-                                    aria-hidden="true"
-                                />
-
-                                <span>
-                                    Todavía no hay equipamiento disponible.
+                                <span className="eventForm__equipmentHint">
+                                    El desplegable contiene todos los equipamientos. Los que ya has
+                                    añadido quedan marcados como seleccionados.
                                 </span>
-
                             </div>
-                        )}
 
+                            {values.equipment_ids.length === 0 ? (
+                                <div className="eventForm__equipmentEmpty">
+                                    <Wrench size={18} aria-hidden="true" />
 
-                    {!equipmentLoading &&
-                        !equipmentError &&
-                        equipment.length >
-                        0 && (
-                            <div className="eventForm__equipment">
-
-                                <div className="eventForm__equipmentPicker">
-
-                                    <label htmlFor="event_equipment">
-                                        Añadir equipamiento
-                                    </label>
-
-
-                                    <div className="eventForm__equipmentSelectWrap">
-
-                                        <StaffPicker id="event_equipment" label="Añadir equipamiento" value=""
-                                            disabled={loading || values.equipment_ids.length === equipment.length}
-                                            placeholder={values.equipment_ids.length === equipment.length ? "Todo el equipamiento está seleccionado" : "Selecciona un equipamiento"}
-                                            options={equipment.filter(item=>!values.equipment_ids.includes(item.id)).map(item=>({value:String(item.id),label:getEquipmentDisplayName(item)}))}
-                                            onChange={value=>addEquipment(Number(value))}
-                                        />
-
-                                    </div>
-
-
-                                    <span className="eventForm__equipmentHint">
-                                        El desplegable contiene todos los equipamientos.
-                                        Los que ya has añadido quedan marcados como seleccionados.
-                                    </span>
-
+                                    <span>No hay equipamiento seleccionado.</span>
                                 </div>
-
-
-                                {values.equipment_ids.length ===
-                                0
-                                    ? (
-                                        <div className="eventForm__equipmentEmpty">
-
-                                            <Wrench
-                                                size={18}
-                                                aria-hidden="true"
-                                            />
+                            ) : (
+                                <div className="eventForm__selectedEquipment">
+                                    <div className="eventForm__selectedEquipmentHeader">
+                                        <div>
+                                            <strong>Equipamiento seleccionado</strong>
 
                                             <span>
-                                                No hay equipamiento seleccionado.
+                                                {values.equipment_ids.length}{" "}
+                                                {values.equipment_ids.length === 1
+                                                    ? "elemento"
+                                                    : "elementos"}
                                             </span>
-
                                         </div>
-                                    )
-                                    : (
-                                        <div className="eventForm__selectedEquipment">
 
-                                            <div className="eventForm__selectedEquipmentHeader">
+                                        <button
+                                            type="button"
+                                            className="eventForm__clearEquipment"
+                                            disabled={loading}
+                                            onClick={clearEquipment}
+                                        >
+                                            Quitar todos
+                                        </button>
+                                    </div>
 
-                                                <div>
+                                    <div className="eventForm__equipmentTags">
+                                        {values.equipment_ids.map((equipmentId) => {
+                                            const item = equipment.find(
+                                                (equipmentItem) => equipmentItem.id === equipmentId,
+                                            );
 
-                                                    <strong>
-                                                        Equipamiento seleccionado
-                                                    </strong>
-
-                                                    <span>
-                                                        {values.equipment_ids.length}
-                                                        {" "}
-                                                        {values.equipment_ids.length ===
-                                                        1
-                                                            ? "elemento"
-                                                            : "elementos"}
+                                            return (
+                                                <div
+                                                    key={equipmentId}
+                                                    className="eventForm__equipmentTag"
+                                                >
+                                                    <span className="eventForm__equipmentTagIcon">
+                                                        <Wrench
+                                                            size={16}
+                                                            strokeWidth={2}
+                                                            aria-hidden="true"
+                                                        />
                                                     </span>
 
+                                                    <span className="eventForm__equipmentTagName">
+                                                        {item
+                                                            ? getEquipmentDisplayName(item)
+                                                            : `Equipo #${equipmentId}`}
+                                                    </span>
+
+                                                    <button
+                                                        type="button"
+                                                        className="eventForm__removeEquipment"
+                                                        aria-label={`Quitar ${
+                                                            item
+                                                                ? getEquipmentDisplayName(item)
+                                                                : `equipo ${equipmentId}`
+                                                        }`}
+                                                        disabled={loading}
+                                                        onClick={() => removeEquipment(equipmentId)}
+                                                    >
+                                                        <X
+                                                            size={15}
+                                                            strokeWidth={2.4}
+                                                            aria-hidden="true"
+                                                        />
+                                                    </button>
                                                 </div>
-
-
-                                                <button
-                                                    type="button"
-                                                    className="eventForm__clearEquipment"
-                                                    disabled={
-                                                        loading
-                                                    }
-                                                    onClick={
-                                                        clearEquipment
-                                                    }
-                                                >
-                                                    Quitar todos
-                                                </button>
-
-                                            </div>
-
-
-                                            <div className="eventForm__equipmentTags">
-
-                                                {values.equipment_ids.map(
-                                                    (
-                                                        equipmentId,
-                                                    ) => {
-                                                        const item =
-                                                            equipment.find(
-                                                                (
-                                                                    equipmentItem,
-                                                                ) =>
-                                                                    equipmentItem.id ===
-                                                                    equipmentId,
-                                                            );
-
-
-                                                        return (
-                                                            <div
-                                                                key={
-                                                                    equipmentId
-                                                                }
-                                                                className="eventForm__equipmentTag"
-                                                            >
-
-                                                                <span className="eventForm__equipmentTagIcon">
-
-                                                                    <Wrench
-                                                                        size={16}
-                                                                        strokeWidth={2}
-                                                                        aria-hidden="true"
-                                                                    />
-
-                                                                </span>
-
-
-                                                                <span className="eventForm__equipmentTagName">
-                                                                    {item
-                                                                        ? getEquipmentDisplayName(
-                                                                            item,
-                                                                        )
-                                                                        : `Equipo #${equipmentId}`}
-                                                                </span>
-
-
-                                                                <button
-                                                                    type="button"
-                                                                    className="eventForm__removeEquipment"
-                                                                    aria-label={`Quitar ${
-                                                                        item
-                                                                            ? getEquipmentDisplayName(
-                                                                                item,
-                                                                            )
-                                                                            : `equipo ${equipmentId}`
-                                                                    }`}
-                                                                    disabled={
-                                                                        loading
-                                                                    }
-                                                                    onClick={() =>
-                                                                        removeEquipment(
-                                                                            equipmentId,
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    <X
-                                                                        size={15}
-                                                                        strokeWidth={2.4}
-                                                                        aria-hidden="true"
-                                                                    />
-                                                                </button>
-
-                                                            </div>
-                                                        );
-                                                    },
-                                                )}
-
-                                            </div>
-
-                                        </div>
-                                    )}
-
-                            </div>
-                        )}
-
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </section>
 
-
-                {/* =================================================
-                    Portfolio
-                ================================================= */}
+                {}
 
                 <section className="eventForm__section">
-
                     <div className="eventForm__sectionHeading">
-
-                        <h2>
-                            Portfolio
-                        </h2>
+                        <h2>Portfolio</h2>
 
                         <p>
-                            Decide si este evento debe
-                            aparecer en la selección de
-                            trabajos de la landing.
+                            Decide si este evento debe aparecer en la selección de trabajos de la
+                            landing.
                         </p>
-
                     </div>
 
-
                     <div className="eventForm__selectedWork">
-
                         <div className="eventForm__selectedWorkInfo">
-
-                            <strong>
-                                Mostrar en Selected Work
-                            </strong>
+                            <strong>Mostrar en Selected Work</strong>
 
                             <span>
                                 {values.is_selected
                                     ? "Este evento aparecerá en la landing siempre que tenga una portada."
                                     : "Este evento no aparecerá en la sección Selected Work."}
                             </span>
-
                         </div>
-
 
                         <button
                             type="button"
                             role="switch"
-                            aria-checked={
-                                values.is_selected
-                            }
+                            aria-checked={values.is_selected}
                             aria-label="Mostrar evento en Selected Work"
                             className={[
                                 "eventForm__switch",
 
-                                values.is_selected
-                                    ? "eventForm__switch--checked"
-                                    : "",
+                                values.is_selected ? "eventForm__switch--checked" : "",
                             ]
-                                .filter(
-                                    Boolean,
-                                )
-                                .join(
-                                    " ",
-                                )}
-                            disabled={
-                                loading
-                            }
-                            onClick={
-                                toggleSelected
-                            }
+                                .filter(Boolean)
+                                .join(" ")}
+                            disabled={loading}
+                            onClick={toggleSelected}
                         >
                             <span className="eventForm__switchThumb" />
                         </button>
-
                     </div>
-
                 </section>
 
-
-                {/* =================================================
-                    Fotografías
-                ================================================= */}
+                {}
 
                 <section className="eventForm__section">
-
                     <div className="eventForm__sectionHeading">
-
-                        <h2>
-                            Fotografías
-                        </h2>
+                        <h2>Fotografías</h2>
 
                         <p>
                             {isEdit
                                 ? "Consulta las fotografías actuales, elige la portada y añade nuevas imágenes al reportaje."
                                 : "Selecciona las fotografías del reportaje y marca una de ellas como portada."}
                         </p>
-
                     </div>
-
 
                     {isEdit && (
                         <div className="eventForm__currentImages">
-
                             <div className="eventForm__currentImagesHeader">
-
                                 <div>
-
-                                    <strong>
-                                        Fotografías actuales
-                                    </strong>
+                                    <strong>Fotografías actuales</strong>
 
                                     <span>
-                                        Selecciona una fotografía
-                                        para utilizarla como portada.
+                                        Selecciona una fotografía para utilizarla como portada.
                                     </span>
-
                                 </div>
-
 
                                 {!existingImagesLoading &&
                                     !existingImagesError &&
-                                    existingImages.length >
-                                    0 && (
+                                    existingImages.length > 0 && (
                                         <span className="eventForm__currentImagesCount">
-                                            {existingImages.length}
-                                            {" "}
-                                            {existingImages.length ===
-                                            1
-                                                ? "foto"
-                                                : "fotos"}
+                                            {existingImages.length}{" "}
+                                            {existingImages.length === 1 ? "foto" : "fotos"}
                                         </span>
                                     )}
-
                             </div>
-
 
                             {existingImagesLoading && (
                                 <div className="eventForm__currentImagesState">
-
                                     <LoaderCircle
                                         size={18}
                                         className="eventForm__imageSpinner"
                                         aria-hidden="true"
                                     />
 
-                                    <span>
-                                        Cargando fotografías...
-                                    </span>
-
+                                    <span>Cargando fotografías...</span>
                                 </div>
                             )}
 
+                            {!existingImagesLoading && existingImagesError && (
+                                <div
+                                    className={[
+                                        "eventForm__currentImagesState",
+                                        "eventForm__currentImagesState--error",
+                                    ].join(" ")}
+                                >
+                                    <CircleAlert size={18} aria-hidden="true" />
 
-                            {!existingImagesLoading &&
-                                existingImagesError && (
-                                    <div
-                                        className={[
-                                            "eventForm__currentImagesState",
-                                            "eventForm__currentImagesState--error",
-                                        ].join(
-                                            " ",
-                                        )}
-                                    >
-
-                                        <CircleAlert
-                                            size={18}
-                                            aria-hidden="true"
-                                        />
-
-                                        <span>
-                                            No se han podido cargar
-                                            las fotografías actuales.
-                                        </span>
-
-                                    </div>
-                                )}
-
+                                    <span>No se han podido cargar las fotografías actuales.</span>
+                                </div>
+                            )}
 
                             {!existingImagesLoading &&
                                 !existingImagesError &&
-                                existingImages.length ===
-                                0 && (
+                                existingImages.length === 0 && (
                                     <div className="eventForm__currentImagesState">
+                                        <ImagePlus size={18} aria-hidden="true" />
 
-                                        <ImagePlus
-                                            size={18}
-                                            aria-hidden="true"
-                                        />
-
-                                        <span>
-                                            Este evento todavía no tiene
-                                            fotografías.
-                                        </span>
-
+                                        <span>Este evento todavía no tiene fotografías.</span>
                                     </div>
                                 )}
 
-
                             {!existingImagesLoading &&
                                 !existingImagesError &&
-                                existingImages.length >
-                                0 && (
+                                existingImages.length > 0 && (
                                     <div className="eventForm__currentImagesGrid">
+                                        {existingImages.map((image, index) => {
+                                            const isCover =
+                                                frontPage?.type === "existing" &&
+                                                frontPage.imageId === image.id;
 
-                                        {existingImages.map(
-                                            (
-                                                image,
-                                                index,
-                                            ) => {
-                                                const isCover =
-                                                    frontPage?.type ===
-                                                    "existing" &&
-                                                    frontPage.imageId ===
-                                                    image.id;
+                                            return (
+                                                <div
+                                                    key={image.id}
+                                                    className={[
+                                                        "eventForm__currentImage",
 
-
-                                                return (
-                                                    <div
-                                                        key={
-                                                            image.id
-                                                        }
-                                                        className={[
-                                                            "eventForm__currentImage",
-
-                                                            isCover
-                                                                ? "eventForm__currentImage--cover"
-                                                                : "",
-                                                        ]
-                                                            .filter(
-                                                                Boolean,
-                                                            )
-                                                            .join(
-                                                                " ",
-                                                            )}
-                                                    >
-
-                                                        <img
-                                                            src={
-                                                                getCloudinaryPreviewUrl(
-                                                                    image.secure_url,
-                                                                )
-                                                            }
-                                                            alt={
-                                                                image.alt_esp?.trim() ||
-                                                                `Fotografía ${index + 1}`
-                                                            }
-                                                            loading="lazy"
-                                                            decoding="async"
-                                                        />
-
-                                                        <span className="eventForm__currentImageNumber">
-                                                            {index + 1}
-                                                        </span>
-
-
-                                                        {isCover && (
-                                                            <span className="eventForm__coverBadge">
-
-                                                                <Star
-                                                                    size={13}
-                                                                    fill="currentColor"
-                                                                    aria-hidden="true"
-                                                                />
-
-                                                                Portada
-
-                                                            </span>
+                                                        isCover
+                                                            ? "eventForm__currentImage--cover"
+                                                            : "",
+                                                    ]
+                                                        .filter(Boolean)
+                                                        .join(" ")}
+                                                >
+                                                    <img
+                                                        src={getCloudinaryPreviewUrl(
+                                                            image.secure_url,
                                                         )}
+                                                        alt={
+                                                            image.alt_esp?.trim() ||
+                                                            `Fotografía ${index + 1}`
+                                                        }
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                    />
 
+                                                    <span className="eventForm__currentImageNumber">
+                                                        {index + 1}
+                                                    </span>
 
-                                                        <button
-                                                            type="button"
-                                                            className={[
-                                                                "eventForm__coverButton",
-
-                                                                isCover
-                                                                    ? "eventForm__coverButton--active"
-                                                                    : "",
-                                                            ]
-                                                                .filter(
-                                                                    Boolean,
-                                                                )
-                                                                .join(
-                                                                    " ",
-                                                                )}
-                                                            disabled={
-                                                                loading
-                                                            }
-                                                            onClick={() =>
-                                                                handleExistingFrontPage(
-                                                                    image.id,
-                                                                )
-                                                            }
-                                                        >
-
+                                                    {isCover && (
+                                                        <span className="eventForm__coverBadge">
                                                             <Star
-                                                                size={15}
-                                                                fill={
-                                                                    isCover
-                                                                        ? "currentColor"
-                                                                        : "none"
-                                                                }
+                                                                size={13}
+                                                                fill="currentColor"
                                                                 aria-hidden="true"
                                                             />
+                                                            Portada
+                                                        </span>
+                                                    )}
 
-                                                            {isCover
-                                                                ? "Portada"
-                                                                : "Usar de portada"}
+                                                    <button
+                                                        type="button"
+                                                        className={[
+                                                            "eventForm__coverButton",
 
-                                                        </button>
+                                                            isCover
+                                                                ? "eventForm__coverButton--active"
+                                                                : "",
+                                                        ]
+                                                            .filter(Boolean)
+                                                            .join(" ")}
+                                                        disabled={loading}
+                                                        onClick={() =>
+                                                            handleExistingFrontPage(image.id)
+                                                        }
+                                                    >
+                                                        <Star
+                                                            size={15}
+                                                            fill={isCover ? "currentColor" : "none"}
+                                                            aria-hidden="true"
+                                                        />
 
-                                                    </div>
-                                                );
-                                            },
-                                        )}
-
+                                                        {isCover ? "Portada" : "Usar de portada"}
+                                                    </button>
+                                                </div>
+                                            );
+                                        })}
                                     </div>
                                 )}
-
                         </div>
                     )}
 
-
                     <div className="eventForm__images">
-
                         {isEdit && (
                             <div className="eventForm__currentImagesHeader">
-
                                 <div>
-
-                                    <strong>
-                                        Añadir fotografías
-                                    </strong>
+                                    <strong>Añadir fotografías</strong>
 
                                     <span>
-                                        Las nuevas imágenes se añadirán
-                                        a las que ya existen.
+                                        Las nuevas imágenes se añadirán a las que ya existen.
                                     </span>
-
                                 </div>
-
                             </div>
                         )}
-
 
                         <label
                             className={[
                                 "eventForm__imageSelector",
 
-                                loading
-                                    ? "eventForm__imageSelector--disabled"
-                                    : "",
+                                loading ? "eventForm__imageSelector--disabled" : "",
                             ]
-                                .filter(
-                                    Boolean,
-                                )
-                                .join(
-                                    " ",
-                                )}
+                                .filter(Boolean)
+                                .join(" ")}
                         >
-
                             <span className="eventForm__imageSelectorIcon">
-
-                                <ImagePlus
-                                    size={26}
-                                    strokeWidth={1.7}
-                                    aria-hidden="true"
-                                />
-
+                                <ImagePlus size={26} strokeWidth={1.7} aria-hidden="true" />
                             </span>
 
-
                             <span className="eventForm__imageSelectorContent">
-
                                 <strong>
                                     {isEdit
                                         ? "Seleccionar nuevas fotografías"
                                         : "Seleccionar fotografías"}
                                 </strong>
 
-                                <span>
-                                    JPG, PNG o WEBP.
-                                    Máximo 30 MB por imagen.
-                                </span>
-
+                                <span>JPG, PNG o WEBP. Máximo 30 MB por imagen.</span>
                             </span>
 
-
-                            <span className="eventForm__imageSelectorButton">
-                                Examinar
-                            </span>
-
+                            <span className="eventForm__imageSelectorButton">Examinar</span>
 
                             <input
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
                                 multiple
-                                disabled={
-                                    loading
-                                }
-                                onChange={
-                                    handleImagesChange
-                                }
+                                disabled={loading}
+                                onChange={handleImagesChange}
                             />
-
                         </label>
 
-
                         {imagesError && (
-                            <span
-                                className="eventForm__fieldError"
-                                role="alert"
-                            >
+                            <span className="eventForm__fieldError" role="alert">
                                 {imagesError}
                             </span>
                         )}
 
-
                         {hasSelectedImages && (
                             <div className="eventForm__selectedImages">
-
                                 <div className="eventForm__selectedImagesHeader">
-
                                     <div>
-
                                         <strong>
-                                            {selectedImages.length}
-                                            {" "}
-                                            {selectedImages.length ===
-                                            1
+                                            {selectedImages.length}{" "}
+                                            {selectedImages.length === 1
                                                 ? "fotografía seleccionada"
                                                 : "fotografías seleccionadas"}
                                         </strong>
 
-                                        <span>
-                                            Marca una como portada
-                                            antes de guardar.
-                                        </span>
-
+                                        <span>Marca una como portada antes de guardar.</span>
                                     </div>
-
 
                                     <button
                                         type="button"
                                         className="eventForm__clearImages"
-                                        disabled={
-                                            loading
-                                        }
-                                        onClick={
-                                            handleClearImages
-                                        }
+                                        disabled={loading}
+                                        onClick={handleClearImages}
                                     >
                                         Quitar todas
                                     </button>
-
                                 </div>
-
 
                                 <div className="eventForm__imageList">
+                                    {selectedImages.map((file) => {
+                                        const fileKey = getFileKey(file);
 
-                                    {selectedImages.map(
-                                        (
-                                            file,
-                                        ) => {
-                                            const fileKey =
-                                                getFileKey(
-                                                    file,
-                                                );
+                                        const isCover =
+                                            frontPage?.type === "new" &&
+                                            frontPage.fileKey === fileKey;
 
+                                        return (
+                                            <div
+                                                key={fileKey}
+                                                className={[
+                                                    "eventForm__imageItem",
 
-                                            const isCover =
-                                                frontPage?.type ===
-                                                "new" &&
-                                                frontPage.fileKey ===
-                                                fileKey;
+                                                    isCover ? "eventForm__imageItem--cover" : "",
+                                                ]
+                                                    .filter(Boolean)
+                                                    .join(" ")}
+                                            >
+                                                <div className="eventForm__imageStatus">
+                                                    {isCover ? (
+                                                        <Star
+                                                            size={20}
+                                                            fill="currentColor"
+                                                            aria-hidden="true"
+                                                        />
+                                                    ) : (
+                                                        <CheckCircle2
+                                                            size={20}
+                                                            strokeWidth={2}
+                                                            aria-hidden="true"
+                                                        />
+                                                    )}
+                                                </div>
 
+                                                <div className="eventForm__imageInfo">
+                                                    <strong>{file.name}</strong>
 
-                                            return (
-                                                <div
-                                                    key={
-                                                        fileKey
-                                                    }
+                                                    <span>
+                                                        {formatFileSize(file.size)}
+
+                                                        {" · "}
+
+                                                        {isCover ? "Portada" : "Lista para subir"}
+                                                    </span>
+                                                </div>
+
+                                                <button
+                                                    type="button"
                                                     className={[
-                                                        "eventForm__imageItem",
+                                                        "eventForm__newCoverButton",
 
                                                         isCover
-                                                            ? "eventForm__imageItem--cover"
+                                                            ? "eventForm__newCoverButton--active"
                                                             : "",
                                                     ]
-                                                        .filter(
-                                                            Boolean,
-                                                        )
-                                                        .join(
-                                                            " ",
-                                                        )}
+                                                        .filter(Boolean)
+                                                        .join(" ")}
+                                                    disabled={loading}
+                                                    onClick={() => handleNewFrontPage(file)}
                                                 >
+                                                    <Star
+                                                        size={15}
+                                                        fill={isCover ? "currentColor" : "none"}
+                                                        aria-hidden="true"
+                                                    />
 
-                                                    <div className="eventForm__imageStatus">
+                                                    <span>
+                                                        {isCover ? "Portada" : "Hacer portada"}
+                                                    </span>
+                                                </button>
 
-                                                        {isCover
-                                                            ? (
-                                                                <Star
-                                                                    size={20}
-                                                                    fill="currentColor"
-                                                                    aria-hidden="true"
-                                                                />
-                                                            )
-                                                            : (
-                                                                <CheckCircle2
-                                                                    size={20}
-                                                                    strokeWidth={2}
-                                                                    aria-hidden="true"
-                                                                />
-                                                            )}
-
-                                                    </div>
-
-
-                                                    <div className="eventForm__imageInfo">
-
-                                                        <strong>
-                                                            {file.name}
-                                                        </strong>
-
-                                                        <span>
-                                                            {formatFileSize(
-                                                                file.size,
-                                                            )}
-
-                                                            {" · "}
-
-                                                            {isCover
-                                                                ? "Portada"
-                                                                : "Lista para subir"}
-                                                        </span>
-
-                                                    </div>
-
-
-                                                    <button
-                                                        type="button"
-                                                        className={[
-                                                            "eventForm__newCoverButton",
-
-                                                            isCover
-                                                                ? "eventForm__newCoverButton--active"
-                                                                : "",
-                                                        ]
-                                                            .filter(
-                                                                Boolean,
-                                                            )
-                                                            .join(
-                                                                " ",
-                                                            )}
-                                                        disabled={
-                                                            loading
-                                                        }
-                                                        onClick={() =>
-                                                            handleNewFrontPage(
-                                                                file,
-                                                            )
-                                                        }
-                                                    >
-
-                                                        <Star
-                                                            size={15}
-                                                            fill={
-                                                                isCover
-                                                                    ? "currentColor"
-                                                                    : "none"
-                                                            }
-                                                            aria-hidden="true"
-                                                        />
-
-                                                        <span>
-                                                            {isCover
-                                                                ? "Portada"
-                                                                : "Hacer portada"}
-                                                        </span>
-
-                                                    </button>
-
-
-                                                    <button
-                                                        type="button"
-                                                        className="eventForm__removeImage"
-                                                        aria-label={
-                                                            `Quitar ${file.name}`
-                                                        }
-                                                        title="Quitar fotografía"
-                                                        disabled={
-                                                            loading
-                                                        }
-                                                        onClick={() =>
-                                                            handleRemoveImage(
-                                                                file,
-                                                            )
-                                                        }
-                                                    >
-                                                        <X
-                                                            size={18}
-                                                            aria-hidden="true"
-                                                        />
-                                                    </button>
-
-                                                </div>
-                                            );
-                                        },
-                                    )}
-
+                                                <button
+                                                    type="button"
+                                                    className="eventForm__removeImage"
+                                                    aria-label={`Quitar ${file.name}`}
+                                                    title="Quitar fotografía"
+                                                    disabled={loading}
+                                                    onClick={() => handleRemoveImage(file)}
+                                                >
+                                                    <X size={18} aria-hidden="true" />
+                                                </button>
+                                            </div>
+                                        );
+                                    })}
                                 </div>
-
                             </div>
                         )}
-
                     </div>
-
                 </section>
-
             </div>
 
-
             {serverError && (
-                <div
-                    className="eventForm__error"
-                    role="alert"
-                >
+                <div className="eventForm__error" role="alert">
+                    <strong>No se ha podido guardar el evento</strong>
 
-                    <strong>
-                        No se ha podido guardar el evento
-                    </strong>
-
-                    <span>
-                        {serverError}
-                    </span>
-
+                    <span>{serverError}</span>
                 </div>
             )}
 
-
             <div className="eventForm__actions">
-
                 <AdminButton
                     type="button"
                     variant="secondary"
-                    icon={
-                        ArrowLeft
-                    }
-                    onClick={
-                        onCancel
-                    }
-                    disabled={
-                        loading
-                    }
+                    icon={ArrowLeft}
+                    onClick={onCancel}
+                    disabled={loading}
                 >
                     Cancelar
                 </AdminButton>
 
-
                 <AdminButton
                     type="submit"
                     variant="primary"
-                    icon={
-                        isEdit
-                            ? Save
-                            : CalendarPlus
-                    }
-                    loading={
-                        loading
-                    }
+                    icon={isEdit ? Save : CalendarPlus}
+                    loading={loading}
                 >
                     {isEdit
                         ? hasSelectedImages
                             ? "Guardar y subir fotografías"
                             : "Guardar cambios"
                         : hasSelectedImages
-                            ? "Crear evento y subir fotografías"
-                            : "Crear evento"}
+                          ? "Crear evento y subir fotografías"
+                          : "Crear evento"}
                 </AdminButton>
-
             </div>
-
         </form>
     );
 }

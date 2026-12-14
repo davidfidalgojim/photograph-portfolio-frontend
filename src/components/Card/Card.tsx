@@ -8,12 +8,12 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export function Card({
-                         children,
-                         variant = "default",
-                         padding = "md",
-                         className = "",
-                         ...props
-                     }: CardProps) {
+    children,
+    variant = "default",
+    padding = "md",
+    className = "",
+    ...props
+}: CardProps) {
     return (
         <div
             className={[

@@ -16,7 +16,6 @@ export interface ISocialLink {
     updated_at: string;
 }
 
-
 export interface ICreateSocialLinkRequest {
     name: string;
 
@@ -28,7 +27,6 @@ export interface ICreateSocialLinkRequest {
 
     sort_order?: number;
 }
-
 
 export interface IUpdateSocialLinkRequest {
     name?: string;

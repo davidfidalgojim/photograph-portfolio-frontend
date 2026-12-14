@@ -2,22 +2,14 @@
     width: 100%;
     min-height: 100vh;
 
-    padding:
-            var(--space-10)
-            var(--section-padding-x)
-            var(--space-16);
+    padding: var(--space-10) var(--section-padding-x) var(--space-16);
 
     background:
-            radial-gradient(
-                    circle at 18% 0%,
-                    var(--color-brand-soft),
-                    transparent 30rem
-            ),
-            var(--color-bg);
+        radial-gradient(circle at 18% 0%, var(--color-brand-soft), transparent 30rem),
+        var(--color-bg);
 
     color: var(--color-text);
 }
-
 
 .eventFormPage__container {
     width: 100%;
@@ -25,7 +17,6 @@
 
     margin: 0 auto;
 }
-
 
 .eventFormPage__header {
     width: 100%;
@@ -38,11 +29,9 @@
     gap: var(--space-6);
 }
 
-
 .eventFormPage__heading {
     min-width: 0;
 }
-
 
 .eventFormPage__eyebrow {
     display: block;
@@ -59,7 +48,6 @@
     color: var(--color-brand);
 }
 
-
 .eventFormPage__title {
     margin: 0;
 
@@ -72,21 +60,16 @@
     color: var(--color-text);
 }
 
-
 .eventFormPage__description {
     max-width: 42rem;
 
-    margin:
-            var(--space-2)
-            0
-            0;
+    margin: var(--space-2) 0 0;
 
     font-size: var(--font-size-sm);
     line-height: 1.6;
 
     color: var(--color-text-muted);
 }
-
 
 .eventFormPage__headerIcon {
     width: 50px;
@@ -102,20 +85,10 @@
 
     background: var(--color-brand-muted);
 
-    border: 1px solid
-    color-mix(
-            in srgb,
-            var(--color-brand) 20%,
-            var(--color-border)
-    );
+    border: 1px solid color-mix(in srgb, var(--color-brand) 20%, var(--color-border));
 
     border-radius: var(--radius-xl);
 }
-
-
-/* =========================
-Loading / error
-========================= */
 
 .eventFormPage__state {
     width: 100%;
@@ -139,7 +112,6 @@ Loading / error
     box-shadow: var(--shadow-sm);
 }
 
-
 .eventFormPage__stateIcon {
     width: 48px;
     height: 48px;
@@ -155,15 +127,9 @@ Loading / error
     border-radius: var(--radius-lg);
 }
 
-
 .eventFormPage__stateIcon--spin svg {
-    animation:
-            eventPageSpin
-            0.8s
-            linear
-            infinite;
+    animation: eventPageSpin 0.8s linear infinite;
 }
-
 
 .eventFormPage__stateTitle {
     margin: 0;
@@ -173,7 +139,6 @@ Loading / error
 
     color: var(--color-text);
 }
-
 
 .eventFormPage__stateText {
     max-width: 30rem;
@@ -186,22 +151,17 @@ Loading / error
     color: var(--color-text-muted);
 }
 
-
 @keyframes eventPageSpin {
     to {
         transform: rotate(360deg);
     }
 }
 
-
 @media (max-width: 640px) {
     .eventFormPage {
         min-height: 100dvh;
 
-        padding:
-                var(--space-6)
-                var(--space-4)
-                var(--space-10);
+        padding: var(--space-6) var(--space-4) var(--space-10);
     }
 
     .eventFormPage__header {
@@ -217,7 +177,6 @@ Loading / error
         height: 44px;
     }
 }
-
 
 @media (max-width: 420px) {
     .eventFormPage__headerIcon {

@@ -1,9 +1,6 @@
-import {
-    CalendarDays,
-} from "lucide-react";
+import { CalendarDays } from "lucide-react";
 
 import "./date-selector.css";
-
 
 interface DateSelectorProps {
     id: string;
@@ -14,9 +11,7 @@ interface DateSelectorProps {
 
     value: string;
 
-    onChange: (
-        value: string,
-    ) => void;
+    onChange: (value: string) => void;
 
     error?: string;
 
@@ -31,47 +26,28 @@ interface DateSelectorProps {
     max?: string;
 }
 
-
 export function DateSelector({
-                                 id,
-                                 name,
-                                 label,
-                                 value,
-                                 onChange,
-                                 error,
-                                 hint,
-                                 disabled = false,
-                                 required = false,
-                                 min,
-                                 max,
-                             }: DateSelectorProps) {
-    const descriptionId =
-        error
-            ? `${id}-error`
-            : hint
-                ? `${id}-hint`
-                : undefined;
-
+    id,
+    name,
+    label,
+    value,
+    onChange,
+    error,
+    hint,
+    disabled = false,
+    required = false,
+    min,
+    max,
+}: DateSelectorProps) {
+    const descriptionId = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
     return (
-        <div
-            className={`dateSelector ${
-                error
-                    ? "dateSelector--error"
-                    : ""
-            }`}
-        >
-            <label
-                className="dateSelector__label"
-                htmlFor={id}
-            >
+        <div className={`dateSelector ${error ? "dateSelector--error" : ""}`}>
+            <label className="dateSelector__label" htmlFor={id}>
                 {label}
 
                 {required && (
-                    <span
-                        className="dateSelector__required"
-                        aria-hidden="true"
-                    >
+                    <span className="dateSelector__required" aria-hidden="true">
                         *
                     </span>
                 )}
@@ -87,9 +63,7 @@ export function DateSelector({
 
                 <input
                     id={id}
-                    name={
-                        name ?? id
-                    }
+                    name={name ?? id}
                     type="date"
                     className="dateSelector__input"
                     value={value}
@@ -97,19 +71,9 @@ export function DateSelector({
                     max={max}
                     required={required}
                     disabled={disabled}
-                    aria-invalid={
-                        error
-                            ? "true"
-                            : undefined
-                    }
-                    aria-describedby={
-                        descriptionId
-                    }
-                    onChange={(event) =>
-                        onChange(
-                            event.target.value,
-                        )
-                    }
+                    aria-invalid={error ? "true" : undefined}
+                    aria-describedby={descriptionId}
+                    onChange={(event) => onChange(event.target.value)}
                 />
             </div>
 
@@ -122,10 +86,7 @@ export function DateSelector({
                     {error}
                 </span>
             ) : hint ? (
-                <span
-                    id={`${id}-hint`}
-                    className="dateSelector__message"
-                >
+                <span id={`${id}-hint`} className="dateSelector__message">
                     {hint}
                 </span>
             ) : null}

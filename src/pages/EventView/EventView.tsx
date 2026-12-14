@@ -1,152 +1,61 @@
-import {renderDescription} from "../../newComponents/reportMarkdown";
-import {
-    useEffect,
-} from "react";
+import { renderDescription } from "../../components/reportMarkdown";
+import { useEffect } from "react";
 
-import {
-    Link,
-    useParams,
-} from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
-import {
-    Aperture,
-    ArrowLeft,
-    CalendarDays,
-    Camera,
-    Images,
-    MapPin,
-} from "lucide-react";
+import { Aperture, ArrowLeft, CalendarDays, Camera, Images, MapPin } from "lucide-react";
 
-import {
-    H1,
-    H2,
-} from "../../components/Heading/Heading";
+import { H1, H2 } from "../../components/Heading/Heading";
 
-import {
-    LanguageSelector,
-} from "../../components/LanguageSelector/LanguageSelector";
+import { LanguageSelector } from "../../components/LanguageSelector/LanguageSelector";
 
-import {
-    ThemeToggle,
-} from "../../components/ThemeToggle/ThemeToggle";
+import { ThemeToggle } from "../../components/ThemeToggle/ThemeToggle";
 
-import {
-    EventGallery,
-} from "../../components/EventGallery/EventGallery.tsx";
+import { EventGallery } from "../../components/EventGallery/EventGallery.tsx";
 
-import {
-    useEventById,
-} from "../../hooks/events/useEventById.ts";
+import { useEventById } from "../../hooks/events/useEventById.ts";
 
-import {
-    useEventImages,
-} from "../../hooks/useEventImages.ts";
+import { useEventImages } from "../../hooks/useEventImages.ts";
 
-import type {
-    IEquipment,
-} from "../../services/equipment/IEquipment.interfaces.ts";
+import type { IEquipment } from "../../services/equipment/IEquipment.interfaces.ts";
 
 import "./event-view.css";
 
+function formatEventDate(value: string): string {
+    const normalizedDate = value.substring(0, 10);
 
-/*
- * =========================================================
- * Date
- * =========================================================
- */
+    const date = new Date(`${normalizedDate}T00:00:00`);
 
-function formatEventDate(
-    value: string,
-): string {
-    const normalizedDate =
-        value.substring(
-            0,
-            10,
-        );
-
-    const date =
-        new Date(
-            `${normalizedDate}T00:00:00`,
-        );
-
-    if (
-        Number.isNaN(
-            date.getTime(),
-        )
-    ) {
+    if (Number.isNaN(date.getTime())) {
         return value;
     }
 
-    return new Intl.DateTimeFormat(
-        "es-ES",
-        {
-            day:
-                "2-digit",
+    return new Intl.DateTimeFormat("es-ES", {
+        day: "2-digit",
 
-            month:
-                "long",
+        month: "long",
 
-            year:
-                "numeric",
-        },
-    ).format(
-        date,
-    );
+        year: "numeric",
+    }).format(date);
 }
 
-
-/*
- * =========================================================
- * Equipment helpers
- * =========================================================
- */
-
-function normalizeEquipmentType(
-    type: string,
-): string {
+function normalizeEquipmentType(type: string): string {
     return type
         .trim()
-        .normalize(
-            "NFD",
-        )
-        .replace(
-            /[\u0300-\u036f]/g,
-            "",
-        )
-        .replace(
-            /[\s_-]/g,
-            "",
-        )
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[\s_-]/g, "")
         .toLowerCase();
 }
 
+function isCamera(equipment: IEquipment): boolean {
+    const type = normalizeEquipmentType(equipment.type);
 
-function isCamera(
-    equipment: IEquipment,
-): boolean {
-    const type =
-        normalizeEquipmentType(
-            equipment.type,
-        );
-
-    return [
-        "camera",
-        "camara",
-        "camerabody",
-        "body",
-    ].includes(
-        type,
-    );
+    return ["camera", "camara", "camerabody", "body"].includes(type);
 }
 
-
-function isLens(
-    equipment: IEquipment,
-): boolean {
-    const type =
-        normalizeEquipmentType(
-            equipment.type,
-        );
+function isLens(equipment: IEquipment): boolean {
+    const type = normalizeEquipmentType(equipment.type);
 
     return [
         "lens",
@@ -157,770 +66,321 @@ function isLens(
         "objetivos",
         "lente",
         "lentes",
-    ].includes(
-        type,
-    );
+    ].includes(type);
 }
 
-
-function joinEquipmentNames(
-    equipment: IEquipment[],
-): string {
+function joinEquipmentNames(equipment: IEquipment[]): string {
     return equipment
-        .map(
-            (
-                item,
-            ) =>
-                item.name.trim(),
-        )
-        .filter(
-            Boolean,
-        )
-        .join(
-            ", ",
-        );
+        .map((item) => item.name.trim())
+        .filter(Boolean)
+        .join(", ");
 }
-
-/*
- * =========================================================
- * Component
- * =========================================================
- */
 
 export function EventView() {
-    const {
-        id,
-    } =
-        useParams<{
-            id: string;
-        }>();
+    const { id } = useParams<{
+        id: string;
+    }>();
 
+    useEffect(() => {
+        window.scrollTo({
+            top: 0,
 
-    /*
-     * =====================================================
-     * Scroll top
-     * =====================================================
-     */
+            left: 0,
 
-    useEffect(
-        () => {
-            window.scrollTo({
-                top:
-                    0,
-
-                left:
-                    0,
-
-                behavior:
-                    "instant",
-            });
-        },
-        [
-            id,
-        ],
-    );
-
-
-    /*
-     * =====================================================
-     * Event
-     * =====================================================
-     */
+            behavior: "instant",
+        });
+    }, [id]);
 
     const {
         event,
 
-        loading:
-            eventLoading,
+        loading: eventLoading,
 
-        error:
-            eventError,
-    } =
-        useEventById(
-            id ??
-            "",
-        );
-
-
-    /*
-     * =====================================================
-     * Images
-     * =====================================================
-     */
+        error: eventError,
+    } = useEventById(id ?? "");
 
     const {
         images,
 
-        loading:
-            imagesLoading,
+        loading: imagesLoading,
 
-        error:
-            imagesError,
-    } =
-        useEventImages(
-            id,
-        );
+        error: imagesError,
+    } = useEventImages(id);
 
+    const hasEventError = Boolean(eventError);
 
-    const hasEventError =
-        Boolean(
-            eventError,
-        );
+    const hasImagesError = Boolean(imagesError);
 
+    useEffect(() => {
+        if (!event) {
+            return;
+        }
 
-    const hasImagesError =
-        Boolean(
-            imagesError,
-        );
+        const previousTitle = document.title;
 
+        document.title = `${event.title_esp} | Portfolio`;
 
-    /*
-     * =====================================================
-     * Document title
-     * =====================================================
-     */
+        return () => {
+            document.title = previousTitle;
+        };
+    }, [event]);
 
-    useEffect(
-        () => {
-            if (
-                !event
-            ) {
-                return;
-            }
-
-            const previousTitle =
-                document.title;
-
-            document.title =
-                `${event.title_esp} | Portfolio`;
-
-            return () => {
-                document.title =
-                    previousTitle;
-            };
-        },
-        [
-            event,
-        ],
-    );
-
-
-    /*
-     * =====================================================
-     * Loading
-     * =====================================================
-     */
-
-    if (
-        eventLoading
-    ) {
+    if (eventLoading) {
         return (
             <main className="portfolio-event-view">
-
                 <div className="portfolio-event-view__topbar">
+                    <Link to="/" className="portfolio-event-view__back">
+                        <ArrowLeft size={18} strokeWidth={1.8} aria-hidden="true" />
 
-                    <Link
-                        to="/"
-                        className="portfolio-event-view__back"
-                    >
-
-                        <ArrowLeft
-                            size={18}
-                            strokeWidth={1.8}
-                            aria-hidden="true"
-                        />
-
-                        <span>
-                            Volver
-                        </span>
-
+                        <span>Volver</span>
                     </Link>
 
-
                     <div className="portfolio-event-view__preferences">
-
                         <LanguageSelector />
 
                         <ThemeToggle />
-
                     </div>
-
                 </div>
 
+                <section className="portfolio-event-view__state" aria-live="polite">
+                    <span className="portfolio-event-view__eyebrow">Reportaje fotográfico</span>
 
-                <section
-                    className="portfolio-event-view__state"
-                    aria-live="polite"
-                >
+                    <H1>Cargando evento...</H1>
 
-                    <span className="portfolio-event-view__eyebrow">
-                        Reportaje fotográfico
-                    </span>
-
-                    <H1>
-                        Cargando evento...
-                    </H1>
-
-                    <p>
-                        Estamos preparando el reportaje
-                        y sus fotografías.
-                    </p>
-
+                    <p>Estamos preparando el reportaje y sus fotografías.</p>
                 </section>
-
             </main>
         );
     }
 
-
-    /*
-     * =====================================================
-     * Error
-     * =====================================================
-     */
-
-    if (
-        hasEventError ||
-        !event
-    ) {
+    if (hasEventError || !event) {
         return (
             <main className="portfolio-event-view">
-
                 <div className="portfolio-event-view__topbar">
+                    <Link to="/" className="portfolio-event-view__back">
+                        <ArrowLeft size={18} strokeWidth={1.8} aria-hidden="true" />
 
-                    <Link
-                        to="/"
-                        className="portfolio-event-view__back"
-                    >
-
-                        <ArrowLeft
-                            size={18}
-                            strokeWidth={1.8}
-                            aria-hidden="true"
-                        />
-
-                        <span>
-                            Volver
-                        </span>
-
+                        <span>Volver</span>
                     </Link>
 
-
                     <div className="portfolio-event-view__preferences">
-
                         <LanguageSelector />
 
                         <ThemeToggle />
-
                     </div>
-
                 </div>
-
 
                 <section className="portfolio-event-view__state">
+                    <span className="portfolio-event-view__eyebrow">Evento</span>
 
-                    <span className="portfolio-event-view__eyebrow">
-                        Evento
-                    </span>
+                    <H1>No hemos encontrado este reportaje</H1>
 
-                    <H1>
-                        No hemos encontrado este reportaje
-                    </H1>
+                    <p>El evento que estás buscando no existe o no ha podido cargarse.</p>
 
-                    <p>
-                        El evento que estás buscando no
-                        existe o no ha podido cargarse.
-                    </p>
-
-                    <Link
-                        to="/"
-                        className="portfolio-event-view__primary-link"
-                    >
+                    <Link to="/" className="portfolio-event-view__primary-link">
                         Volver al portfolio
                     </Link>
-
                 </section>
-
             </main>
         );
     }
 
+    const equipment = event.equipment ?? [];
 
-    /*
-     * =====================================================
-     * Equipment
-     * =====================================================
-     */
+    const cameras = equipment.filter(isCamera);
 
-    const equipment =
-        event.equipment ??
-        [];
+    const lenses = equipment.filter(isLens);
 
-
-    const cameras =
-        equipment.filter(
-            isCamera,
-        );
-
-
-    const lenses =
-        equipment.filter(
-            isLens,
-        );
-
-
-    const cameraNames =
-        joinEquipmentNames(
-            cameras,
-        );
-
-
-    /*
-     * =====================================================
-     * Render
-     * =====================================================
-     */
+    const cameraNames = joinEquipmentNames(cameras);
 
     return (
         <main className="portfolio-event-view">
-
-            {/* =================================================
-                Topbar
-            ================================================= */}
+            {}
 
             <div className="portfolio-event-view__topbar">
+                <Link to="/" className="portfolio-event-view__back">
+                    <ArrowLeft size={18} strokeWidth={1.8} aria-hidden="true" />
 
-                <Link
-                    to="/"
-                    className="portfolio-event-view__back"
-                >
-
-                    <ArrowLeft
-                        size={18}
-                        strokeWidth={1.8}
-                        aria-hidden="true"
-                    />
-
-                    <span>
-                        Volver
-                    </span>
-
+                    <span>Volver</span>
                 </Link>
 
-
                 <div className="portfolio-event-view__preferences">
-
                     <LanguageSelector />
 
                     <ThemeToggle />
-
                 </div>
-
             </div>
 
-
-            {/* =================================================
-                Hero
-            ================================================= */}
+            {}
 
             <header className="portfolio-event-view__hero">
-
                 <div className="portfolio-event-view__hero-main">
+                    <span className="portfolio-event-view__eyebrow">Reportaje fotográfico</span>
 
-                    <span className="portfolio-event-view__eyebrow">
-                        Reportaje fotográfico
-                    </span>
-
-                    <H1>
-                        {
-                            event.title_esp
-                        }
-                    </H1>
-
+                    <H1>{event.title_esp}</H1>
                 </div>
-
 
                 <div className="portfolio-event-view__meta">
-
-                    {/* Fecha */}
-
-                    <div className="portfolio-event-view__meta-item">
-
-                        <div className="portfolio-event-view__meta-icon">
-
-                            <CalendarDays
-                                size={20}
-                                strokeWidth={1.7}
-                                aria-hidden="true"
-                            />
-
-                        </div>
-
-
-                        <div className="portfolio-event-view__meta-content">
-
-                            <span>
-                                Fecha
-                            </span>
-
-                            <strong>
-                                {
-                                    formatEventDate(
-                                        event.event_date,
-                                    )
-                                }
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-
-                    {/* Ubicación */}
+                    {}
 
                     <div className="portfolio-event-view__meta-item">
-
                         <div className="portfolio-event-view__meta-icon">
-
-                            <MapPin
-                                size={20}
-                                strokeWidth={1.7}
-                                aria-hidden="true"
-                            />
-
+                            <CalendarDays size={20} strokeWidth={1.7} aria-hidden="true" />
                         </div>
-
 
                         <div className="portfolio-event-view__meta-content">
+                            <span>Fecha</span>
 
-                            <span>
-                                Lugar
-                            </span>
-
-                            <strong>
-                                {
-                                    event.location
-                                }
-                            </strong>
-
+                            <strong>{formatEventDate(event.event_date)}</strong>
                         </div>
-
                     </div>
 
+                    {}
 
-                    {/* Fotografías */}
+                    <div className="portfolio-event-view__meta-item">
+                        <div className="portfolio-event-view__meta-icon">
+                            <MapPin size={20} strokeWidth={1.7} aria-hidden="true" />
+                        </div>
 
-                    {!imagesLoading &&
-                        !hasImagesError &&
-                        images.length >
-                        0 && (
-                            <div className="portfolio-event-view__meta-item">
+                        <div className="portfolio-event-view__meta-content">
+                            <span>Lugar</span>
 
-                                <div className="portfolio-event-view__meta-icon">
+                            <strong>{event.location}</strong>
+                        </div>
+                    </div>
 
-                                    <Images
-                                        size={20}
-                                        strokeWidth={1.7}
-                                        aria-hidden="true"
-                                    />
+                    {}
 
-                                </div>
-
-
-                                <div className="portfolio-event-view__meta-content">
-
-                                <span>
-                                    Galería
-                                </span>
-
-                                    <strong>
-
-                                        {
-                                            images.length
-                                        }
-
-                                        {" "}
-
-                                        {
-                                            images.length ===
-                                            1
-                                                ? "fotografía"
-                                                : "fotografías"
-                                        }
-
-                                    </strong>
-
-                                </div>
-
+                    {!imagesLoading && !hasImagesError && images.length > 0 && (
+                        <div className="portfolio-event-view__meta-item">
+                            <div className="portfolio-event-view__meta-icon">
+                                <Images size={20} strokeWidth={1.7} aria-hidden="true" />
                             </div>
-                        )}
 
+                            <div className="portfolio-event-view__meta-content">
+                                <span>Galería</span>
 
-                    {/* Cámara */}
-
-                    {cameras.length >
-                        0 && (
-                            <div
-                                className={[
-                                    "portfolio-event-view__meta-item",
-                                    "portfolio-event-view__meta-item--equipment",
-                                ].join(
-                                    " ",
-                                )}
-                            >
-
-                                <div className="portfolio-event-view__meta-icon">
-
-                                    <Camera
-                                        size={20}
-                                        strokeWidth={1.7}
-                                        aria-hidden="true"
-                                    />
-
-                                </div>
-
-
-                                <div className="portfolio-event-view__meta-content">
-
-                                <span>
-                                    Cámara
-                                </span>
-
-                                    <strong>
-                                        {
-                                            cameraNames
-                                        }
-                                    </strong>
-
-                                </div>
-
+                                <strong>
+                                    {images.length}{" "}
+                                    {images.length === 1 ? "fotografía" : "fotografías"}
+                                </strong>
                             </div>
-                        )}
+                        </div>
+                    )}
 
+                    {}
 
-                    {/* Objetivos */}
-
-                    {lenses.length >
-                        0 && (
-                            <div
-                                className={[
-                                    "portfolio-event-view__meta-item",
-                                    "portfolio-event-view__meta-item--equipment",
-                                ].join(
-                                    " ",
-                                )}
-                            >
-
-                                <div className="portfolio-event-view__meta-icon">
-
-                                    <Aperture
-                                        size={20}
-                                        strokeWidth={1.7}
-                                        aria-hidden="true"
-                                    />
-
-                                </div>
-
-
-                                <div className="portfolio-event-view__meta-content">
-
-                                <span>
-                                    {
-                                        lenses.length ===
-                                        1
-                                            ? "Objetivo"
-                                            : "Objetivos"
-                                    }
-                                </span>
-
-
-                                    <div className="portfolio-event-view__equipment-list">
-
-                                        {lenses.map(
-                                            (
-                                                lens,
-                                            ) => (
-                                                <strong
-                                                    key={
-                                                        lens.id
-                                                    }
-                                                >
-                                                    {
-                                                        lens.name
-                                                    }
-                                                </strong>
-                                            ),
-                                        )}
-
-                                    </div>
-
-                                </div>
-
+                    {cameras.length > 0 && (
+                        <div
+                            className={[
+                                "portfolio-event-view__meta-item",
+                                "portfolio-event-view__meta-item--equipment",
+                            ].join(" ")}
+                        >
+                            <div className="portfolio-event-view__meta-icon">
+                                <Camera size={20} strokeWidth={1.7} aria-hidden="true" />
                             </div>
-                        )}
 
+                            <div className="portfolio-event-view__meta-content">
+                                <span>Cámara</span>
+
+                                <strong>{cameraNames}</strong>
+                            </div>
+                        </div>
+                    )}
+
+                    {}
+
+                    {lenses.length > 0 && (
+                        <div
+                            className={[
+                                "portfolio-event-view__meta-item",
+                                "portfolio-event-view__meta-item--equipment",
+                            ].join(" ")}
+                        >
+                            <div className="portfolio-event-view__meta-icon">
+                                <Aperture size={20} strokeWidth={1.7} aria-hidden="true" />
+                            </div>
+
+                            <div className="portfolio-event-view__meta-content">
+                                <span>{lenses.length === 1 ? "Objetivo" : "Objetivos"}</span>
+
+                                <div className="portfolio-event-view__equipment-list">
+                                    {lenses.map((lens) => (
+                                        <strong key={lens.id}>{lens.name}</strong>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
-
             </header>
 
+            {}
 
-            {/* =================================================
-                Divider
-            ================================================= */}
+            <div className="portfolio-event-view__divider" aria-hidden="true" />
 
-            <div
-                className="portfolio-event-view__divider"
-                aria-hidden="true"
-            />
-
-
-            {/* =================================================
-                Story
-            ================================================= */}
+            {}
 
             <section className="portfolio-event-view__story">
-
                 <div className="portfolio-event-view__story-heading">
+                    <span className="portfolio-event-view__eyebrow">La historia</span>
 
-                    <span className="portfolio-event-view__eyebrow">
-                        La historia
-                    </span>
-
-                    <H2>
-                        Sobre el reportaje
-                    </H2>
-
+                    <H2>Sobre el reportaje</H2>
                 </div>
-
 
                 <div className="portfolio-event-view__story-content">
-
-                    {
-                        renderDescription(
-                            event.description_esp,
-                        )
-                    }
-
+                    {renderDescription(event.description_esp)}
                 </div>
-
             </section>
 
-
-            {/* =================================================
-                Gallery
-            ================================================= */}
+            {}
 
             <section className="portfolio-event-view__gallery">
-
                 {imagesLoading && (
-                    <div
-                        className="portfolio-event-view__gallery-state"
-                        aria-live="polite"
-                    >
-
-                        <Images
-                            size={24}
-                            strokeWidth={1.6}
-                            aria-hidden="true"
-                        />
-
+                    <div className="portfolio-event-view__gallery-state" aria-live="polite">
+                        <Images size={24} strokeWidth={1.6} aria-hidden="true" />
 
                         <div>
+                            <strong>Cargando fotografías</strong>
 
-                            <strong>
-                                Cargando fotografías
-                            </strong>
-
-                            <span>
-                                Estamos preparando la
-                                galería del reportaje.
-                            </span>
-
+                            <span>Estamos preparando la galería del reportaje.</span>
                         </div>
-
                     </div>
                 )}
 
+                {!imagesLoading && hasImagesError && (
+                    <div
+                        className={[
+                            "portfolio-event-view__gallery-state",
+                            "portfolio-event-view__gallery-state--error",
+                        ].join(" ")}
+                        role="alert"
+                    >
+                        <Images size={24} strokeWidth={1.6} aria-hidden="true" />
 
-                {!imagesLoading &&
-                    hasImagesError && (
-                        <div
-                            className={[
-                                "portfolio-event-view__gallery-state",
-                                "portfolio-event-view__gallery-state--error",
-                            ].join(
-                                " ",
-                            )}
-                            role="alert"
-                        >
+                        <div>
+                            <strong>No se ha podido cargar la galería</strong>
 
-                            <Images
-                                size={24}
-                                strokeWidth={1.6}
-                                aria-hidden="true"
-                            />
-
-
-                            <div>
-
-                                <strong>
-                                    No se ha podido cargar
-                                    la galería
-                                </strong>
-
-                                <span>
-                                Las fotografías no están
-                                disponibles en este momento.
-                            </span>
-
-                            </div>
-
+                            <span>Las fotografías no están disponibles en este momento.</span>
                         </div>
-                    )}
+                    </div>
+                )}
 
-
-                {!imagesLoading &&
-                    !hasImagesError &&
-                    images.length >
-                    0 && (
-                        <EventGallery
-                            images={
-                                images
-                            }
-                            eventTitle={
-                                event.title_esp
-                            }
-                        />
-                    )}
-
+                {!imagesLoading && !hasImagesError && images.length > 0 && (
+                    <EventGallery images={images} eventTitle={event.title_esp} />
+                )}
             </section>
 
-
-            {/* =================================================
-                Footer
-            ================================================= */}
+            {}
 
             <footer className="portfolio-event-view__footer">
+                <Link to="/" className="portfolio-event-view__back-bottom">
+                    <ArrowLeft size={18} strokeWidth={1.8} aria-hidden="true" />
 
-                <Link
-                    to="/"
-                    className="portfolio-event-view__back-bottom"
-                >
-
-                    <ArrowLeft
-                        size={18}
-                        strokeWidth={1.8}
-                        aria-hidden="true"
-                    />
-
-                    <span>
-                        Volver al portfolio
-                    </span>
-
+                    <span>Volver al portfolio</span>
                 </Link>
-
             </footer>
-
         </main>
     );
 }

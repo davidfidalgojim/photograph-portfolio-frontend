@@ -1,31 +1,15 @@
-import {
-    LoaderCircle,
-    type LucideIcon,
-} from "lucide-react";
-import type {
-    ButtonHTMLAttributes,
-    ReactNode,
-} from "react";
+import { LoaderCircle, type LucideIcon } from "lucide-react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 import "./adminButton.css";
 
-export type AdminButtonVariant =
-    | "primary"
-    | "secondary"
-    | "danger"
-    | "ghost";
+export type AdminButtonVariant = "primary" | "secondary" | "danger" | "ghost";
 
-export type AdminButtonSize =
-    | "sm"
-    | "md"
-    | "lg";
+export type AdminButtonSize = "sm" | "md" | "lg";
 
-export type AdminButtonIconPosition =
-    | "left"
-    | "right";
+export type AdminButtonIconPosition = "left" | "right";
 
-interface AdminButtonProps
-    extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface AdminButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     children?: ReactNode;
 
     icon?: LucideIcon;
@@ -42,45 +26,33 @@ interface AdminButtonProps
 }
 
 export function AdminButton({
-                                children,
-                                icon: Icon,
-                                iconPosition = "left",
-                                variant = "primary",
-                                size = "md",
-                                loading = false,
-                                fullWidth = false,
-                                disabled,
-                                className = "",
-                                type = "button",
-                                ...props
-                            }: AdminButtonProps) {
-    const isDisabled =
-        disabled || loading;
+    children,
+    icon: Icon,
+    iconPosition = "left",
+    variant = "primary",
+    size = "md",
+    loading = false,
+    fullWidth = false,
+    disabled,
+    className = "",
+    type = "button",
+    ...props
+}: AdminButtonProps) {
+    const isDisabled = disabled || loading;
 
     const classes = [
         "adminButton",
         `adminButton--${variant}`,
         `adminButton--${size}`,
-        fullWidth
-            ? "adminButton--fullWidth"
-            : "",
-        loading
-            ? "adminButton--loading"
-            : "",
-        !children
-            ? "adminButton--iconOnly"
-            : "",
+        fullWidth ? "adminButton--fullWidth" : "",
+        loading ? "adminButton--loading" : "",
+        !children ? "adminButton--iconOnly" : "",
         className,
     ]
         .filter(Boolean)
         .join(" ");
 
-    const iconSize =
-        size === "sm"
-            ? 16
-            : size === "lg"
-                ? 20
-                : 18;
+    const iconSize = size === "sm" ? 16 : size === "lg" ? 20 : 18;
 
     const renderIcon = () => {
         if (loading) {
@@ -114,23 +86,13 @@ export function AdminButton({
             type={type}
             className={classes}
             disabled={isDisabled}
-            aria-busy={
-                loading
-                    ? true
-                    : undefined
-            }
+            aria-busy={loading ? true : undefined}
         >
-            {iconPosition === "left" &&
-                renderIcon()}
+            {iconPosition === "left" && renderIcon()}
 
-            {children && (
-                <span className="adminButton__label">
-                    {children}
-                </span>
-            )}
+            {children && <span className="adminButton__label">{children}</span>}
 
-            {iconPosition === "right" &&
-                renderIcon()}
+            {iconPosition === "right" && renderIcon()}
         </button>
     );
 }

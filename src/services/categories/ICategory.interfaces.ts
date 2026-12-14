@@ -1,4 +1,3 @@
-
 export interface ICategory {
     id: number;
     display_order: number;
@@ -22,7 +21,7 @@ export interface IUpdateCategoryRequest {
 }
 
 export interface ICategoryUploadSignature {
-    local?:boolean;
+    local?: boolean;
     cloudName: string;
     apiKey: string;
     timestamp: number;

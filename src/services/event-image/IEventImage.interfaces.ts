@@ -15,7 +15,7 @@ export interface IEventImage {
 
     bytes: number | null;
 
-    featured_order?:number|null;
+    featured_order?: number | null;
     sort_order: number;
 
     created_at?: string;

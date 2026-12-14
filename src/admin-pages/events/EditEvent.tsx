@@ -48,7 +48,6 @@ import "./event-form-page.css";
 import {useEventFrontPage} from "../../hooks/front-page/useEventFrontPage.ts";
 import type {EventFrontPageSelection} from "../../services/events/IEventFrontPage.interfaces.ts";
 
-
 function getErrorMessage(
     error: unknown,
 ): string | null {
@@ -58,14 +57,12 @@ function getErrorMessage(
         return null;
     }
 
-
     if (
         error instanceof
         Error
     ) {
         return error.message;
     }
-
 
     if (
         typeof error ===
@@ -74,12 +71,10 @@ function getErrorMessage(
         return error;
     }
 
-
     return (
         "Ha ocurrido un error inesperado."
     );
 }
-
 
 export function EditEvent() {
     const {
@@ -89,16 +84,8 @@ export function EditEvent() {
             id: string;
         }>();
 
-
     const navigate =
         useNavigate();
-
-
-    /*
-     * =========================================================
-     * Event
-     * =========================================================
-     */
 
     const {
         event,
@@ -115,13 +102,6 @@ export function EditEvent() {
             id, true,
         );
 
-
-    /*
-     * =========================================================
-     * Existing images
-     * =========================================================
-     */
-
     const {
         images,
 
@@ -134,13 +114,6 @@ export function EditEvent() {
         useEventImages(
             id,true,
         );
-
-
-    /*
-     * =========================================================
-     * Update
-     * =========================================================
-     */
 
     const {
         updateEvent,
@@ -156,13 +129,6 @@ export function EditEvent() {
     } =
         useUpdateEvent();
 
-
-    /*
-     * =========================================================
-     * Front page
-     * =========================================================
-     */
-
     const {
         applyFrontPage,
 
@@ -172,13 +138,6 @@ export function EditEvent() {
     } =
         useEventFrontPage();
 
-
-    /*
-     * =========================================================
-     * Upload
-     * =========================================================
-     */
-
     const [
         uploadingImages,
         setUploadingImages,
@@ -186,7 +145,6 @@ export function EditEvent() {
         useState(
             false,
         );
-
 
     const [
         uploadError,
@@ -196,20 +154,12 @@ export function EditEvent() {
             null,
         );
 
-
     const uploads = useRef<EventImageUploadProgress>(new WeakMap());
 
     const loading =
         updating ||
         uploadingImages ||
         savingFrontPage;
-
-
-    /*
-     * =========================================================
-     * Submit
-     * =========================================================
-     */
 
     const handleSubmit = async (
         values:
@@ -227,12 +177,10 @@ export function EditEvent() {
             return;
         }
 
-
         const eventId =
             Number(
                 id,
             );
-
 
         if (
             !Number.isInteger(
@@ -248,33 +196,22 @@ export function EditEvent() {
             return;
         }
 
-
         clearUpdateError();
-
 
         setUploadError(
             null,
         );
 
-
         try {
-            /*
-             * values incluye category_ids.
-             *
-             * El backend sustituirá las categorías
-             * actuales por las seleccionadas.
-             */
 
             await updateEvent(
                 id,
                 values,
             );
 
-
             let uploadedImages:
                 IEventImage[] =
                 [];
-
 
             if (
                 newImages.length >
@@ -284,7 +221,6 @@ export function EditEvent() {
                     true,
                 );
 
-
                 uploadedImages =
                     await uploadEventImagesRequest(
                         eventId,
@@ -292,12 +228,10 @@ export function EditEvent() {
                         uploads.current,
                     );
 
-
                 setUploadingImages(
                     false,
                 );
             }
-
 
             await applyFrontPage({
                 eventId,
@@ -307,7 +241,6 @@ export function EditEvent() {
 
                 uploadedImages,
             });
-
 
             navigate(
                 "/admin/events",
@@ -319,7 +252,6 @@ export function EditEvent() {
                 "Error actualizando evento:",
                 requestError,
             );
-
 
             setUploadError(
                 requestError instanceof
@@ -333,13 +265,6 @@ export function EditEvent() {
             );
         }
     };
-
-
-    /*
-     * =========================================================
-     * Loading
-     * =========================================================
-     */
 
     if (
         loadingEvent
@@ -366,11 +291,9 @@ export function EditEvent() {
                             />
                         </span>
 
-
                         <h1 className="eventFormPage__stateTitle">
                             Cargando evento
                         </h1>
-
 
                         <p className="eventFormPage__stateText">
                             Estamos obteniendo la información
@@ -384,13 +307,6 @@ export function EditEvent() {
             </main>
         );
     }
-
-
-    /*
-     * =========================================================
-     * Error
-     * =========================================================
-     */
 
     if (
         eventError ||
@@ -413,11 +329,9 @@ export function EditEvent() {
                             />
                         </span>
 
-
                         <h1 className="eventFormPage__stateTitle">
                             No se ha podido cargar el evento
                         </h1>
-
 
                         <p className="eventFormPage__stateText">
                             {getErrorMessage(
@@ -425,7 +339,6 @@ export function EditEvent() {
                                 ) ??
                                 "El evento solicitado no existe o no está disponible."}
                         </p>
-
 
                         <AdminButton
                             variant="secondary"
@@ -435,7 +348,6 @@ export function EditEvent() {
                         >
                             Reintentar
                         </AdminButton>
-
 
                         <AdminButton
                             variant="ghost"
@@ -456,20 +368,12 @@ export function EditEvent() {
         );
     }
 
-
     const serverError =
         getErrorMessage(
             updateError,
         ) ??
         uploadError ??
         frontPageError;
-
-
-    /*
-     * =========================================================
-     * Render
-     * =========================================================
-     */
 
     return (
         <main className="eventFormPage">
@@ -484,11 +388,9 @@ export function EditEvent() {
                             Administración · Eventos
                         </span>
 
-
                         <h1 className="eventFormPage__title">
                             Editar evento
                         </h1>
-
 
                         <p className="eventFormPage__description">
                             Modifica la información del evento{" "}
@@ -504,7 +406,6 @@ export function EditEvent() {
 
                     </div>
 
-
                     <span
                         className="eventFormPage__headerIcon"
                         aria-hidden="true"
@@ -516,7 +417,6 @@ export function EditEvent() {
                     </span>
 
                 </header>
-
 
                 <EventForm
                     key={
@@ -549,10 +449,6 @@ export function EditEvent() {
                         event.is_selected,
                         introduction: event.introduction ?? "",
 
-                        /*
-                         * AQUÍ recuperamos las
-                         * categorías actuales.
-                         */
                         category_ids:
                             event.categories?.map(
                                 (

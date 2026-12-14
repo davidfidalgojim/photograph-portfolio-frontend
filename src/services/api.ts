@@ -1,29 +1,22 @@
-import {apiBase} from "./config";
-
+import { apiBase } from "./config";
 
 const ACCESS_TOKEN_KEY = "accessToken";
 const REFRESH_TOKEN_KEY = "refreshToken";
 const USER_KEY = "user";
 
 export function getAccessToken() {
-    return (
-        localStorage.getItem(ACCESS_TOKEN_KEY) ||
-        sessionStorage.getItem(ACCESS_TOKEN_KEY)
-    );
+    return localStorage.getItem(ACCESS_TOKEN_KEY) || sessionStorage.getItem(ACCESS_TOKEN_KEY);
 }
 
 export function getRefreshToken() {
-    return (
-        localStorage.getItem(REFRESH_TOKEN_KEY) ||
-        sessionStorage.getItem(REFRESH_TOKEN_KEY)
-    );
+    return localStorage.getItem(REFRESH_TOKEN_KEY) || sessionStorage.getItem(REFRESH_TOKEN_KEY);
 }
 
 export function saveAuthData(
     accessToken: string,
     refreshToken: string,
     user: unknown,
-    rememberMe: boolean
+    rememberMe: boolean,
 ) {
     const storage = rememberMe ? localStorage : sessionStorage;
     const otherStorage = rememberMe ? sessionStorage : localStorage;
@@ -38,9 +31,7 @@ export function saveAuthData(
 }
 
 export function saveStoredUser(user: unknown) {
-    const storage = localStorage.getItem(USER_KEY)
-        ? localStorage
-        : sessionStorage;
+    const storage = localStorage.getItem(USER_KEY) ? localStorage : sessionStorage;
 
     storage.setItem(USER_KEY, JSON.stringify(user));
 }
@@ -56,9 +47,7 @@ export function clearAuthData() {
 }
 
 export function getStoredUser<T>() {
-    const rawUser =
-        localStorage.getItem(USER_KEY) ||
-        sessionStorage.getItem(USER_KEY);
+    const rawUser = localStorage.getItem(USER_KEY) || sessionStorage.getItem(USER_KEY);
 
     if (!rawUser || rawUser === "undefined" || rawUser === "null") {
         return null;
@@ -76,11 +65,7 @@ function getApiUrl(endpoint: string) {
 }
 
 function getErrorCode(error: unknown) {
-    if (
-        typeof error === "object" &&
-        error !== null &&
-        "code" in error
-    ) {
+    if (typeof error === "object" && error !== null && "code" in error) {
         const code = (error as { code?: unknown }).code;
 
         if (typeof code === "string" && code.trim()) {
@@ -88,28 +73,18 @@ function getErrorCode(error: unknown) {
         }
     }
 
-    if (
-        typeof error === "object" &&
-        error !== null &&
-        "message" in error
-    ) {
+    if (typeof error === "object" && error !== null && "message" in error) {
         const message = (error as { message?: unknown }).message;
 
         if (Array.isArray(message)) {
-            const firstCode = message.find(
-                (item) => typeof item === "string" && item.trim()
-            );
+            const firstCode = message.find((item) => typeof item === "string" && item.trim());
 
             if (firstCode) {
                 return firstCode;
             }
         }
 
-        if (
-            typeof message === "object" &&
-            message !== null &&
-            "code" in message
-        ) {
+        if (typeof message === "object" && message !== null && "code" in message) {
             const code = (message as { code?: unknown }).code;
 
             if (typeof code === "string" && code.trim()) {
@@ -148,9 +123,7 @@ async function refreshAccessToken() {
     const data = await response.json();
 
     if (getRefreshToken() !== refreshToken) throw new Error("SESSION_CHANGED");
-    const storage = localStorage.getItem(REFRESH_TOKEN_KEY)
-        ? localStorage
-        : sessionStorage;
+    const storage = localStorage.getItem(REFRESH_TOKEN_KEY) ? localStorage : sessionStorage;
 
     storage.setItem(ACCESS_TOKEN_KEY, data.accessToken);
 
@@ -163,10 +136,7 @@ async function refreshAccessToken() {
 
 let pendingRefresh: Promise<string> | undefined;
 
-export async function apiResponse(
-    endpoint: string,
-    options: RequestInit = {}
-): Promise<Response> {
+export async function apiResponse(endpoint: string, options: RequestInit = {}): Promise<Response> {
     const accessToken = getAccessToken();
 
     const headers = new Headers(options.headers);
@@ -193,7 +163,9 @@ export async function apiResponse(
     if (response.status === 401 && !isAuthEndpoint) {
         const sessionToken = getRefreshToken();
         try {
-            pendingRefresh ??= refreshAccessToken().finally(() => {pendingRefresh = undefined;});
+            pendingRefresh ??= refreshAccessToken().finally(() => {
+                pendingRefresh = undefined;
+            });
             const newAccessToken = await pendingRefresh;
 
             headers.set("Authorization", `Bearer ${newAccessToken}`);
@@ -203,7 +175,7 @@ export async function apiResponse(
                 headers,
             });
         } catch {
-            if(getRefreshToken() !== sessionToken) throw new Error("SESSION_CHANGED");
+            if (getRefreshToken() !== sessionToken) throw new Error("SESSION_CHANGED");
             clearAuthData();
             window.dispatchEvent(new Event("auth-expired"));
             throw new Error("NO_VALID_REFRESH_TOKEN");

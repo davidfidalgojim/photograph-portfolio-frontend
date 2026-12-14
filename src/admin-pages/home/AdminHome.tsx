@@ -5,16 +5,15 @@ import {
     ShieldCheck,
     Tags,
     Image,
-    type LucideIcon, Video, PackagePlus,
+    type LucideIcon,
+    Video,
+    PackagePlus,
 } from "lucide-react";
 
-import {
-    NavLink,
-} from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
 import "./admin-home.css";
-import {AdminUserMenu} from "../../components/AdminUserMenu/AdminUserMenu.tsx";
-
+import { AdminUserMenu } from "../../components/AdminUserMenu/AdminUserMenu.tsx";
 
 interface AdminNavigationItem {
     label: string;
@@ -26,193 +25,111 @@ interface AdminNavigationItem {
     icon: LucideIcon;
 }
 
-
-const adminNavigation:
-    AdminNavigationItem[] = [
+const adminNavigation: AdminNavigationItem[] = [
     {
-        label:
-            "Gestionar eventos",
+        label: "Gestionar eventos",
 
-        description:
-            "Crea, edita y administra los eventos disponibles.",
+        description: "Crea, edita y administra los eventos disponibles.",
 
-        href:
-            "/admin/events",
+        href: "/admin/events",
 
-        icon:
-        CalendarRange,
+        icon: CalendarRange,
     },
 
     {
-        label:
-            "Gestionar categorías",
+        label: "Gestionar categorías",
 
-        description:
-            "Organiza y configura las categorías de los eventos.",
+        description: "Organiza y configura las categorías de los eventos.",
 
-        href:
-            "/admin/categories",
+        href: "/admin/categories",
 
-        icon:
-        Tags,
+        icon: Tags,
     },
 
     {
-        label:
-            "Gestionar equipamiento",
+        label: "Gestionar equipamiento",
 
-        description:
-            "Configura los equipamientos para las sesiones",
+        description: "Configura los equipamientos para las sesiones",
 
-        href:
-            "/admin/equipment",
+        href: "/admin/equipment",
 
-        icon:
-        PackagePlus,
+        icon: PackagePlus,
     },
 
     {
-        label:
-            "Gestión redes sociales",
+        label: "Gestión redes sociales",
 
-        description:
-            "Añade o actualiza los enlaces de las redes sociales visibles en la web",
+        description: "Añade o actualiza los enlaces de las redes sociales visibles en la web",
 
-        href:
-            "/admin/social-media",
+        href: "/admin/social-media",
 
-        icon:
-        Video,
+        icon: Video,
     },
     {
-        label:
-            "Gestionar carrusel fotos",
+        label: "Gestionar carrusel fotos",
 
-        description:
-            "Gestiona las imágenes que aparecerán en el carrusel de la página de inicio",
+        description: "Gestiona las imágenes que aparecerán en el carrusel de la página de inicio",
 
-        href:
-            "/admin/carousel",
+        href: "/admin/carousel",
 
-        icon:
-        Image,
+        icon: Image,
     },
     {
-        label:
-            "Estadísticas",
+        label: "Estadísticas",
 
-        description:
-            "Consulta métricas y datos generales de la plataforma.",
+        description: "Consulta métricas y datos generales de la plataforma.",
 
-        href:
-            "/admin/statistics",
+        href: "/admin/statistics",
 
-        icon:
-        BarChart3,
+        icon: BarChart3,
     },
-
 ];
-
 
 export function AdminHome() {
     return (
         <main className="adminHome">
-
             <div className="adminHome__content">
-
                 <div className="adminHome__topbar">
                     <AdminUserMenu />
                 </div>
 
-
                 <header className="adminHome__header">
-
-                    <span
-                        className="adminHome__headerIcon"
-                        aria-hidden="true"
-                    >
-                        <ShieldCheck
-                            size={24}
-                            strokeWidth={2}
-                        />
+                    <span className="adminHome__headerIcon" aria-hidden="true">
+                        <ShieldCheck size={24} strokeWidth={2} />
                     </span>
 
+                    <span className="adminHome__eyebrow">Administración</span>
 
-                    <span className="adminHome__eyebrow">
-                        Administración
-                    </span>
-
-
-                    <h1 className="adminHome__title">
-                        Panel de administración
-                    </h1>
-
+                    <h1 className="adminHome__title">Panel de administración</h1>
 
                     <p className="adminHome__description">
-                        Selecciona una sección para comenzar
-                        a gestionar la plataforma.
+                        Selecciona una sección para comenzar a gestionar la plataforma.
                     </p>
-
                 </header>
 
+                <nav className="adminHome__navigation" aria-label="Navegación de administración">
+                    {adminNavigation.map(({ label, description, href, icon: Icon }) => (
+                        <NavLink key={href} to={href} className="adminHome__navItem">
+                            <span className="adminHome__navIcon" aria-hidden="true">
+                                <Icon size={23} strokeWidth={1.9} />
+                            </span>
 
-                <nav
-                    className="adminHome__navigation"
-                    aria-label="Navegación de administración"
-                >
+                            <span className="adminHome__navContent">
+                                <strong className="adminHome__navLabel">{label}</strong>
 
-                    {adminNavigation.map(
-                        ({
-                             label,
-                             description,
-                             href,
-                             icon: Icon,
-                         }) => (
-                            <NavLink
-                                key={href}
-                                to={href}
-                                className="adminHome__navItem"
-                            >
+                                <span className="adminHome__navDescription">{description}</span>
+                            </span>
 
-                                <span
-                                    className="adminHome__navIcon"
-                                    aria-hidden="true"
-                                >
-                                    <Icon
-                                        size={23}
-                                        strokeWidth={1.9}
-                                    />
-                                </span>
-
-
-                                <span className="adminHome__navContent">
-
-                                    <strong className="adminHome__navLabel">
-                                        {label}
-                                    </strong>
-
-                                    <span className="adminHome__navDescription">
-                                        {description}
-                                    </span>
-
-                                </span>
-
-
-                                <ChevronRight
-                                    className="adminHome__navArrow"
-                                    size={19}
-                                    strokeWidth={2}
-                                    aria-hidden="true"
-                                />
-
-                            </NavLink>
-                        ),
-                    )}
-
+                            <ChevronRight
+                                className="adminHome__navArrow"
+                                size={19}
+                                strokeWidth={2}
+                                aria-hidden="true"
+                            />
+                        </NavLink>
+                    ))}
                 </nav>
-
             </div>
-
         </main>
     );
 }
