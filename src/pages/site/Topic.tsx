@@ -4,7 +4,8 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Resource } from "../../components/Resource";
 import { galleryCategories } from "../../services/site/gallery";
 import { findReports, imageUrl, reportPath } from "../../services/site/editorial";
-import { Meta } from "./EditorialContent";
+import { Meta, NoIndex } from "./EditorialContent";
+import { topicGraph } from "./seo";
 import "./editorial.css";
 import "./topic.css";
 
@@ -41,24 +42,27 @@ export default function Topic() {
                     ← Volver a categorías
                 </Link>
                 {!validId ? (
-                    <h1>Categoría no encontrada</h1>
+                    <MissingCategory />
                 ) : (
                     <Resource key={id + ":" + page} load={load}>
                         {(result) => {
-                            if (!result) return <h1>Categoría no encontrada</h1>;
+                            if (!result) return <MissingCategory />;
                             const { category, categories, reports } = result;
                             const pages = Math.max(1, Math.ceil(reports.total / pageSize));
+                            const path = "/topic/" + id + (page > 1 ? "?pagina=" + page : "");
+                            const title = category.name_esp + (page > 1 ? " · Página " + page : "");
+                            const description =
+                                "Reportajes fotográficos de " + category.name_esp +
+                                " por Javier Fidalgo." + (page > 1 ? " Página " + page + "." : "");
                             return (
                                 <>
                                     <Meta
-                                        title={category.name_esp}
-                                        description={
-                                            "Reportajes fotográficos de " +
-                                            category.name_esp +
-                                            " por Javier Fidalgo."
-                                        }
-                                        canonicalPath={"/topic/" + id}
+                                        title={title}
+                                        description={description}
+                                        canonicalPath={path}
                                         image={category.coverImageUrl || undefined}
+                                        graph={topicGraph(category.name_esp, description, path, page)}
+                                        noindex={reports.items.length === 0 || page > pages}
                                     />
                                     <header className="jf-topic__heading">
                                         <h1>{category.name_esp}</h1>
@@ -176,5 +180,14 @@ export default function Topic() {
                 )}
             </div>
         </main>
+    );
+}
+
+function MissingCategory() {
+    return (
+        <>
+            <NoIndex />
+            <h1>Categoría no encontrada</h1>
+        </>
     );
 }

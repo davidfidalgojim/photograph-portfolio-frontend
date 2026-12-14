@@ -1,7 +1,5 @@
 User-agent: *
-Disallow: /admin
-Disallow: /login
-Disallow: /clasica
-Disallow: /buscar
+Allow: /
 
 Sitemap: https://javierfidalgophoto.es/sitemap.xml
+Sitemap: https://javierfidalgophoto.es/sitemap-images.xml
