@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import "./App.css";
 import PublicTraffic from "./components/PublicTraffic";
+import { Loading } from "./components/loading/loading";
 
 import { Navigate, Route, Routes } from "react-router-dom";
 
@@ -102,7 +103,7 @@ const ReportPage = lazy(() =>
 const Editorial = lazy(() => import("./pages/site/Editorial"));
 export default function App() {
     return (
-        <Suspense fallback={<p role="status">Cargando…</p>}>
+        <Suspense fallback={<Loading fullPage />}>
             <PublicTraffic />
             <Routes>
                 {import.meta.env.VITE_CLASSIC_HOME === "true" && (
@@ -144,7 +145,7 @@ export default function App() {
                             path="/admin/preview/:id"
                             element={
                                 <main className="jf-site">
-                                    <Suspense fallback={<p>Cargando…</p>}>
+                                    <Suspense fallback={<Loading />}>
                                         <Preview preview />
                                     </Suspense>
                                 </main>
@@ -183,7 +184,7 @@ export default function App() {
                 <Route
                     path="/*"
                     element={
-                        <Suspense fallback={<p>Cargando…</p>}>
+                        <Suspense fallback={<Loading fullPage />}>
                             <Editorial />
                         </Suspense>
                     }

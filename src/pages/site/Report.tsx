@@ -38,7 +38,7 @@ export function Report({
     );
 
     return (
-        <Resource key={id} load={load}>
+        <Resource key={id} load={load} fullPage={standalone}>
             {(event) => {
                 const photos = event.images || [];
                 const date = event.event_date.slice(0, 10);

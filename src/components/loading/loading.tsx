@@ -1,18 +1,9 @@
-import "./loading.css";
-
-type LoadingSize = "sm" | "md" | "lg";
-
-interface LoadingProps {
-    text?: string;
-    size?: LoadingSize;
-    fullPage?: boolean;
-}
-
-export function Loading({ text = "Cargando...", size = "md", fullPage = false }: LoadingProps) {
+export function Loading({ fullPage = false }: { fullPage?: boolean }) {
     return (
-        <div className={fullPage ? "loading loading--fullPage" : "loading"}>
-            <div className={`loading__spinner loading__spinner--${size}`} />
-            {text && <p className="loading__text">{text}</p>}
+        <div className={fullPage ? "loading loading--full-page" : "loading"} role="status" aria-label="Cargando">
+            <div className="loading__mark" aria-hidden="true">
+                <img src="/icons/portfolio-logo.png" alt="" width="150" height="150" />
+            </div>
         </div>
     );
 }

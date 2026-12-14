@@ -10,7 +10,7 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
     const { user, loading, hasRole } = useAuth();
 
     if (loading) {
-        return <Loading />;
+        return <Loading fullPage />;
     }
 
     if (!user) {

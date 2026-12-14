@@ -4,10 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" href="/icons/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/src/components/loading/loading.css" />
     <title>Javier Fidalgo - Photography</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="loading loading--full-page" role="status" aria-label="Cargando">
+        <div class="loading__mark" aria-hidden="true">
+          <img src="/icons/portfolio-logo.png" alt="" width="150" height="150" />
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
