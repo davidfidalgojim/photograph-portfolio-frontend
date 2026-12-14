@@ -6,8 +6,9 @@ import { Camera, CalendarDays, Images, MapPin, Aperture } from "lucide-react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import { Resource } from "../../components/Resource";
 import PhotoGallery from "../../components/PhotoGallery";
-import { getReport, reportPath } from "../../services/site/editorial";
-import { Meta } from "./EditorialContent";
+import { getReport } from "../../services/site/editorial";
+import { Meta, NoIndex } from "./EditorialContent";
+import { reportSeo, siteName } from "./seo";
 import "./editorial.css";
 
 export function ReportPage() {
@@ -38,7 +39,16 @@ export function Report({
     );
 
     return (
-        <Resource key={id} load={load} fullPage={standalone}>
+        <Resource
+            key={id}
+            load={load}
+            fullPage={standalone}
+            errorMetadata={(error) =>
+                !preview && error instanceof Error && (error.cause === 404 || error.cause === 400)
+                    ? <NoIndex />
+                    : null
+            }
+        >
             {(event) => {
                 const photos = event.images || [];
                 const date = event.event_date.slice(0, 10);
@@ -96,26 +106,12 @@ export function Report({
                 ];
                 return (
                     <article className="jf-content jf-report">
-                        {!preview && (
-                            <script type="application/ld+json">
-                                {JSON.stringify({
-                                    "@context": "https://schema.org",
-                                    "@type": "Article",
-                                    headline: event.title_esp,
-                                    datePublished: event.published_at || event.event_date,
-                                    image: event.front_page?.secure_url,
-                                    author: { "@type": "Person", name: "Javier Fidalgo" },
-                                    url: location.origin + reportPath(event),
-                                }).replace(/</g, "\\u003c")}
-                            </script>
+                        {preview ? (
+                            <PreviewTitle title={event.title_esp} />
+                        ) : (
+                            <Meta {...reportSeo(event)} />
                         )}
                         <ReportVisit id={event.id} enabled={!preview} />
-                        <Meta
-                            canonicalPath={reportPath(event)}
-                            image={event.front_page?.secure_url}
-                            title={event.title_esp}
-                            description={event.description_esp.slice(0, 160)}
-                        />
                         {standalone && (
                             <Link className="jf-back" to={back}>
                                 ← {topic ? "Volver a " + topic.name_esp : "Volver a reportajes"}
@@ -176,6 +172,15 @@ export function Report({
             }}
         </Resource>
     );
+}
+
+function PreviewTitle({ title }: { title: string }) {
+    useEffect(() => {
+        const previous = document.title;
+        document.title = title + " · " + siteName;
+        return () => { document.title = previous; };
+    }, [title]);
+    return null;
 }
 
 function ReportVisit({ id, enabled }: { id: number; enabled: boolean }) {

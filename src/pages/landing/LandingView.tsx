@@ -101,6 +101,14 @@ export function LandingView() {
 
     const currentLanguage = normalizeLanguage(i18n.resolvedLanguage ?? i18n.language);
 
+    useEffect(() => {
+        const previous = document.documentElement.lang;
+        document.documentElement.lang = currentLanguage || "es";
+        return () => {
+            document.documentElement.lang = previous;
+        };
+    }, [currentLanguage]);
+
     const {
         loading: contactSettingsLoading,
 

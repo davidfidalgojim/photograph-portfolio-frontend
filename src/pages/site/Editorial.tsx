@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { Navigate, useLocation } from "react-router-dom";
 
@@ -9,6 +9,8 @@ import { Resource } from "../../components/Resource";
 import { getContact, sendContactRequest } from "../../services/site/editorial";
 
 import { Meta } from "./EditorialContent";
+import { homeCover, homeDescription, homeGraph, seoDescription } from "./seo";
+import { portraitUrl } from "../../services/site/settings";
 
 import About from "./About";
 
@@ -75,13 +77,27 @@ function LandingPage() {
     const socials = Object.fromEntries(
         (contact?.links || []).map((l) => [l.name.toLowerCase(), l.url]),
     );
+    const description = seoDescription(contact?.editorial.seoDescription, homeDescription);
+    const graph = useMemo(
+        () =>
+            homeGraph(description, {
+                links: (contact?.links ?? []).map(({ url }) => url),
+                email: contact?.email,
+                portrait: contact?.editorial.portrait
+                    ? portraitUrl(contact.editorial.portrait)
+                    : undefined,
+            }),
+        [contact, description],
+    );
     return (
         <div className="jf-site">
             <Meta
                 title="Fotografía deportiva y editorial"
-                description={
-                    contact?.editorial.seoDescription || "Portfolio y reportajes de Javier Fidalgo."
-                }
+                canonicalPath="/"
+                description={description}
+                image={homeCover}
+                imageAlt="Camiones de competición en circuito"
+                graph={graph}
             />
             <main>
                 <Landing socials={socials} activeHref={active} editorial={contact?.editorial} />

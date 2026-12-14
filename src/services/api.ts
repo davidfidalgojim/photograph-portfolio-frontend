@@ -191,7 +191,7 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
 
     if (!response.ok) {
         if (!text) {
-            throw new Error("GENERIC_ERROR");
+            throw new Error("GENERIC_ERROR", { cause: response.status });
         }
 
         let parsedError: unknown;
@@ -199,10 +199,10 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
         try {
             parsedError = JSON.parse(text);
         } catch {
-            throw new Error(text);
+            throw new Error(text, { cause: response.status });
         }
 
-        throw new Error(getErrorCode(parsedError));
+        throw new Error(getErrorCode(parsedError), { cause: response.status });
     }
 
     if (!text) {
