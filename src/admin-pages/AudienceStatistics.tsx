@@ -17,6 +17,10 @@ const channels: Record<string, string> = {
     campaign: "Otras campañas",
 };
 const absent = "Sin datos";
+const countryName = (code: string) => /^[A-Z]{2}$/.test(code)
+    ? (region.of(code) ?? code)
+    : "País desconocido";
+const sourceName = (source: string) => source || "Directo o sin referente";
 
 function Ranking({
     title,
@@ -58,11 +62,13 @@ export default function AudienceStatistics({
     start,
     days,
     reportTitle,
+    categoryTitle,
 }: {
     audience: TrafficAudience;
     start: string;
     days: number;
     reportTitle: (id: number) => string | undefined;
+    categoryTitle: (id: number) => string | undefined;
 }) {
     const [metric, setMetric] = useState<"sessions" | "views">("sessions");
     const [periodView, setPeriodView] = useState<"daily" | "hourly">("daily");
@@ -72,7 +78,7 @@ export default function AudienceStatistics({
         if (path === "/events") return "Archivo de reportajes";
         const id = Number(path.split("/").at(-1));
         return path.startsWith("/topic/")
-            ? "Categoría #" + id
+            ? categoryTitle(id) || "Categoría #" + id
             : reportTitle(id) || "Reportaje #" + id;
     }
 
@@ -208,9 +214,7 @@ export default function AudienceStatistics({
                         <Ranking
                             title="Países"
                             rows={audience.countries}
-                            format={(code) =>
-                                code ? (region.of(code) ?? code) : "País desconocido"
-                            }
+                            format={countryName}
                         />
                         <Ranking
                             title="Canales"
@@ -218,10 +222,14 @@ export default function AudienceStatistics({
                             format={(key) => channels[key] ?? key}
                         />
                         <Ranking
-                            title="Fuentes y sitios de referencia"
+                            title="Fuentes atribuidas"
                             rows={audience.sources}
-                            format={(label) => label || "Directo o sin referente"}
+                            format={sourceName}
                         />
+                        {audience.referrers && (
+                            <Ranking title="Sitios de procedencia" rows={audience.referrers}
+                                format={(label) => label || "Sin referente de navegador"} />
+                        )}
                         <Ranking
                             title="Páginas de entrada"
                             rows={audience.entries}
@@ -241,6 +249,35 @@ export default function AudienceStatistics({
                             format={(code) => (code ? (language.of(code) ?? code) : "Sin idioma")}
                         />
                     </div>
+                    {!!audience.origins?.length && (
+                        <section className="staff-stats-panel">
+                            <h2>Cómo llegan a la web</h2>
+                            <div className="staff-stats-table">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">País</th>
+                                            <th scope="col">Canal</th>
+                                            <th scope="col">Fuente</th>
+                                            <th scope="col">Página de entrada</th>
+                                            <th scope="col">Visitas</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {audience.origins.map(({ country, channel, source, path, count }) => (
+                                            <tr key={JSON.stringify([country, channel, source, path])}>
+                                                <th scope="row">{countryName(country)}</th>
+                                                <td>{channels[channel] ?? channel}</td>
+                                                <td>{sourceName(source)}</td>
+                                                <td>{pageName(path)}</td>
+                                                <td>{number.format(Number(count))}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    )}
                     <section className="staff-stats-panel">
                         <h2>Campañas UTM</h2>
                         {audience.campaigns.length ? (
@@ -288,8 +325,8 @@ export default function AudienceStatistics({
             )}
             <p className="audience-notes">
                 Una visita agrupa páginas de la misma pestaña con hasta 30 minutos entre páginas. El
-                país se estima por IP. Las visitas sin una ubicación disponible aparecen como «País
-                desconocido».
+                país se estima por IP. Si el navegador no envía el sitio de procedencia, los enlaces
+                con parámetros UTM pueden identificar el origen.
             </p>
         </section>
     );

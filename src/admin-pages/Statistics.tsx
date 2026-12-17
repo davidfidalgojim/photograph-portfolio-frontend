@@ -6,6 +6,7 @@ import StaffPicker from "../components/StaffPicker";
 import {imageUrl} from "../services/site/editorial";
 import {getTraffic,type TrafficSummary} from "../services/site/traffic";
 import AudienceStatistics from "./AudienceStatistics";
+import TrafficExclusionsPanel from "./TrafficExclusions";
 import "./statistics.css";
 
 const metrics=[
@@ -36,6 +37,7 @@ function StatisticsData({data,days}:{data:TrafficSummary;days:number}){
 
     return <>
         {data.audience && <AudienceStatistics audience={data.audience} start={data.start} days={days}
+            categoryTitle={id=>data.categories?.find(row=>row.id===id)?.title}
             reportTitle={id=>data.reports.find(row=>row.id===id)?.title}/>}
         <h2 className="audience-section-title">Interacciones con el portfolio</h2>
         <div className="staff-stats-metrics">
@@ -102,6 +104,7 @@ export default function Statistics(){
                 options={[7,30,90].map(day=>({value:String(day),label:"Últimos "+day+" días"}))}/>
             <AdminButton variant="secondary" icon={RefreshCw} onClick={()=>setVersion(value=>value+1)}>Actualizar</AdminButton>
         </div>
+        <TrafficExclusionsPanel />
         <Resource key={days+":"+version} load={load}>{data=><StatisticsData data={data} days={days}/>}</Resource>
     </div></main>;
 }
