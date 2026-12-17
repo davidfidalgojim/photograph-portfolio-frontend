@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { trackPageView } from "../services/site/traffic";
 
 export default function PublicTraffic() {
-    const { pathname, search } = useLocation();
+    const { pathname } = useLocation();
     const cleanPath = pathname.replace(/\/+$/, "") || "/";
     const detail = cleanPath.match(/^\/(topic|event|reportajes)\/([1-9]\d{0,9})(?:\/[^/]+)?$/);
     const path = detail
@@ -18,7 +18,7 @@ export default function PublicTraffic() {
         function record() {
             if (recorded || document.visibilityState !== "visible") return;
             recorded = true;
-            trackPageView(path!, search);
+            trackPageView(path!);
         }
         const timer = window.setTimeout(record, 0);
         document.addEventListener("visibilitychange", record);
@@ -26,7 +26,7 @@ export default function PublicTraffic() {
             window.clearTimeout(timer);
             document.removeEventListener("visibilitychange", record);
         };
-    }, [path, search]);
+    }, [path]);
 
     return null;
 }

@@ -86,6 +86,16 @@
     gap: 0.25rem;
     max-width: 23rem;
 }
+.traffic-ip-form {
+    align-items: end;
+}
+.traffic-ip-list {
+    list-style: none;
+    padding: 0;
+}
+.traffic-ip-list li {
+    align-items: center;
+}
 .staff-stats-table {
     margin-top: 0.75rem;
 }
